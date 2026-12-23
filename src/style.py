@@ -28,7 +28,7 @@ CSS = """
   border-radius: 99px; padding: 1px 11px; font-size: 15px; font-weight: 650; }
 .card .score { font-weight: 600; margin: 0 0 10px; }
 .card table.lines { margin: 8px 0 2px; table-layout: fixed; }
-.card .lines th, .card .lines td { padding: 4px 0; text-align: left; border: 0;
+.card .lines tr > * { padding: 4px 0; text-align: left !important; border: 0;
   border-bottom: 1px solid var(--line); font-weight: 600; }
 .card .lines th { color: var(--soft); font-weight: 500; }
 .card .lines tr > :first-child { width: 22%; }
