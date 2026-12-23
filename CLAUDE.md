@@ -65,6 +65,20 @@ learn and to show employers, so I need to be able to explain every part of it.
   no model uses them. Their definitions are fixed in `outputs/stage9_definitions.md`.
   All four are tracked whatever the 2023–2026 test shows. That test runs once, and only
   sets each label: "passed" or "not proven".
+- The Track record page counts only the last prediction logged before kickoff, against
+  the line saved with it, never a later one. If that prediction has no saved spread and
+  total, the game is left out of those results. A game with no line when logged is left
+  out of the comparison with the market.
+- Against the line, a push is shown but left out of the percentage. A tied game still
+  counts for the spread and total. Overtime counts. If our number is exactly on the
+  line, it has no side and no result.
+- Gaps from the market are grouped as under 2, 2 to 4 (including both) and more than 4
+  points, before rounding. A line that moves past our number moved toward it.
+- Every live percentage shows its number of games and 95% range, and says "Too early to
+  judge" under 100 decided games. Results against the line also show 52.4%, the
+  break-even rate at -110 odds.
+- The 2023–2026 backtest against the line uses these same rules and the saved stage 8
+  test predictions. It runs once, is labeled a backtest, and nothing is tuned to it.
 - Don't score 2023–2026 again until the final model is chosen, after the model
   comparison stage (stage 5).
 
