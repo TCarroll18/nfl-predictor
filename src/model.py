@@ -1,11 +1,13 @@
 """Turn team ratings into a home win probability with logistic regression."""
 
+import numpy as np
 import pandas as pd
+from scipy.optimize import minimize
 from sklearn.linear_model import LogisticRegression
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 
-from src.evaluate import home_wins
+from src.evaluate import home_wins, log_loss
 
 FIRST_TRAINING_SEASON = 2016  # 2015 only lets the ratings settle
 
@@ -68,4 +70,49 @@ def predict_season_by_season(games, features, seasons):
         model = fit_model(games[is_past], features)
         this_season = games[games["season"] == season]
         predictions.append(predict_home_win(model, this_season, features))
+    return pd.concat(predictions)
+
+
+def add_adjustment(elo_prob, inputs, weights):
+    """Shift the Elo probability up or down by the weighted inputs."""
+    # Work in log odds, as logistic regression does, so that the result
+    # always stays between 0% and 100%.
+    elo_log_odds = np.log(elo_prob / (1 - elo_prob))
+    return 1 / (1 + np.exp(-(elo_log_odds + inputs @ weights)))
+
+
+def fit_elo_adjustment(games, features):
+    """Learn a weight for each input while keeping original Elo fixed.
+
+    There is no intercept, because Elo already includes home advantage. So
+    when every input is zero, the prediction is exactly Elo's.
+    """
+    # A tie has no winner to learn from.
+    games = games[games["home_score"] != games["away_score"]]
+    inputs = games[features].to_numpy(dtype=float)
+    home_won = home_wins(games).to_numpy()
+    elo_prob = games["home_win_prob"].to_numpy()
+
+    # Put the inputs on a similar scale, which makes the search reliable.
+    scale = inputs.std(axis=0)
+    scale[scale == 0] = 1
+
+    def loss(weights):
+        return log_loss(add_adjustment(elo_prob, inputs / scale, weights), home_won)
+
+    # Start at zero, meaning "no adjustment", and search for the best weights.
+    return minimize(loss, np.zeros(len(features))).x / scale
+
+
+def predict_adjusted_elo_by_season(games, features, seasons):
+    """Predict each season with an adjustment learned only on earlier seasons."""
+    predictions = []
+    for season in seasons:
+        is_past = games["season"].between(FIRST_TRAINING_SEASON, season - 1)
+        weights = fit_elo_adjustment(games[is_past], features)
+        this_season = games[games["season"] == season]
+        inputs = this_season[features].to_numpy(dtype=float)
+        predictions.append(
+            add_adjustment(this_season["home_win_prob"], inputs, weights)
+        )
     return pd.concat(predictions)
