@@ -1,0 +1,49 @@
+{
+  "version": "margin-total-v1",
+  "trained_on": "2016-2022",
+  "margin": {
+    "points_per_log_odds": 6.957756806894489,
+    "likely_range": 16.242290744463215
+  },
+  "total": {
+    "passed": true,
+    "shown": "model",
+    "update_weight": 0.15,
+    "penalty": 100,
+    "recent_games": 267,
+    "likely_range": 17.602467640394508,
+    "constant": -0.04702477097751665,
+    "inputs": {
+      "scoring": {
+        "weight": 1.639523978957101,
+        "center": -0.11152754072969914,
+        "spread": 6.556448181395378
+      },
+      "off_epa": {
+        "weight": 1.2798766723816615,
+        "center": 0.030303052272333618,
+        "spread": 0.09927861673985247
+      },
+      "def_epa": {
+        "weight": -0.17699003681352982,
+        "center": 0.030329450262549868,
+        "spread": 0.08318969354569704
+      },
+      "pace": {
+        "weight": 0.5538804271576633,
+        "center": -0.4803275886519911,
+        "spread": 4.334104926456062
+      },
+      "fixed_dome": {
+        "weight": 1.1761478308278621,
+        "center": 0.14008394543546696,
+        "spread": 0.34707410399898764
+      },
+      "retractable_roof": {
+        "weight": 0.8298195199563907,
+        "center": 0.15057712486883526,
+        "spread": 0.35763620389310485
+      }
+    }
+  }
+}

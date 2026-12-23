@@ -36,6 +36,20 @@ learn and to show employers, so I need to be able to explain every part of it.
 - Stage 5 chose model (a), logistic regression with all seven inputs, on
   2018–2022. It stays the chosen model whatever the final test on 2023–2026
   shows. That test runs once, and no model is changed because of it.
+- In stage 8, the margin comes from the chosen model's win chance, so it never
+  contradicts the pick. The win model itself doesn't change.
+- The stage 8 total model passes only if, on 2018–2022, its average miss is lower
+  than both the average of all earlier seasons since 2015 and the average of the
+  previous 267 games. Against the first of these, it must also win at least 4 of 5
+  seasons, with a 95% bootstrap range for its gain that excludes zero.
+- If the total model fails, show the market's total and a score built from our
+  margin and that total, labeled "Score uses the betting market's total". Log
+  which total was used. Those totals and scores never count as our model's
+  predictions in the track record.
+- Stage 8 is tested on 2023–2026 once, after it is frozen, committed and approved.
+  Both frozen models, the margin and the total, stay whatever that test shows. If
+  the total did no better than both simple averages, the How it works page says so.
+- Never label anything as a bet or recommend one.
 - Don't score 2023–2026 again until the final model is chosen, after the model
   comparison stage (stage 5).
 
@@ -53,3 +67,4 @@ learn and to show employers, so I need to be able to explain every part of it.
 5. Logistic regression vs. XGBoost, tested season by season
 6. Comparison with betting lines
 7. Streamlit dashboard, with predictions logged before kickoff
+8. Predicted margin, total and score, compared with the betting lines

@@ -49,6 +49,11 @@ behind them in `predictions/live_details.json`, for the dashboard. If that fails
 prints a warning and the predictions stand. To try again, run
 `python -m scripts.save_live_details`.
 
+Last, it logs a predicted margin, total and score for each game in
+`predictions/score_log.csv`. This is a separate, add-only file, and it works the same
+way: a failure only prints a warning. To try again before kickoff, run
+`python -m scripts.save_live_scores`.
+
 Predictions go in `predictions/live_log.csv`:
 
 - **Three models are logged:** the chosen model from stage 5 (logistic regression with
@@ -100,6 +105,28 @@ python -m scripts.compare_market fit        # fit the blend on 2018-2022
 python -m scripts.compare_market final      # report on 2023-2026, which runs once
 python -m scripts.explain_disagreements     # look for reasons, using what happened
 python -m scripts.plot_market               # draw the charts and tables
+```
+
+## Margin, total and score
+
+The margin comes from the chosen model's win chance, so it always favors the pick.
+The total is a small ridge regression. Both were frozen on 2016–2022, then tested
+once on 1,079 games from 2023 to December 21, 2026.
+
+| Average miss in points | Margin | Total |
+|---|---|---|
+| Ours | 9.89 | 10.54 |
+| Average of all earlier seasons | 11.02 | 10.85 |
+| Average of previous 267 games | 11.06 | 10.81 |
+| Betting line | 9.69 | 10.18 |
+
+Both beat the simple averages, the total only slightly. The betting lines were more
+accurate than both. The 8-in-10 ranges held 78% of margins and 82% of totals.
+
+```
+python -m scripts.compare_stage8          # 2018-2022: check the rule and freeze
+python -m scripts.run_stage8_test final   # 2023-2026, which runs once
+python -m scripts.check_live_scores       # check the live totals match the test
 ```
 
 ## Limitations

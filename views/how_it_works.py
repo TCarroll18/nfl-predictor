@@ -161,6 +161,42 @@ st.html(
     )
 )
 
+st.subheader("Margins, totals and scores")
+tested = read_json("outputs/stage8_test_results.json")
+LABELS = [("model", "Ours"), ("all_earlier", "Average of all earlier seasons"),
+          ("recent_267", "Average of previous 267 games"), ("market", "Betting line")]  # fmt: skip
+total_gains = tested["total"]["model_gain_over"]
+if tested["total_beat_both_simple_averages"]:
+    verdict = (
+        "Our total beat both simple averages, but only slightly: its gain over all earlier "
+        f"seasons was {total_gains['all_earlier']['gain']:.2f} points a game (95% range "
+        f"{total_gains['all_earlier']['low']:.2f} to {total_gains['all_earlier']['high']:.2f})."
+    )
+else:
+    verdict = "<strong>Our total did no better than the simple averages.</strong>"
+margin_inside = tested["margin"]["likely_range"]["share_inside"]
+total_inside = tested["total"]["likely_range"]["share_inside"]
+st.html(
+    draw_panel(
+        "<p>The margin comes from the win chance, so it always favors the pick. The total "
+        "starts from recent league scoring and adjusts for both teams’ scoring, offense, "
+        "defense and pace, and for indoor stadiums. The score combines the two.</p>",
+        draw_table(
+            ["Average miss in points", "Margin", "Total"],
+            [
+                (label, f"{tested['margin']['average_miss'][name]:.2f}",
+                 f"{tested['total']['average_miss'][name]:.2f}")
+                for name, label in LABELS
+            ],
+        ),  # fmt: skip
+        f"<p>Lower is better. This is one test on {tested['total']['games']:,} games from 2023 "
+        f"to December 21, 2026. {verdict} The betting lines were more accurate than ours for "
+        "both.</p>"
+        "<p>The likely ranges are meant to hold 8 games in 10. In the test they held "
+        f"{margin_inside:.0%} of margins and {total_inside:.0%} of totals.</p>",
+    )
+)
+
 st.subheader("Known limits")
 st.html(
     draw_panel(

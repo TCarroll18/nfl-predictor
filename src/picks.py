@@ -40,6 +40,19 @@ class Side:
 
 
 @dataclass
+class Forecast:
+    """The predicted score, and our margin and total beside the market's."""
+
+    score: str
+    spread: str
+    market_spread: str
+    total: str
+    market_total: str
+    margin_range: str
+    total_range: str
+
+
+@dataclass
 class Pick:
     game_id: str
     kickoff: pd.Timestamp  # Eastern time
@@ -60,6 +73,7 @@ class Pick:
     status: str  # "upcoming", "started" or "final"
     score: tuple  # (away, home), or None
     result: str  # "right", "wrong", "tie" or ""
+    forecast: Forecast = None  # None if no score was logged for this prediction
 
     @property
     def disagrees(self):
@@ -178,6 +192,50 @@ def choose_colors(away, home):
     return max(options, key=lambda pair: color_distance(*pair))
 
 
+def to_half(number):
+    """Round to the nearest half point, and write whole numbers without a decimal."""
+    rounded = math.floor(2 * number + 0.5) / 2
+    return f"{rounded:g}"
+
+
+def write_spread(favorite, margin):
+    """Such as "Texans −5.5". A favorite is always ahead by at least half a point."""
+    return f"{favorite.nick} −{to_half(max(margin, 0.5))}"
+
+
+def make_forecast(row, saved, home, away, home_is_pick):
+    """Put a logged score into words, or return None if it isn't for this pick."""
+    if saved is None or abs(saved["chosen_home_prob"] - row["chosen_home_prob"]) > 1e-9:
+        return None  # it belongs to an earlier prediction
+    if (saved["home_points"] > saved["away_points"]) != home_is_pick:
+        return None  # never show a score that contradicts the pick
+    sides = [(away, saved["away_points"]), (home, saved["home_points"])]
+    sides.sort(key=lambda side: -side[1])
+    pick, other = sides[0][0], sides[1][0]
+
+    margin, reach = abs(saved["home_margin"]), saved["margin_range"]
+    low = margin - reach
+    worst = f"{pick.nick} by {low:.0f}" if low >= 0 else f"{other.nick} by {-low:.0f}"
+    line, market_total = saved["market_spread_line"], saved["market_total_line"]
+    if pd.isna(line):
+        market_spread = "None yet"
+    elif line == 0:
+        market_spread = "Even"
+    else:
+        market_spread = write_spread(home if line > 0 else away, abs(line))
+    total = saved["total"]
+    return Forecast(
+        score=", ".join(f"{side.nick} {points}" for side, points in sides),
+        spread=write_spread(pick, margin),
+        market_spread=market_spread,
+        total=to_half(total),
+        market_total="None yet" if pd.isna(market_total) else to_half(market_total),
+        margin_range=f"{pick.nick} by {margin + reach:.0f} to {worst}",
+        total_range=f"{max(0, total - saved['total_range']):.0f} to "
+        f"{total + saved['total_range']:.0f} points",
+    )
+
+
 def grade(row, scores, now, home_is_pick):
     """Return a game's status, its final score and whether the pick was right."""
     score = scores.get(row["game_id"])
@@ -190,7 +248,7 @@ def grade(row, scores, now, home_is_pick):
     return ("started" if started else "upcoming"), None, ""
 
 
-def make_pick(row, teams, details, scores, now):
+def make_pick(row, teams, details, scores, now, forecasts):
     """Build everything one card shows."""
     home_prob = row["chosen_home_prob"]
     home_is_pick = home_prob >= 0.5
@@ -251,6 +309,9 @@ def make_pick(row, teams, details, scores, now):
             row["home_final_injury_statuses"] and row["away_final_injury_statuses"]
         ),
         status=status, score=score, result=result,
+        forecast=make_forecast(
+            row, forecasts.get(row["game_id"]), home, away, home_is_pick
+        ),
     )  # fmt: skip
 
 
@@ -260,17 +321,21 @@ def list_weeks(log):
     return sorted(weeks.itertuples(index=False, name=None), reverse=True)
 
 
-def picks_for_week(log, season, week, teams, details, scores, now):
+def picks_for_week(log, season, week, teams, details, scores, now, forecasts=None):
     """Return one Pick per game, in kickoff order.
 
-    Only the last prediction logged before kickoff counts.
+    Only the last prediction logged before kickoff counts. `forecasts` maps each
+    game to its row in the score log.
     """
     log = predictions_that_count(log)
     log = log[(log["season"] == season) & (log["week"] == week)]
     log = log.sort_values(["kickoff_utc", "game_id"])
     # Empty notes are read as missing values, so make them empty text.
     log = log.fillna({"home_qb_flags": "", "away_qb_flags": ""})
-    return [make_pick(row, teams, details, scores, now) for row in log.to_dict("records")]
+    return [
+        make_pick(row, teams, details, scores, now, forecasts or {})
+        for row in log.to_dict("records")
+    ]
 
 
 def biggest_disagreements(picks):
