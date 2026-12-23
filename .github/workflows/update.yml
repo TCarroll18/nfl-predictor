@@ -8,16 +8,15 @@ on:
         description: Dry run (shows everything, saves nothing)
         type: boolean
         default: true
-  # The schedule is off until a dry run and a real run have worked.
   # The injury, roster and depth chart data updates at 2 AM and noon Eastern,
   # and the noon update is finished by about 12:05.
-  # schedule:
-  #   - cron: "30 11 * * *"
-  #     timezone: America/New_York
-  #   - cron: "20 12 * * *"
-  #     timezone: America/New_York
-  #   - cron: "7 18 * * 0,1,4,5,6" # Thursday to Monday
-  #     timezone: America/New_York
+  schedule:
+    - cron: "30 11 * * *"
+      timezone: America/New_York
+    - cron: "20 12 * * *"
+      timezone: America/New_York
+    - cron: "7 18 * * 0,1,4,5,6" # Thursday to Monday
+      timezone: America/New_York
 
 # Never let two runs overlap: a second one waits for the first to finish.
 concurrency:
