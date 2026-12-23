@@ -29,11 +29,15 @@ learn and to show employers, so I need to be able to explain every part of it.
   before 2023. Results from 2023–2026 are reported, never used to choose.
 - From stage 3 on, a new model must beat the best earlier model on pre-2023
   seasons, including original Elo, not just a refitted version of it.
+- Don't score 2023–2026 again until the final model is chosen, after the model
+  comparison stage (stage 5).
 
 ## Roadmap
 1. Elo ratings: home win probability for every game
 2. EPA team efficiency
-3. QB, rest and weather features
+3. QB and rest features. Weather is left out: the data has recorded conditions,
+   which aren't known before kickoff, and many readings are missing. Revisit it
+   only with real pregame forecasts.
 4. Player availability and position matchups. Use past player stats, past snap
    counts and pregame injury reports to build a small number of position-group
    scores per team, then test whether they improve on the team-level model using
