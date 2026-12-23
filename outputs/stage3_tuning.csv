@@ -1,0 +1,23 @@
+base,group,version,log_loss,accuracy,seasons_won,passed
+Original Elo,QB,"prior_dropbacks=100, half_life_games=16, team_update_weight=0.06",0.6274319038248632,0.641044776119403,3,True
+Original Elo,QB,"prior_dropbacks=300, half_life_games=16, team_update_weight=0.06",0.6275229969007661,0.6365671641791045,3,True
+Original Elo,QB,"prior_dropbacks=100, half_life_games=32, team_update_weight=0.06",0.627555970337188,0.6432835820895523,3,True
+Original Elo,QB,"prior_dropbacks=300, half_life_games=32, team_update_weight=0.06",0.6276536561696054,0.6447761194029851,3,True
+Elo + EPA,QB,"prior_dropbacks=300, half_life_games=32, team_update_weight=0.06",0.628347338363196,0.6365671641791045,3,True
+Elo + EPA,QB,"prior_dropbacks=100, half_life_games=32, team_update_weight=0.06",0.6284795932265593,0.6335820895522388,4,True
+Elo + EPA,QB,"prior_dropbacks=300, half_life_games=16, team_update_weight=0.06",0.6285711750449204,0.6388059701492538,3,True
+Elo + EPA,QB,"prior_dropbacks=100, half_life_games=16, team_update_weight=0.06",0.6286400587269575,0.6388059701492538,5,True
+Original Elo,QB,"prior_dropbacks=300, half_life_games=32, team_update_weight=0.15",0.6297299463850458,0.6373134328358209,3,True
+Original Elo,QB,"prior_dropbacks=300, half_life_games=16, team_update_weight=0.15",0.6298114961629551,0.6388059701492538,3,True
+Original Elo,QB,"prior_dropbacks=100, half_life_games=32, team_update_weight=0.15",0.6299345634700989,0.6395522388059701,3,True
+Original Elo,QB,"prior_dropbacks=100, half_life_games=16, team_update_weight=0.15",0.629979510961402,0.6388059701492538,3,True
+Elo + EPA,QB,"prior_dropbacks=300, half_life_games=32, team_update_weight=0.15",0.6300484481089774,0.6298507462686567,3,True
+Elo + EPA,QB,"prior_dropbacks=300, half_life_games=16, team_update_weight=0.15",0.6304206642056368,0.6320895522388059,3,True
+Elo + EPA,QB,"prior_dropbacks=100, half_life_games=32, team_update_weight=0.15",0.6304398024109248,0.6320895522388059,3,True
+Elo + EPA,QB,"prior_dropbacks=100, half_life_games=16, team_update_weight=0.15",0.6307287305598678,0.6283582089552239,3,True
+Elo + EPA,Rest,rest days,0.6337371942144984,0.6350746268656716,1,False
+Elo + EPA,Rest,bye,0.6337834765880672,0.6335820895522388,3,False
+Elo + EPA,Rest,rest days + bye,0.6339526490537162,0.6291044776119403,2,False
+Original Elo,Rest,rest days,0.6363081549911548,0.6320895522388059,1,False
+Original Elo,Rest,bye,0.6363785015832176,0.6343283582089553,2,False
+Original Elo,Rest,rest days + bye,0.6366975135863454,0.6328358208955224,1,False
