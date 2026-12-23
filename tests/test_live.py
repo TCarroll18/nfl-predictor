@@ -1,5 +1,6 @@
 """Tests for live predictions. They use made-up data and a temporary Git repo."""
 
+import json
 from pathlib import Path
 
 import numpy as np
@@ -15,6 +16,7 @@ from scripts.predict_live import (
     git,
 )
 from src import live
+from src.details import DETAILS, build_details
 from src.live import (
     LiveDataError,
     QbNews,
@@ -440,3 +442,79 @@ def test_uncommitted_code_stops(repo, monkeypatch):
     (repo / "src" / "code.py").write_text("x = 2\n")
     with pytest.raises(LiveDataError):
         check_code_is_committed(repo)
+
+
+# --- Saving the reasons, after the predictions ---
+
+
+def reason_data():
+    """The prediction, its log row and the data the reasons need."""
+    started, upcoming = split_games(make_games(), NOW)
+    finished = keep_finished_games(started, upcoming, PLAYS, SNAPS)
+    statuses = {(2026, 16, "PHI"): {"p": 1.0}, (2026, 16, "HOU"): {}}
+    prediction = predict_game(statuses=statuses).to_frame().T
+    injuries = pd.DataFrame({"season": [2026], "week": [16], "gsis_id": ["p"],
+                             "report_status": ["Out"]})  # fmt: skip
+    roster = pd.DataFrame({"gsis_id": ["p"], "full_name": ["Pat"], "position": ["WR"]})
+    picks = {team: pick_qb(team, news(), NAMES) for team in ["PHI", "HOU"]}
+    rows = make_log_rows(prediction, picks, NAMES, set(), {"code_commit": "abc"}, SETTINGS, NOW)
+    return prediction, rows, (finished, SNAPS, statuses, injuries, roster, SETTINGS)
+
+
+def save_everything(folder, monkeypatch):
+    monkeypatch.chdir(folder)
+    prediction, rows, data = reason_data()
+    predict_live.save_predictions(16, rows)
+    logged = predict_live.LOG.read_text()
+    commit = git("rev-parse", "HEAD").strip()
+    predict_live.save_reasons(16, prediction, rows, *data)
+    return logged, commit
+
+
+def github_log():
+    git("fetch", "origin")
+    return git("show", f"origin/live:{predict_live.LOG.as_posix()}")
+
+
+def test_reasons_are_pushed_in_a_second_commit(repo, monkeypatch):
+    logged, commit = save_everything(repo, monkeypatch)
+    saved = json.loads(git("show", f"origin/live:{DETAILS.as_posix()}"))
+    assert saved["g4"]["missing"]["PHI"][0]["name"] == "Pat"
+    assert git("rev-parse", "origin/live~1").strip() == commit
+    changed = git("show", "--name-only", "--format=", commit).split()
+    assert changed == [predict_live.LOG.as_posix()]
+    assert github_log() == logged
+
+
+@pytest.mark.parametrize("broken", ["build_details", "save_details", "commit_and_push"])
+def test_failed_reasons_only_warn(repo, monkeypatch, capsys, broken):
+    real_push = predict_live.commit_and_push
+
+    def fail(*args, **kwargs):
+        # The prediction's own push must still work.
+        if broken == "commit_and_push" and kwargs.get("log") != DETAILS:
+            return real_push(*args, **kwargs)
+        raise KeyError("something unexpected")
+
+    monkeypatch.setattr(predict_live, broken, fail)
+    logged, commit = save_everything(repo, monkeypatch)  # must not raise
+    output = capsys.readouterr().out
+    assert "WARNING: the reasons weren't fully saved" in output
+    assert output.index("On GitHub") < output.index("WARNING")
+    assert predict_live.LOG.read_text() == github_log() == logged
+    assert git("rev-parse", "origin/live").strip() == commit
+    check_log_is_untouched()
+
+
+def test_reasons_are_not_tried_if_the_prediction_is_not_on_github(repo, monkeypatch):
+    git("remote", "set-url", "origin", str(repo / "nowhere"), folder=repo)
+    with pytest.raises(SystemExit, match="NOT ON GITHUB YET"):
+        save_everything(repo, monkeypatch)
+    assert predict_live.LOG.exists() and not (repo / DETAILS).exists()
+
+
+def test_reasons_that_do_not_match_the_logged_number_are_left_out():
+    prediction, rows, data = reason_data()
+    changed = rows.assign(chosen_home_prob=rows["chosen_home_prob"] + 0.01)
+    details, left_out = build_details(prediction, changed, *data)
+    assert details == {} and left_out == ["g4"]

@@ -18,6 +18,14 @@ python -m pytest
 
 One test downloads real play-by-play data, so the tests need the internet.
 
+## Dashboard
+
+```
+streamlit run app.py
+```
+
+It opens on this week's picks. It only reads saved predictions and final scores.
+
 ## Live predictions
 
 ```
@@ -31,6 +39,11 @@ saves nothing until they are confirmed. It stops if the data is stale or missing
 
 Run it after the final injury reports are in. The data usually updates around
 noon Eastern each day.
+
+Once the predictions are on GitHub, it saves the reasons and missing players
+behind them in `predictions/live_details.json`, for the dashboard. If that fails, it
+prints a warning and the predictions stand. To try again, run
+`python -m scripts.save_live_details`.
 
 Predictions go in `predictions/live_log.csv`:
 

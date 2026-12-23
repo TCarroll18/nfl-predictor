@@ -1,0 +1,12 @@
+[client]
+toolbarMode = "viewer"  # hide the developer buttons
+
+[browser]
+gatherUsageStats = false
+
+# Blues that are easy to read in each mode.
+[theme.light]
+primaryColor = "#1f5fbf"
+
+[theme.dark]
+primaryColor = "#8dbbff"

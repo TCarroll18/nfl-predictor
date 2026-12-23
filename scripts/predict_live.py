@@ -1,5 +1,7 @@
 """Predict this week's games, then log the predictions on GitHub before kickoff.
 
+Once they are on GitHub, it also saves the reasons behind them for the dashboard.
+
 It downloads fresh data, shows you every assumed starting QB, and saves nothing
 until you confirm them. It never calculates or shows accuracy.
 
@@ -17,6 +19,7 @@ import pandas as pd
 from nflreadpy.config import update_config
 
 from src.data import clean_games
+from src.details import DETAILS, build_details, save_details
 from src.inputs import load_plays
 from src.live import (
     FINAL_STATUSES,
@@ -121,6 +124,41 @@ def commit_and_push(message, log=LOG, folder="."):
     if not remote.startswith(commit):
         raise RuntimeError("GitHub doesn't have the new commit.")
     return commit, branch
+
+
+def save_predictions(week, rows):
+    """Add the predictions to the log and push them, before anything else."""
+    append_to_log(LOG, rows)
+    print(f"\nSaved {len(rows)} predictions to {LOG}.")
+    try:
+        commit, branch = commit_and_push(f"Log week {week} predictions ({len(rows)} games)")
+    except RuntimeError as error:
+        sys.exit(
+            f"\nNOT ON GITHUB YET. The rows are saved on this computer only.\n{error}\n"
+            "Fix the problem and run this again before kickoff."
+        )
+    print(f"On GitHub: commit {commit[:7]} on {branch}.")
+
+
+def save_reasons(week, predictions, rows, *data):
+    """Save and push the reasons behind predictions that are already on GitHub.
+
+    The dashboard shows these. Any problem here only prints a warning, because
+    the predictions are safe by now and nothing may change them.
+    """
+    try:
+        details, left_out = build_details(predictions, rows, *data)
+        save_details(details)
+        commit_and_push(f"Save the reasons for week {week}", log=DETAILS)
+        print(f"Reasons saved for {len(details)} of {len(rows)} predictions.")
+        if left_out:
+            print(f"WARNING: no reasons for {', '.join(left_out)}: numbers didn't match.")
+    except Exception as error:  # whatever went wrong, the predictions still stand
+        print(
+            f"\nWARNING: the reasons weren't fully saved ({type(error).__name__}: {error}).\n"
+            "Your predictions are logged and on GitHub, and haven't changed.\n"
+            "To try again: python -m scripts.save_live_details"
+        )
 
 
 # --- Confirming the QBs -----------------------------------------------------
@@ -277,8 +315,15 @@ def run(dry_run):
     )
     print(f"\nHome win probabilities, week {week}:")
     print(shown.to_string(index=False))
+    reason_data = (finished, snaps, statuses, injuries, roster, settings)
     if dry_run:
-        print("\nDry run: nothing was saved.")
+        rows = predictions.assign(logged_at_utc=format_utc(utc_now()))
+        try:
+            found, _ = build_details(predictions, rows, *reason_data)
+            print(f"\nReasons worked out for {len(found)} of {len(rows)} games.")
+        except Exception as error:  # the predictions don't depend on these
+            print(f"\nWARNING: the reasons failed ({type(error).__name__}: {error}).")
+        print("Dry run: nothing was saved.")
         return
 
     details = {
@@ -292,16 +337,8 @@ def run(dry_run):
     )
     if rows.empty:
         raise LiveDataError("Every game has kicked off, so nothing was saved.")
-    append_to_log(LOG, rows)
-    print(f"\nSaved {len(rows)} predictions to {LOG}.")
-    try:
-        commit, branch = commit_and_push(f"Log week {week} predictions ({len(rows)} games)")
-    except RuntimeError as error:
-        sys.exit(
-            f"\nNOT ON GITHUB YET. The rows are saved on this computer only.\n{error}\n"
-            "Fix the problem and run this again before kickoff."
-        )
-    print(f"On GitHub: commit {commit[:7]} on {branch}.")
+    save_predictions(week, rows)
+    save_reasons(week, predictions, rows, *reason_data)
 
 
 def main():
