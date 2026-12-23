@@ -11,7 +11,7 @@ from src.picks import (
     most_confident,
     picks_for_week,
 )
-from views.common import load_log, load_scores_or_warn, read_json
+from views.common import load_forecasts, load_log, load_scores_or_warn, read_json
 
 ALL, DISAGREE, CONFIDENT = "All games", "Biggest disagreements", "Most confident"
 
@@ -31,7 +31,9 @@ title.title(f"Week {week} picks")
 
 scores = load_scores_or_warn(season)
 
-picks = picks_for_week(log, season, week, teams, details, scores, pd.Timestamp.now(tz="UTC"))
+picks = picks_for_week(
+    log, season, week, teams, details, scores, pd.Timestamp.now(tz="UTC"), load_forecasts()
+)
 upcoming = [pick for pick in picks if pick.status == "upcoming"]
 next_id = upcoming[0].game_id if upcoming else None
 

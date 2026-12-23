@@ -7,6 +7,8 @@ import nflreadpy as nfl
 import pandas as pd
 import streamlit as st
 
+from src.live_scores import SCORE_LOG, scores_that_count
+
 FOLDER = Path(__file__).parent.parent
 
 
@@ -17,6 +19,12 @@ def read_json(name):
 
 def load_log():
     return pd.read_csv(FOLDER / "predictions" / "live_log.csv")
+
+
+def load_forecasts():
+    """The margin, total and score that count for each game."""
+    path = FOLDER / SCORE_LOG
+    return scores_that_count(pd.read_csv(path)) if path.exists() else {}
 
 
 @st.cache_data(ttl="10m", show_spinner="Checking for final scores...")

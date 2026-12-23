@@ -1,6 +1,7 @@
 """Predict this week's games, then log the predictions on GitHub before kickoff.
 
-Once they are on GitHub, it also saves the reasons behind them for the dashboard.
+Once they are on GitHub, it also saves the reasons behind them, then logs the
+predicted margins, totals and scores in a separate file.
 
 It downloads fresh data, shows you every assumed starting QB, and saves nothing
 until you confirm them. It never calculates or shows accuracy.
@@ -42,10 +43,18 @@ from src.live import (
     use_play_by_play_starters,
     why_unavailable,
 )
+from src.live_scores import (
+    SCORE_LOG,
+    load_frozen,
+    make_score_rows,
+    predict_live_totals,
+)
 from src.players import FIRST_PLAYER_SEASON, combine_statuses, load_snaps
 from src.qb import FIRST_HISTORY_SEASON
 
 LOG = Path("predictions/live_log.csv")
+SCORE_COLUMNS = ["away_team", "away_points", "home_team", "home_points", "home_margin",
+                 "market_spread_line", "total", "market_total_line"]  # fmt: skip
 CODE = ["src", "scripts", "outputs", "requirements.txt"]
 
 
@@ -158,6 +167,40 @@ def save_reasons(week, predictions, rows, *data):
             f"\nWARNING: the reasons weren't fully saved ({type(error).__name__}: {error}).\n"
             "Your predictions are logged and on GitHub, and haven't changed.\n"
             "To try again: python -m scripts.save_live_details"
+        )
+
+
+def work_out_scores(rows, finished, upcoming, plays):
+    """Return the margin, total and score rows for these logged predictions."""
+    frozen = load_frozen()
+    schedule = nfl.load_schedules(True).to_pandas().set_index("game_id")
+    totals = predict_live_totals(
+        finished, upcoming, schedule["stadium_id"].to_dict(), plays, frozen
+    )
+    commit = git("rev-parse", "HEAD").strip()
+    lines = schedule["total_line"].to_dict()
+    return make_score_rows(rows, totals, lines, frozen, commit, utc_now())
+
+
+def save_scores(week, rows, finished, upcoming, plays):
+    """Log and push the scores, after the win predictions are on GitHub.
+
+    They have their own add-only log. As with the reasons, any problem here only
+    prints a warning.
+    """
+    try:
+        check_log_is_untouched(SCORE_LOG)
+        scores = work_out_scores(rows, finished, upcoming, plays)
+        if scores.empty:
+            raise LiveDataError("every game has kicked off")
+        append_to_log(SCORE_LOG, scores)
+        commit_and_push(f"Log week {week} scores ({len(scores)} games)", log=SCORE_LOG)
+        print(f"Scores logged for {len(scores)} of {len(rows)} predictions.")
+    except Exception as error:  # whatever went wrong, the predictions still stand
+        print(
+            f"\nWARNING: the scores weren't fully logged ({type(error).__name__}: {error}).\n"
+            "Your win predictions are logged and on GitHub, and haven't changed.\n"
+            "To try again before kickoff: python -m scripts.save_live_scores"
         )
 
 
@@ -323,6 +366,13 @@ def run(dry_run):
             print(f"\nReasons worked out for {len(found)} of {len(rows)} games.")
         except Exception as error:  # the predictions don't depend on these
             print(f"\nWARNING: the reasons failed ({type(error).__name__}: {error}).")
+        try:
+            rows = rows.assign(kickoff_utc=rows["kickoff_utc"].map(format_utc))
+            scores = work_out_scores(rows, finished, upcoming, plays)
+            print(f"\nScores worked out for {len(scores)} of {len(rows)} games:")
+            print(scores[SCORE_COLUMNS].to_string(index=False))
+        except Exception as error:
+            print(f"\nWARNING: the scores failed ({type(error).__name__}: {error}).")
         print("Dry run: nothing was saved.")
         return
 
@@ -339,6 +389,7 @@ def run(dry_run):
         raise LiveDataError("Every game has kicked off, so nothing was saved.")
     save_predictions(week, rows)
     save_reasons(week, predictions, rows, *reason_data)
+    save_scores(week, rows, finished, upcoming, plays)
 
 
 def main():

@@ -5,6 +5,7 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+import polars as pl
 import pytest
 
 from scripts import predict_live
@@ -34,6 +35,7 @@ from src.live import (
     split_games,
     use_play_by_play_starters,
 )
+from src.live_scores import SCORE_LOG, load_frozen, make_score_rows, predict_live_totals
 
 SETTINGS = live.load_settings()
 NAMES = {"a": "Al", "b": "Bo", "c": "Cy"}
@@ -518,3 +520,97 @@ def test_reasons_that_do_not_match_the_logged_number_are_left_out():
     changed = rows.assign(chosen_home_prob=rows["chosen_home_prob"] + 0.01)
     details, left_out = build_details(prediction, changed, *data)
     assert details == {} and left_out == ["g4"]
+
+
+# --- Logging the scores, after the predictions ---
+
+SCHEDULE = pl.DataFrame(
+    {"game_id": ["g1", "g2", "g3", "g4", "g5"], "stadium_id": "DET00", "total_line": 45.5}
+)
+
+
+def score_inputs():
+    """Finished and upcoming games, after one from 2014 to average from."""
+    started, upcoming = split_games(make_games(), NOW)
+    finished = keep_finished_games(started, upcoming, PLAYS, SNAPS)
+    first = finished.head(1).assign(
+        game_id="g0", season=2014, kickoff=pd.Timestamp("2014-09-07 13:00")
+    )
+    plays = PLAYS[PLAYS["game_id"] == "g1"].assign(game_id="g0", season=2014)
+    finished = pd.concat([first, finished], ignore_index=True)
+    return finished, upcoming, pd.concat([plays, PLAYS], ignore_index=True)
+
+
+def log_everything(folder, monkeypatch):
+    monkeypatch.chdir(folder)
+    monkeypatch.setattr(predict_live, "load_frozen", lambda: FROZEN_SCORES)
+    monkeypatch.setattr(predict_live.nfl, "load_schedules", lambda seasons: SCHEDULE)
+    monkeypatch.setattr(predict_live, "utc_now", lambda: NOW)
+    _, rows, _ = reason_data()
+    predict_live.save_predictions(16, rows)
+    logged = predict_live.LOG.read_text()
+    commit = git("rev-parse", "HEAD").strip()
+    predict_live.save_scores(16, rows, *score_inputs())
+    return logged, commit
+
+
+FROZEN_SCORES = load_frozen()
+
+
+def test_scores_go_in_their_own_log_after_the_predictions(repo, monkeypatch, capsys):
+    logged, commit = log_everything(repo, monkeypatch)
+    assert "Scores logged for 1 of 1" in capsys.readouterr().out
+    assert github_log() == logged
+    assert git("rev-parse", "origin/live~1").strip() == commit
+    row = pd.read_csv(SCORE_LOG).iloc[0]
+    win = pd.read_csv(predict_live.LOG).iloc[0]
+    assert row["chosen_home_prob"] == win["chosen_home_prob"]
+    assert row["win_logged_at_utc"] == win["logged_at_utc"]
+    assert (row["home_points"] > row["away_points"]) == (win["chosen_home_prob"] >= 0.5)
+    assert (row["home_margin"] > 0) == (win["chosen_home_prob"] >= 0.5)
+    assert row["total_used"] == "model" and row["market_total_line"] == 45.5
+
+
+@pytest.mark.parametrize("broken", ["work_out_scores", "append_to_log", "commit_and_push"])
+def test_failed_scores_only_warn(repo, monkeypatch, capsys, broken):
+    real = getattr(predict_live, broken)
+
+    def fail(*args, **kwargs):
+        # The win prediction's own save and push must still work.
+        is_score = args[0] == SCORE_LOG if broken == "append_to_log" else kwargs.get("log") == SCORE_LOG
+        if broken != "work_out_scores" and not is_score:
+            return real(*args, **kwargs)
+        raise KeyError("something unexpected")
+
+    monkeypatch.setattr(predict_live, broken, fail)
+    logged, commit = log_everything(repo, monkeypatch)  # must not raise
+    assert "WARNING: the scores weren't fully logged" in capsys.readouterr().out
+    assert predict_live.LOG.read_text() == github_log() == logged
+    assert git("rev-parse", "origin/live").strip() == commit
+    check_log_is_untouched()
+
+
+def test_an_edited_score_log_is_not_added_to(repo, monkeypatch, capsys):
+    log_everything(repo, monkeypatch)
+    edited = SCORE_LOG.read_text().replace("45.5", "50.5")
+    SCORE_LOG.write_text(edited)
+    log_everything(repo, monkeypatch)
+    assert "edited or deleted" in capsys.readouterr().out
+    assert SCORE_LOG.read_text() == edited
+
+
+def test_no_scores_for_games_that_have_kicked_off():
+    _, rows, _ = reason_data()
+    late = pd.Timestamp("2026-12-25 01:15", tz="UTC")  # at kickoff
+    assert make_score_rows(rows, {"g4": 45.0}, {}, FROZEN_SCORES, "abc", late).empty
+
+
+def test_unplayed_games_do_not_affect_totals():
+    finished, upcoming, plays = score_inputs()
+    stadiums = {f"g{i}": "DET00" for i in range(1, 6)}
+    alone = predict_live_totals(finished, upcoming, stadiums, plays, FROZEN_SCORES)
+    # A second upcoming game a day earlier has no score yet, so nothing changes.
+    other = upcoming.assign(game_id="g3", home_team="NO", away_team="MIA",
+                            kickoff=upcoming["kickoff"] - pd.Timedelta(days=1))  # fmt: skip
+    both = pd.concat([other, upcoming], ignore_index=True)
+    assert predict_live_totals(finished, both, stadiums, plays, FROZEN_SCORES)["g4"] == alone["g4"]

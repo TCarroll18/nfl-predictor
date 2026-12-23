@@ -29,6 +29,40 @@ def draw_market(pick):
     return f'<p class="market">✓ Model agrees. Betting favorite: {favorite}</p>'
 
 
+def draw_score(pick):
+    if pick.forecast is None:
+        return ""
+    return f'<p class="score">Predicted score: {escape(pick.forecast.score)}</p>'
+
+
+def draw_lines(pick):
+    """Our spread and total beside the market's."""
+    if pick.forecast is None:
+        return ""
+    lines = pick.forecast
+    rows = [("Spread", lines.spread, lines.market_spread),
+            ("Total", lines.total, lines.market_total)]  # fmt: skip
+    body = "".join(
+        f'<tr><th scope="row">{name}</th><td>{escape(ours)}</td><td>{escape(market)}</td></tr>'
+        for name, ours, market in rows
+    )
+    return (
+        '<table class="lines"><tr><td></td><th scope="col">Ours</th>'
+        f'<th scope="col">Market</th></tr>{body}</table>'
+    )
+
+
+def draw_likely_range(pick):
+    if pick.forecast is None:
+        return ""
+    return (
+        "<h4>Likely range</h4><ul>"
+        f"<li>Margin: {escape(pick.forecast.margin_range)}</li>"
+        f"<li>Total: {escape(pick.forecast.total_range)}</li></ul>"
+        '<p class="note">About 8 in 10 games should land in each range.</p>'
+    )
+
+
 def draw_qb(side):
     line = f"<p>{escape(side.code)}: <strong>{escape(side.qb)}</strong></p>"
     if side.qb_uncertain:
@@ -94,6 +128,7 @@ def draw_details(pick):
     return (
         "<details><summary>Why this pick, injuries and more</summary>"
         f"<h4>Main reasons for the {escape(pick.pick.nick)}</h4>{why}"
+        f"{draw_likely_range(pick)}"
         f"<h4>Key missing players</h4>{missing}"
         f"<h4>All three models</h4><table>{models}</table>"
         f'<p class="note" style="margin-top:12px">Logged {logged}</p></details>'
@@ -118,12 +153,14 @@ def draw_card(pick, is_next=False, show_day=False):
         f"{draw_result(pick)}"
         f'<p class="pick"><span>{escape(winner.nick)}</span>'
         f"<span>{winner.chance}%</span></p>"
+        f"{draw_score(pick)}"
         f'<span class="label">{pick.confidence}</span>'
         f'<div class="names"><span>{escape(pick.away.code)} {pick.away.chance}%</span>'
         f"<span>{escape(pick.home.code)} {pick.home.chance}%</span></div>"
         f'<div class="bar" role="img" aria-label="{escape(pick.away.nick)} '
         f'{pick.away.chance}%, {escape(pick.home.nick)} {pick.home.chance}%">{bar}</div>'
         f"{draw_market(pick)}"
+        f"{draw_lines(pick)}"
         f'<div class="qbs">{draw_qb(pick.away)}{draw_qb(pick.home)}</div>'
         f"{draw_details(pick)}</article>"
     )

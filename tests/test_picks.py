@@ -162,3 +162,56 @@ def test_every_pair_of_teams_gets_different_colors():
 
 def test_text_from_the_log_is_escaped():
     assert "<b>Al" not in draw_card(make_picks(make_row(away_qb="<b>Al"))[0])
+
+
+def make_score(home_prob=0.7, **changes):
+    home = home_prob >= 0.5
+    return {
+        "chosen_home_prob": home_prob, "home_margin": 5.9 if home else -5.9,
+        "total": 44.3, "margin_range": 16.2, "total_range": 17.6,
+        "away_points": 19 if home else 25, "home_points": 25 if home else 19,
+        "market_spread_line": -3.0, "market_total_line": 45.5,
+    } | changes  # fmt: skip
+
+
+def pick_with_score(home_prob=0.7, **changes):
+    log = pd.DataFrame([make_row(home_prob=home_prob)])
+    forecasts = {"g1": make_score(home_prob, **changes)}
+    return picks_for_week(log, 2026, 16, TEAMS, {}, {}, NOW, forecasts)[0]
+
+
+def test_card_shows_the_score_spread_and_total():
+    forecast = pick_with_score().forecast
+    assert forecast.score == "Bees 25, Ants 19"  # the pick comes first
+    assert (forecast.spread, forecast.market_spread) == ("Bees −6", "Ants −3")
+    assert (forecast.total, forecast.market_total) == ("44.5", "45.5")
+    assert forecast.margin_range == "Bees by 22 to Ants by 10"
+    assert forecast.total_range == "27 to 62 points"
+    card = draw_card(pick_with_score())
+    assert card.index('class="pick"') < card.index("Predicted score: Bees 25, Ants 19")
+    assert "About 8 in 10 games" in card
+
+
+def test_a_close_game_still_favors_the_pick():
+    forecast = pick_with_score(0.499, home_margin=-0.03, away_points=22, home_points=21).forecast
+    assert forecast.spread == "Ants −0.5" and forecast.score.startswith("Ants 22")
+
+
+def test_scores_that_do_not_fit_the_pick_are_hidden():
+    assert pick_with_score(home_points=10).forecast is None
+    log = pd.DataFrame([make_row(home_prob=0.7)])
+    earlier = {"g1": make_score(0.71)}
+    pick = picks_for_week(log, 2026, 16, TEAMS, {}, {}, NOW, earlier)[0]
+    assert pick.forecast is None and "Predicted score" not in draw_card(pick)
+
+
+def test_missing_or_even_market_lines():
+    forecast = pick_with_score(market_spread_line=None, market_total_line=None).forecast
+    assert forecast.market_spread == forecast.market_total == "None yet"
+    assert pick_with_score(market_spread_line=0).forecast.market_spread == "Even"
+
+
+def test_nothing_on_a_card_recommends_a_bet():
+    card = draw_card(pick_with_score(0.3)).lower()
+    for word in ["wager", "value", "edge", "lock", "best bet", "bet on", "take the", "cover"]:
+        assert word not in card

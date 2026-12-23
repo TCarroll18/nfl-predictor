@@ -26,6 +26,12 @@ CSS = """
   display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 .card .label { display: inline-block; border: 1.5px solid currentColor;
   border-radius: 99px; padding: 1px 11px; font-size: 15px; font-weight: 650; }
+.card .score { font-weight: 600; margin: 0 0 10px; }
+.card table.lines { margin: 8px 0 2px; table-layout: fixed; }
+.card .lines th, .card .lines td { padding: 4px 0; text-align: left; border: 0;
+  border-bottom: 1px solid var(--line); font-weight: 600; }
+.card .lines th { color: var(--soft); font-weight: 500; }
+.card .lines tr > :first-child { width: 22%; }
 .card .names { display: flex; justify-content: space-between; margin-top: 12px;
   font-size: 15px; }
 .card .bar { display: flex; gap: 3px; height: 18px; margin: 4px 0 12px; }
