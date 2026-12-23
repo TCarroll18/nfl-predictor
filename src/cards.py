@@ -2,55 +2,7 @@
 
 from html import escape
 
-# light-dark() follows the light or dark mode that Streamlit is showing.
-CSS = """
-<style>
-/* Keep the page title and days smaller than the picks. */
-.stMainBlockContainer { padding-top: 3.5rem; }
-.stMainBlockContainer h1 { font-size: 28px; padding: 0 0 8px; }
-.stMainBlockContainer h3 { font-size: 22px; padding: 8px 0 10px; }
-.picks { display: grid; gap: 16px; align-items: start;
-  grid-template-columns: repeat(auto-fill, minmax(min(340px, 100%), 1fr)); }
-.card { --soft: light-dark(#55595f, #b9bec6); --line: light-dark(#d5d8dc, #43474f);
-  --alert: light-dark(#8a3b00, #ffc38a); --alert-bg: light-dark(#fff1e3, #40260f);
-  color: light-dark(#16181c, #f4f5f7); background: light-dark(#ffffff, #1b1e25);
-  border: 1px solid var(--line); border-radius: 12px; padding: 16px;
-  font-size: 16px; line-height: 1.45; }
-.card p { margin: 0; font-size: inherit; }
-.card .top { display: flex; justify-content: space-between; gap: 8px;
-  color: var(--soft); font-size: 15px; }
-.card .next { color: light-dark(#16181c, #f4f5f7); font-weight: 700; }
-.card .teams { font-weight: 600; margin-top: 4px; }
-.card .pick { font-size: 40px; font-weight: 750; line-height: 1.15; margin: 6px 0 8px;
-  display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
-.card .label { display: inline-block; border: 1.5px solid currentColor;
-  border-radius: 99px; padding: 1px 11px; font-size: 15px; font-weight: 650; }
-.card .names { display: flex; justify-content: space-between; margin-top: 12px;
-  font-size: 15px; }
-.card .bar { display: flex; gap: 3px; height: 18px; margin: 4px 0 12px; }
-.card .bar span { border: 1.5px solid light-dark(#3a3d42, #d3d7dd); min-width: 6px; }
-.card .bar span:first-child { border-radius: 6px 0 0 6px; }
-.card .bar span:last-child { border-radius: 0 6px 6px 0; }
-.card .bar .other { background-image: repeating-linear-gradient(135deg,
-  transparent 0 5px, rgba(255,255,255,.6) 5px 7px); }
-.card .market { padding: 7px 10px; font-size: 15px; border-radius: 8px; border: 1px solid var(--line); }
-.card .market.no { color: var(--alert); background: var(--alert-bg);
-  border: 2px solid currentColor; font-weight: 650; }
-.card .qbs { margin-top: 10px; }
-.card .note { color: var(--soft); font-size: 15px; }
-.card .unsure { color: var(--alert); font-weight: 600; font-size: 15px; }
-.card .result { margin: 8px 0 4px; font-weight: 700; font-size: 18px; }
-.card details { margin-top: 12px; border-top: 1px solid var(--line); }
-.card summary { cursor: pointer; padding: 11px 0 3px; font-weight: 600; min-height: 32px; }
-.card summary:focus-visible { outline: 3px solid light-dark(#1f5fbf, #8dbbff); }
-.card h4 { font-size: 16px; font-weight: 700; margin: 12px 0 4px; padding: 0; }
-.card ul { margin: 0; padding-left: 20px; }
-.card li { margin: 3px 0; font-size: 15px; }
-.card table { width: 100%; border-collapse: collapse; font-size: 15px; }
-.card td { padding: 4px 0; border: 0; border-bottom: 1px solid var(--line); }
-.card td:last-child { text-align: right; font-weight: 600; }
-</style>
-"""
+from src.style import CSS
 
 MOST_MISSING = 5  # players listed per team
 

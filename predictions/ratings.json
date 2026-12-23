@@ -1,0 +1,330 @@
+{
+ "saved_at_utc": "2026-12-23T19:52:06Z",
+ "season": 2026,
+ "week": 15,
+ "last_game_date": "2026-12-21",
+ "teams": {
+  "ARI": {
+   "elo": 1314.49,
+   "offense": -0.09415,
+   "defense": 0.09618
+  },
+  "ATL": {
+   "elo": 1386.04,
+   "offense": -0.05312,
+   "defense": 0.04189
+  },
+  "BAL": {
+   "elo": 1429.17,
+   "offense": -0.03768,
+   "defense": 0.02183
+  },
+  "BUF": {
+   "elo": 1719.65,
+   "offense": 0.12914,
+   "defense": 0.02632
+  },
+  "CAR": {
+   "elo": 1526.04,
+   "offense": 0.13498,
+   "defense": 0.06977
+  },
+  "CHI": {
+   "elo": 1662.19,
+   "offense": 0.05975,
+   "defense": 0.00139
+  },
+  "CIN": {
+   "elo": 1545.29,
+   "offense": 0.08688,
+   "defense": 0.07096
+  },
+  "CLE": {
+   "elo": 1472.84,
+   "offense": 0.00089,
+   "defense": 0.01392
+  },
+  "DAL": {
+   "elo": 1430.35,
+   "offense": 0.11474,
+   "defense": 0.15829
+  },
+  "DEN": {
+   "elo": 1624.8,
+   "offense": 0.03713,
+   "defense": -0.02106
+  },
+  "DET": {
+   "elo": 1642.72,
+   "offense": 0.10316,
+   "defense": 0.0074
+  },
+  "GB": {
+   "elo": 1544.3,
+   "offense": 0.08057,
+   "defense": 0.0129
+  },
+  "HOU": {
+   "elo": 1501.71,
+   "offense": -0.01358,
+   "defense": -0.02987
+  },
+  "IND": {
+   "elo": 1382.58,
+   "offense": -0.0729,
+   "defense": -0.0197
+  },
+  "JAX": {
+   "elo": 1641.25,
+   "offense": 0.00163,
+   "defense": -0.13661
+  },
+  "KC": {
+   "elo": 1570.53,
+   "offense": 0.04254,
+   "defense": -0.05739
+  },
+  "LA": {
+   "elo": 1598.53,
+   "offense": 0.06546,
+   "defense": -0.02428
+  },
+  "LAC": {
+   "elo": 1374.08,
+   "offense": -0.04416,
+   "defense": 0.05892
+  },
+  "LV": {
+   "elo": 1359.19,
+   "offense": -0.02766,
+   "defense": 0.12481
+  },
+  "MIA": {
+   "elo": 1297.04,
+   "offense": -0.08243,
+   "defense": 0.08603
+  },
+  "MIN": {
+   "elo": 1607.12,
+   "offense": -0.05286,
+   "defense": -0.05106
+  },
+  "NE": {
+   "elo": 1578.21,
+   "offense": 0.01003,
+   "defense": -0.01097
+  },
+  "NO": {
+   "elo": 1387.79,
+   "offense": -0.01177,
+   "defense": 0.03896
+  },
+  "NYG": {
+   "elo": 1494.89,
+   "offense": 0.05205,
+   "defense": 0.06318
+  },
+  "NYJ": {
+   "elo": 1397.08,
+   "offense": -0.00356,
+   "defense": 0.03897
+  },
+  "PHI": {
+   "elo": 1365.12,
+   "offense": -0.06511,
+   "defense": 0.07933
+  },
+  "PIT": {
+   "elo": 1552.14,
+   "offense": -0.06818,
+   "defense": -0.05215
+  },
+  "SEA": {
+   "elo": 1670.35,
+   "offense": 0.08447,
+   "defense": -0.05415
+  },
+  "SF": {
+   "elo": 1719.8,
+   "offense": 0.1631,
+   "defense": -0.03875
+  },
+  "TB": {
+   "elo": 1423.42,
+   "offense": -0.01395,
+   "defense": 0.00411
+  },
+  "TEN": {
+   "elo": 1330.18,
+   "offense": 0.01613,
+   "defense": 0.11231
+  },
+  "WAS": {
+   "elo": 1451.07,
+   "offense": 0.00281,
+   "defense": 0.01801
+  }
+ },
+ "qbs": {
+  "SEA": {
+   "name": "Sam Darnold",
+   "rating": 0.01631,
+   "recent_dropbacks": 784.2
+  },
+  "NE": {
+   "name": "Tommy DeVito",
+   "rating": -0.089,
+   "recent_dropbacks": 354.2
+  },
+  "LA": {
+   "name": "Matthew Stafford",
+   "rating": 0.06323,
+   "recent_dropbacks": 903.8
+  },
+  "SF": {
+   "name": "Brock Purdy",
+   "rating": 0.15472,
+   "recent_dropbacks": 787.6
+  },
+  "PIT": {
+   "name": "Will Howard",
+   "rating": -0.07479,
+   "recent_dropbacks": 0.0
+  },
+  "ATL": {
+   "name": "Daniel Jones",
+   "rating": -0.10378,
+   "recent_dropbacks": 854.5
+  },
+  "IND": {
+   "name": "Anthony Richardson",
+   "rating": -0.0626,
+   "recent_dropbacks": 352.2
+  },
+  "BAL": {
+   "name": "Jacoby Brissett",
+   "rating": -0.05039,
+   "recent_dropbacks": 896.0
+  },
+  "HOU": {
+   "name": "C.J. Stroud",
+   "rating": 0.00694,
+   "recent_dropbacks": 906.3
+  },
+  "BUF": {
+   "name": "Josh Allen",
+   "rating": 0.11071,
+   "recent_dropbacks": 874.3
+  },
+  "CAR": {
+   "name": "Bryce Young",
+   "rating": 0.00495,
+   "recent_dropbacks": 839.7
+  },
+  "CHI": {
+   "name": "Caleb Williams",
+   "rating": 0.036,
+   "recent_dropbacks": 832.4
+  },
+  "JAX": {
+   "name": "Trevor Lawrence",
+   "rating": 0.03019,
+   "recent_dropbacks": 864.9
+  },
+  "CLE": {
+   "name": "Shedeur Sanders",
+   "rating": -0.08806,
+   "recent_dropbacks": 309.9
+  },
+  "DET": {
+   "name": "Jared Goff",
+   "rating": 0.09178,
+   "recent_dropbacks": 875.5
+  },
+  "NO": {
+   "name": "Tyler Shough",
+   "rating": -0.02727,
+   "recent_dropbacks": 609.8
+  },
+  "TEN": {
+   "name": "Cam Ward",
+   "rating": -0.06546,
+   "recent_dropbacks": 671.6
+  },
+  "NYJ": {
+   "name": "Geno Smith",
+   "rating": -0.02112,
+   "recent_dropbacks": 833.7
+  },
+  "CIN": {
+   "name": "Joe Burrow",
+   "rating": 0.0881,
+   "recent_dropbacks": 989.5
+  },
+  "TB": {
+   "name": "Baker Mayfield",
+   "rating": -0.01111,
+   "recent_dropbacks": 906.9
+  },
+  "LAC": {
+   "name": "Justin Herbert",
+   "rating": -0.03152,
+   "recent_dropbacks": 916.7
+  },
+  "ARI": {
+   "name": "Carson Beck",
+   "rating": -0.15038,
+   "recent_dropbacks": 47.9
+  },
+  "MIN": {
+   "name": "Kirk Cousins",
+   "rating": 0.02188,
+   "recent_dropbacks": 901.3
+  },
+  "GB": {
+   "name": "Jordan Love",
+   "rating": 0.10402,
+   "recent_dropbacks": 818.7
+  },
+  "LV": {
+   "name": "Fernando Mendoza",
+   "rating": -0.09716,
+   "recent_dropbacks": 178.5
+  },
+  "MIA": {
+   "name": "Malik Willis",
+   "rating": -0.0432,
+   "recent_dropbacks": 361.9
+  },
+  "PHI": {
+   "name": "Tanner McKee",
+   "rating": -0.07906,
+   "recent_dropbacks": 206.7
+  },
+  "WAS": {
+   "name": "Jayden Daniels",
+   "rating": 0.01404,
+   "recent_dropbacks": 693.3
+  },
+  "NYG": {
+   "name": "J.J. McCarthy",
+   "rating": -0.02034,
+   "recent_dropbacks": 413.9
+  },
+  "DAL": {
+   "name": "Dak Prescott",
+   "rating": 0.08967,
+   "recent_dropbacks": 984.4
+  },
+  "KC": {
+   "name": "Patrick Mahomes",
+   "rating": 0.05856,
+   "recent_dropbacks": 977.1
+  },
+  "DEN": {
+   "name": "Bo Nix",
+   "rating": 0.01357,
+   "recent_dropbacks": 831.6
+  }
+ }
+}

@@ -1,0 +1,149 @@
+"""Tests for the dashboard pages. Live results use made-up scores."""
+
+import json
+
+import nflreadpy as nfl
+import pandas as pd
+import polars as pl
+import pytest
+import streamlit as st
+from streamlit.testing.v1 import AppTest
+
+from src.market import MARKET, MODEL
+from src.ratings import ordinal, rank_qbs, rank_teams
+from src.record import count_by_label, count_live, count_past
+from src.style import Html, draw_table
+from tests.test_picks import make_picks, make_row
+
+PAGES = ["picks", "track_record", "ratings", "how_it_works"]
+NO_SCORES = pl.DataFrame(
+    {"game_id": ["x"], "home_score": [None], "away_score": [None]},
+    schema={"game_id": pl.String, "home_score": pl.Float64, "away_score": pl.Float64},
+)
+
+
+def open_page(page, monkeypatch, schedule=NO_SCORES):
+    def load(seasons):
+        if isinstance(schedule, Exception):
+            raise schedule
+        return schedule
+
+    st.cache_data.clear()
+    monkeypatch.setattr(nfl, "load_schedules", load)
+    app = AppTest.from_file("../app.py", default_timeout=30).run()
+    if page != "picks":
+        app.switch_page(f"views/{page}.py").run()
+    assert not app.exception
+    return app
+
+
+def page_text(app):
+    return " ".join(str(getattr(e, "value", "") or getattr(e.proto, "body", "")) for e in app.main)
+
+
+@pytest.mark.parametrize("page", PAGES)
+def test_every_page_opens(page, monkeypatch):
+    assert open_page(page, monkeypatch).title[0].value
+
+
+def test_only_how_it_works_uses_technical_words(monkeypatch):
+    for page in PAGES:
+        text = page_text(open_page(page, monkeypatch)).lower()
+        assert len(text) > 300  # the check really read the page
+        found = any(word in text for word in ["log loss", "calibration", "elo)"])
+        assert found == (page == "how_it_works"), page
+
+
+def test_no_internet_only_warns(monkeypatch):
+    for page in ["picks", "track_record"]:
+        app = open_page(page, monkeypatch, ConnectionError("offline"))
+        assert "couldn't be loaded" in app.warning[0].value
+
+
+def test_track_record_shows_finished_live_games(monkeypatch):
+    schedule = pl.DataFrame(
+        {"game_id": ["2026_16_HOU_PHI"], "home_score": [10.0], "away_score": [20.0]}
+    )
+    text = page_text(open_page("track_record", monkeypatch, schedule))
+    assert "1 right, 0 wrong" in text and "mostly luck" in text
+    assert "Texans 20, Eagles 10" in text
+
+
+def test_live_record_counts_ties_for_neither_and_scores_the_favorite():
+    # The betting favorite is always the home team, the Bees.
+    picks = make_picks(
+        make_row("both_right", 0.7), make_row("model_only", 0.3),
+        make_row("market_only", 0.3), make_row("tie", 0.7),
+        make_row("no_line", 0.7, home_moneyline=None, away_moneyline=None),
+        scores={"both_right": (10, 20), "model_only": (20, 10),
+                "market_only": (10, 20), "tie": (17, 17), "no_line": (10, 20)},
+    )  # fmt: skip
+    assert count_live(picks) == {
+        "games": 4, "right": 3, "ties": 1, "market_games": 3,
+        "market_right": 2, "model_right_same_games": 2,
+    }  # fmt: skip
+
+
+def make_past(model, market, home_score):
+    return pd.DataFrame(
+        {"season": 2023, MODEL: model, MARKET: market, "home_score": home_score,
+         "away_score": 15, "neutral_site": False}
+    )  # fmt: skip
+
+
+def test_past_record():
+    past = make_past([0.9, 0.3, 0.6], [0.4, 0.4, 0.6], [20, 10, 15])  # the last is a tie
+    total, seasons = count_past(past)
+    assert (total["games"], total["right"], total["market"], total["home"]) == (2, 2, 0.5, 0.5)
+    assert seasons[0]["games"] == 2
+
+
+def test_past_labels_match_the_picks_page():
+    rows = count_by_label(make_past([0.546, 0.24, 0.751], [0.5] * 3, [20, 10, 10]))
+    assert [(r["label"], r["games"], r["right"]) for r in rows] == [
+        ("Lean", 1, 1), ("Confident", 1, 0), ("Strong", 1, 1),
+    ]  # fmt: skip
+
+
+def test_ratings_are_ranked_the_right_way_round():
+    ratings = {
+        "teams": {"A": {"elo": 1500, "offense": 0.1, "defense": 0.1},
+                  "B": {"elo": 1600, "offense": 0.0, "defense": -0.1}},
+        "qbs": {"A": {"name": "Al", "rating": -0.1, "recent_dropbacks": 5},
+                "B": {"name": "Bo", "rating": 0.1, "recent_dropbacks": 500}},
+    }  # fmt: skip
+    best, average = rank_teams(ratings)
+    assert (best["team"], best["offense"], best["defense"]) == ("B", "2nd", "1st")
+    assert average["chance"] == 0.5
+    top, bottom = rank_qbs(ratings)
+    assert top["points"] == pytest.approx(3.5) and not top["little_history"]
+    assert bottom["little_history"]
+
+
+def test_ordinals():
+    assert [ordinal(n) for n in (1, 2, 3, 4, 11, 12, 13, 21, 32)] == [
+        "1st", "2nd", "3rd", "4th", "11th", "12th", "13th", "21st", "32nd",
+    ]  # fmt: skip
+
+
+def test_table_text_is_escaped():
+    table = draw_table(["a"], [("<b>",), (Html("<i>ok</i>"),)])
+    assert "&lt;b&gt;" in table and "<i>ok</i>" in table
+
+
+def test_chart_columns_have_names_vega_can_read(monkeypatch):
+    """Quotes, brackets and dots in a column name leave the chart blank."""
+    app = open_page("how_it_works", monkeypatch)
+    spec = app.main.get("vega_lite_chart")[0].proto.spec
+    fields = []
+
+    def collect(part):
+        if isinstance(part, dict):
+            fields.extend(v for k, v in part.items() if k == "field")
+            part = list(part.values())
+        if isinstance(part, list):
+            for item in part:
+                collect(item)
+
+    collect(json.loads(spec))
+    assert fields and all(name.isidentifier() for name in fields)
