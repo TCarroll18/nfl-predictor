@@ -1,0 +1,426 @@
+"""Tests for live predictions. They use made-up data and a temporary Git repo."""
+
+import json
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+import pytest
+
+from scripts import predict_live
+from scripts.predict_live import (
+    check_code_is_committed,
+    check_log_is_untouched,
+    commit_and_push,
+    confirm_qbs,
+    git,
+)
+from src import live
+from src.live import (
+    LiveDataError,
+    QbNews,
+    add_utc_kickoff,
+    append_to_log,
+    change_qb,
+    check_age,
+    first_dropback_starters,
+    gather_qb_news,
+    keep_finished_games,
+    make_log_rows,
+    pick_qb,
+    predict,
+    predictions_that_count,
+    split_games,
+    use_play_by_play_starters,
+)
+
+SETTINGS = json.loads(Path("outputs/live_settings.json").read_text())
+NAMES = {"a": "Al", "b": "Bo", "c": "Cy"}
+NOW = pd.Timestamp("2026-12-24 18:00", tz="UTC")
+
+
+def make_games():
+    """Two finished games, one being played now, and two later ones."""
+    games = pd.DataFrame(
+        {
+            "game_id": ["g1", "g2", "g3", "g4", "g5"],
+            "season": 2026,
+            "week": [15, 15, 16, 16, 17],
+            "kickoff": pd.to_datetime(
+                [
+                    "2026-12-20 13:00",
+                    "2026-12-20 16:25",
+                    "2026-12-24 12:30",
+                    "2026-12-24 20:15",
+                    "2027-01-03 13:00",
+                ]
+            ),
+            "home_team": ["PHI", "NO", "DAL", "PHI", "PHI"],
+            "away_team": ["HOU", "MIA", "NYG", "HOU", "DAL"],
+            "home_score": [20.0, 10.0, None, None, None],
+            "away_score": [17.0, 13.0, None, None, None],
+            "home_qb_id": ["a", "b", "b", "a", "a"],
+            "away_qb_id": ["b", "c", "c", "b", "c"],
+            "home_qb_name": "x",
+            "away_qb_name": "x",
+            "neutral_site": False,
+            "home_moneyline": [100, 100, 100, 294, None],
+            "away_moneyline": [100, 100, 100, -368, None],
+            "spread_line": [0, 0, 0, -7, None],
+        }
+    )
+    return add_utc_kickoff(games)
+
+
+def make_plays(rows):
+    """Each row is (game, team with the ball, who dropped back)."""
+    plays = pd.DataFrame(rows, columns=["game_id", "posteam", "passer_id"])
+    return plays.assign(
+        season=2026, two_point_attempt=0, sack=0, qb_hit=0, qb_scramble=0,
+        rush=0, success=1, qb_epa=0.1, **{"pass": 1},
+    )
+
+
+PLAYS = make_plays(
+    [("g1", "PHI", "a"), ("g1", "HOU", "b"), ("g2", "NO", "b"), ("g2", "MIA", "c")]
+)
+# Matchups are measured against 2015, so include a game from then.
+PLAYS = pd.concat([PLAYS, make_plays([("g0", "PHI", "a")]).assign(season=2015)])
+# Runs too, so every team has a run success rate.
+PLAYS = pd.concat([PLAYS, PLAYS.assign(**{"pass": 0}, rush=1)], ignore_index=True)
+SNAPS = pd.DataFrame(
+    {
+        "game_id": ["g1", "g1", "g2", "g2"],
+        "team": ["PHI", "HOU", "NO", "MIA"],
+        "player_id": ["p", "h", "n", "m"],
+        "group": "receivers",
+        "share": 0.9,
+    }
+)
+
+
+# --- Choosing the games ---
+
+
+def test_kickoff_is_converted_from_eastern_to_utc():
+    kickoffs = add_utc_kickoff(
+        pd.DataFrame({"kickoff": pd.to_datetime(["2026-12-24 20:15", "2026-09-13 13:00"])})
+    )["kickoff_utc"]
+    assert kickoffs[0] == pd.Timestamp("2026-12-25 01:15", tz="UTC")  # winter
+    assert kickoffs[1] == pd.Timestamp("2026-09-13 17:00", tz="UTC")  # summer time
+
+
+def test_only_unstarted_games_this_week_are_predicted():
+    started, upcoming = split_games(make_games(), NOW)
+    assert list(started["game_id"]) == ["g1", "g2", "g3"]
+    assert list(upcoming["game_id"]) == ["g4"]
+
+
+def test_no_games_left_stops():
+    with pytest.raises(LiveDataError):
+        split_games(make_games(), pd.Timestamp("2027-06-01", tz="UTC"))
+
+
+def test_unneeded_unfinished_game_is_left_out():
+    started, upcoming = split_games(make_games(), NOW)
+    finished = keep_finished_games(started, upcoming, PLAYS, SNAPS)
+    assert list(finished["game_id"]) == ["g1", "g2"]
+
+
+@pytest.mark.parametrize("missing", ["score", "plays", "snap counts"])
+def test_missing_data_for_a_predicted_team_stops(missing):
+    started, upcoming = split_games(make_games(), NOW)
+    plays, snaps = PLAYS, SNAPS
+    if missing == "score":
+        started = started.assign(home_score=np.nan)
+    elif missing == "plays":
+        plays = plays[plays["posteam"] != "PHI"]
+    else:
+        snaps = snaps[snaps["team"] != "PHI"]
+    with pytest.raises(LiveDataError, match=f"g1 .PHI.*{missing}"):
+        keep_finished_games(started, upcoming, plays, snaps)
+
+
+def test_old_or_undated_data_stops():
+    check_age("injury", NOW - pd.Timedelta(hours=35), NOW)
+    with pytest.raises(LiveDataError, match="stale"):
+        check_age("injury", NOW - pd.Timedelta(hours=37), NOW)
+    with pytest.raises(LiveDataError):
+        check_age("injury", None, NOW)
+
+
+# --- Starting quarterbacks ---
+
+
+def test_first_dropback_ignores_players_who_are_not_qbs():
+    plays = make_plays([("g1", "PHI", "rb"), ("g1", "PHI", "a"), ("g1", "PHI", "b")])
+    assert first_dropback_starters(plays, {"a", "b"}) == {("g1", "PHI"): "a"}
+
+
+def test_play_by_play_starters_replace_the_schedule_only_from_2023():
+    games = make_games().head(2).assign(season=[2022, 2026])
+    starters = {("g2", "NO"): "a", ("g2", "MIA"): "c"}
+    fixed = use_play_by_play_starters(games, starters, NAMES)
+    assert list(fixed["home_qb_id"]) == ["a", "a"]  # g1 unchanged, g2 was "b"
+    assert fixed["home_qb_name"][1] == "Al"
+    with pytest.raises(LiveDataError):
+        use_play_by_play_starters(games, {}, NAMES)
+
+
+def news(**changes):
+    values = {
+        "depth": ["a", "b"],
+        "schedule_id": "a",
+        "last_starter": "a",
+        "reports": {},
+        "roster": {"a": "ACT", "b": "ACT"},
+    }
+    return QbNews(**(values | changes))
+
+
+def test_an_ordinary_starter_has_no_flags():
+    pick = pick_qb("PHI", news(), NAMES)
+    assert (pick.qb_id, pick.reason, pick.flags) == ("a", "depth chart #1", [])
+
+
+@pytest.mark.parametrize(
+    "changes",
+    [
+        {"reports": {"a": "Out"}},
+        {"reports": {"a": "Doubtful"}},
+        {"roster": {"a": "RES", "b": "ACT"}},
+    ],
+)
+def test_unavailable_qbs_are_skipped(changes):
+    pick = pick_qb("PHI", news(**changes), NAMES)
+    assert pick.qb_id == "b"
+    assert "#2 (Al is" in pick.reason
+    assert len(pick.flags) == 2  # the schedule disagrees, and he's a new starter
+
+
+@pytest.mark.parametrize(
+    "changes, flag",
+    [
+        ({"schedule_id": "b"}, "schedule says Bo"),
+        ({"schedule_id": None}, "schedule says nobody"),
+        ({"reports": {"a": "Questionable"}}, "Questionable"),
+        ({"roster": {"b": "ACT"}}, "not on the active roster"),
+        ({"last_starter": "b"}, "last game: Bo"),
+    ],
+)
+def test_each_flag(changes, flag):
+    assert pick_qb("PHI", news(**changes), NAMES).flags == [flag]
+
+
+def test_nobody_available():
+    pick = pick_qb("PHI", news(reports={"a": "Out", "b": "Out"}), NAMES)
+    assert pick.qb_id is None and pick.flags
+
+
+def test_choosing_a_ruled_out_qb_is_flagged():
+    team_news = news(reports={"a": "Out"})
+    pick = change_qb(pick_qb("PHI", team_news, NAMES), "a", "He says so", team_news, NAMES)
+    assert pick.changed and "he is Out" in pick.flags
+    assert pick.depth_id == "b" and pick.schedule_id == "a"
+
+
+def test_qb_news_uses_the_latest_depth_chart_and_the_real_last_starter():
+    started, upcoming = split_games(make_games(), NOW)
+    finished = started.head(2).assign(home_qb_id=["c", "b"])
+    depth = pd.DataFrame(
+        {
+            "dt": ["2026-12-01", "2026-12-24", "2026-12-24", "2026-12-24"],
+            "team": ["PHI", "PHI", "PHI", "HOU"],
+            "gsis_id": ["c", "b", "a", "b"],
+            "player_name": "x",
+            "pos_abb": "QB",
+            "pos_rank": [1, 2, 1, 1],
+        }
+    )
+    injuries = pd.DataFrame({"team": ["PHI"], "gsis_id": ["a"], "report_status": ["Out"]})
+    rosters = pd.DataFrame({"team": ["PHI", "HOU"], "gsis_id": ["a", "b"], "status": "ACT"})
+    result = gather_qb_news(upcoming, finished, depth, injuries, rosters)
+    assert result["PHI"].depth == ["a", "b"]
+    assert result["PHI"].last_starter == "c"
+    assert result["PHI"].reports == {"a": "Out"}
+    for name, broken in [("depth", depth), ("rosters", rosters)]:
+        tables = {"depth": depth, "injuries": injuries, "rosters": rosters}
+        tables[name] = broken[broken["team"] != "HOU"]
+        with pytest.raises(LiveDataError, match="HOU"):
+            gather_qb_news(upcoming, finished, **tables)
+
+
+def answer_with(monkeypatch, *answers):
+    answers = iter(answers)
+    monkeypatch.setattr("builtins.input", lambda _: next(answers))
+
+
+def test_confirming(monkeypatch):
+    team_news = {"PHI": news()}
+    picks = {"PHI": pick_qb("PHI", team_news["PHI"], NAMES)}
+    options = {"PHI": ["a", "b"]}
+
+    answer_with(monkeypatch, "typo", "phi", "2", "Coach said so", "yes")
+    confirmed = confirm_qbs(picks, team_news, options, NAMES)["PHI"]
+    assert (confirmed.qb_id, confirmed.reason, confirmed.changed) == ("b", "Coach said so", True)
+
+    answer_with(monkeypatch, "quit")
+    assert confirm_qbs(picks, team_news, options, NAMES) is None
+
+    answer_with(monkeypatch, "PHI", "9", "PHI", "2", "", "yes")  # bad number, no reason
+    assert confirm_qbs(picks, team_news, options, NAMES)["PHI"].qb_id == "a"
+
+
+def test_the_saints_can_be_changed(monkeypatch):
+    """Their team code is NO, so "no" must not mean stop."""
+    team_news = {"NO": news()}
+    picks = {"NO": pick_qb("NO", team_news["NO"], NAMES)}
+    answer_with(monkeypatch, "NO", "2", "Named the starter", "yes")
+    confirmed = confirm_qbs(picks, team_news, {"NO": ["a", "b"]}, NAMES)
+    assert confirmed["NO"].qb_id == "b"
+
+
+def test_yes_is_refused_while_a_team_has_no_qb(monkeypatch):
+    team_news = {"PHI": news(reports={"a": "Out", "b": "Out"})}
+    picks = {"PHI": pick_qb("PHI", team_news["PHI"], NAMES)}
+    answer_with(monkeypatch, "yes", "quit")
+    assert confirm_qbs(picks, team_news, {"PHI": ["a", "b"]}, NAMES) is None
+
+
+# --- Predicting ---
+
+
+def predict_game(plays=PLAYS, statuses=None, qb="a"):
+    started, upcoming = split_games(make_games(), NOW)
+    finished = keep_finished_games(started, upcoming, plays, SNAPS)
+    statuses = statuses or {}
+    keys = {(2026, w, t): {} for w in (15, 16) for t in ("PHI", "HOU", "NO", "MIA")}
+    upcoming = upcoming.assign(home_qb_id=qb)
+    return predict(finished, upcoming, plays, SNAPS, keys | statuses, SETTINGS).iloc[0]
+
+
+def test_made_up_results_do_not_affect_predictions(monkeypatch):
+    before = predict_game()
+    real = live.make_placeholders
+
+    def changed(upcoming):
+        table = real(upcoming)
+        return table.assign(**{c: 5.0 for c in table if c.startswith("off_")})
+
+    monkeypatch.setattr(live, "make_placeholders", changed)
+    after = predict_game()
+    assert after["default_home_prob"] == before["default_home_prob"]
+    assert after["challenger_home_prob"] == before["challenger_home_prob"]
+
+
+def test_an_injured_regular_only_moves_the_challenger():
+    healthy = predict_game(statuses={(2026, 16, "PHI"): {"p": 0.0}})
+    hurt = predict_game(statuses={(2026, 16, "PHI"): {"p": 1.0}})
+    assert hurt["default_home_prob"] == healthy["default_home_prob"]
+    assert hurt["challenger_home_prob"] < healthy["challenger_home_prob"]
+
+
+def test_a_new_qb_moves_both_models():
+    usual, backup = predict_game(), predict_game(qb="unknown")
+    assert backup["default_home_prob"] < usual["default_home_prob"]
+    assert backup["challenger_home_prob"] < usual["challenger_home_prob"]
+
+
+# --- The log ---
+
+
+def make_rows(now=NOW):
+    prediction = predict_game().to_frame().T
+    picks = {team: pick_qb(team, news(), NAMES) for team in ["PHI", "HOU"]}
+    return make_log_rows(prediction, picks, NAMES, {"PHI"}, {"code_commit": "abc"}, SETTINGS, now)
+
+
+def test_log_row():
+    row = make_rows().iloc[0]
+    assert row["logged_at_utc"] == "2026-12-24T18:00:00Z"
+    assert row["kickoff_utc"] == "2026-12-25T01:15:00Z"
+    assert row["home_final_injury_statuses"] and not row["away_final_injury_statuses"]
+    assert not any("score" in c or "correct" in c or "accura" in c for c in row.index)
+
+
+def test_games_that_kicked_off_while_confirming_are_not_logged():
+    assert make_rows(pd.Timestamp("2026-12-25 01:15", tz="UTC")).empty
+
+
+def test_log_only_grows_and_the_last_row_before_kickoff_counts(tmp_path):
+    path = tmp_path / "predictions" / "log.csv"
+    append_to_log(path, make_rows())
+    first = path.read_text()
+    append_to_log(path, make_rows(NOW + pd.Timedelta(hours=2)))
+    assert path.read_text().startswith(first)
+
+    log = pd.read_csv(path)
+    late = log.tail(1).assign(logged_at_utc="2026-12-25T01:15:00Z")  # at kickoff
+    counted = predictions_that_count(pd.concat([log, late]))
+    assert list(counted["logged_at_utc"]) == ["2026-12-24T20:00:00Z"]
+
+    with pytest.raises(LiveDataError):
+        append_to_log(path, make_rows().drop(columns="week"))
+
+
+@pytest.fixture
+def repo(tmp_path):
+    """A repo with a second local repo standing in for GitHub."""
+    folder = tmp_path / "work"
+    folder.mkdir()
+    git("init", "--bare", str(tmp_path / "github.git"), folder=folder)
+    git("init", "-b", "live", folder=folder)
+    git("config", "user.name", "Test", folder=folder)
+    git("config", "user.email", "test@example.com", folder=folder)
+    git("remote", "add", "origin", str(tmp_path / "github.git"), folder=folder)
+    (folder / "src").mkdir()
+    (folder / "src" / "code.py").write_text("x = 1\n")
+    git("add", ".", folder=folder)
+    git("commit", "-m", "start", folder=folder)
+    return folder
+
+
+LOG = Path("log.csv")
+
+
+def test_only_the_log_is_committed_and_pushed(repo):
+    (repo / LOG).write_text("a\n1\n")
+    (repo / "other.txt").write_text("unrelated")
+    git("add", "other.txt", folder=repo)
+    commit, branch = commit_and_push("Log", LOG, repo)
+    assert branch == "live"
+    assert git("show", "--name-only", "--format=", commit, folder=repo).split() == ["log.csv"]
+    assert git("ls-remote", "origin", "live", folder=repo).startswith(commit)
+
+
+def test_failed_push_is_reported_and_keeps_the_rows(repo):
+    git("remote", "set-url", "origin", str(repo / "nowhere"), folder=repo)
+    (repo / LOG).write_text("a\n1\n")
+    with pytest.raises(RuntimeError, match="push failed"):
+        commit_and_push("Log", LOG, repo)
+    assert (repo / LOG).read_text() == "a\n1\n"
+
+
+def test_editing_or_deleting_logged_rows_stops(repo):
+    check_log_is_untouched(LOG, repo)  # no log yet
+    (repo / LOG).write_text("a\n1\n")
+    commit_and_push("Log", LOG, repo)
+    (repo / LOG).write_text("a\n1\n2\n")
+    check_log_is_untouched(LOG, repo)  # adding is fine
+    (repo / LOG).write_text("a\n9\n")
+    with pytest.raises(LiveDataError):
+        check_log_is_untouched(LOG, repo)
+    commit_and_push("Sneaky edit", LOG, repo)
+    with pytest.raises(LiveDataError):
+        check_log_is_untouched(LOG, repo)
+    (repo / LOG).unlink()
+    with pytest.raises(LiveDataError):
+        check_log_is_untouched(LOG, repo)
+
+
+def test_uncommitted_code_stops(repo, monkeypatch):
+    monkeypatch.setattr(predict_live, "CODE", ["src"])
+    check_code_is_committed(repo)
+    (repo / "src" / "code.py").write_text("x = 2\n")
+    with pytest.raises(LiveDataError):
+        check_code_is_committed(repo)

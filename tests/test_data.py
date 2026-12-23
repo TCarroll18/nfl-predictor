@@ -46,3 +46,8 @@ def test_moved_teams_use_one_code():
 def test_neutral_sites_are_marked():
     games = clean_games(make_schedule())
     assert list(games["neutral_site"]) == [False, True]
+
+
+def test_unplayed_games_can_be_kept():
+    games = clean_games(make_schedule(), keep_unplayed=True)
+    assert list(games["game_id"]) == ["earlier", "later", "unplayed"]

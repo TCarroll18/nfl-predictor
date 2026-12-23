@@ -1,0 +1,35 @@
+{
+  "trained_on": "2016-2022",
+  "default": {
+    "version": "elo-qb-v1",
+    "elo": {
+      "k": 20,
+      "home_advantage": 30,
+      "use_margin": true,
+      "season_reset": 0.33
+    },
+    "qb": {
+      "prior_dropbacks": 100,
+      "half_life_games": 16,
+      "team_update_weight": 0.06
+    },
+    "qb_starting_value": -0.07478876727700065,
+    "qb_weight": 4.0335420389578776
+  },
+  "challenger": {
+    "version": "elo-qb-missing-run-v1",
+    "window": 16,
+    "regulars_only": true,
+    "matchup_update_weight": 0.06,
+    "inputs": {
+      "missing_total_total": {
+        "weight": -0.12434842089870723,
+        "typical_change": 0.09892154093612626
+      },
+      "matchup_run_success": {
+        "weight": 0.0412835631294224,
+        "typical_change": 0.04703435545813507
+      }
+    }
+  }
+}
