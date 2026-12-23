@@ -20,6 +20,11 @@ COLUMNS = [
     "home_team",
     "home_score",
     "neutral_site",
+    # The quarterbacks who started. They are only certain near kickoff.
+    "away_qb_id",
+    "home_qb_id",
+    "away_qb_name",
+    "home_qb_name",
     # Moneylines are only for the betting benchmark, never a model input.
     "away_moneyline",
     "home_moneyline",

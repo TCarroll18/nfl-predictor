@@ -20,6 +20,10 @@ def make_schedule():
             "home_team": ["OAK", "DEN", "DEN"],
             "home_score": [24, 21, None],
             "location": ["Neutral", "Home", "Home"],
+            "away_qb_id": ["qb1", "qb2", "qb1"],
+            "home_qb_id": ["qb3", "qb4", "qb4"],
+            "away_qb_name": ["One", "Two", "One"],
+            "home_qb_name": ["Three", "Four", "Four"],
             "away_moneyline": [120, 150, 110],
             "home_moneyline": [-140, -170, -130],
         }
