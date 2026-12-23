@@ -1,0 +1,64 @@
+{
+ "seasons": "2023 to 2026-12-21",
+ "games": 1079,
+ "code_commit": "869c4e39c7163ec496c94479b7df66efa78a9e32",
+ "signals": {
+  "wind": {
+   "wins": 60,
+   "losses": 36,
+   "pushes": 2,
+   "rate": 0.625,
+   "low": 0.5251053301827543,
+   "high": 0.7152754329460417,
+   "p_value": 0.029282063027305884
+  },
+  "special_teams": {
+   "wins": 63,
+   "losses": 47,
+   "pushes": 4,
+   "rate": 0.5727272727272728,
+   "low": 0.4793675269277536,
+   "high": 0.6611786354592826,
+   "p_value": 0.17579356671105584
+  },
+  "new_qb": {
+   "wins": 52,
+   "losses": 68,
+   "pushes": 1,
+   "rate": 0.43333333333333335,
+   "low": 0.34810028273121946,
+   "high": 0.5227024200762379,
+   "p_value": 0.9810457491537915
+  },
+  "run_matchup": {
+   "wins": 110,
+   "losses": 104,
+   "pushes": 3,
+   "rate": 0.514018691588785,
+   "low": 0.44739901442512,
+   "high": 0.5801439342127893,
+   "p_value": 0.6390969993048619
+  }
+ },
+ "adjusted_p_values": {
+  "wind": 0.11712825210922354,
+  "special_teams": 0.5273807001331675,
+  "run_matchup": 1.0,
+  "new_qb": 1.0
+ },
+ "labels": {
+  "wind": "not proven",
+  "special_teams": "not proven",
+  "new_qb": "not proven",
+  "run_matchup": "not proven"
+ },
+ "every_under": {
+  "wins": 520,
+  "losses": 552,
+  "pushes": 7,
+  "rate": 0.48507462686567165,
+  "low": 0.45526316268934874,
+  "high": 0.5149926816654337,
+  "p_value": 0.9948905114665797
+ }
+}
