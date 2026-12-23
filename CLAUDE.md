@@ -10,7 +10,7 @@ learn and to show employers, so I need to be able to explain every part of it.
 - After each change, explain what it does and why in plain language.
 - Prefer simple, readable code over clever code.
 - Don't commit or push unless I ask. The GitHub workflow may commit and push its own
-  prediction, reason, rating, score, last-run and forecast files.
+  prediction, reason, rating, score, last-run, forecast and signal files.
 
 ## Setup
 - macOS, Python virtual environment in `.venv`
