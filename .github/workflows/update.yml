@@ -33,7 +33,9 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: main # the newest commit, even when an old run is repeated
+          # The newest commit, even when an old run is repeated. A dry run may test
+          # another branch, because it saves nothing.
+          ref: ${{ inputs.dry_run && github.ref || 'main' }}
           fetch-depth: 0 # the full history, to check that no prediction was edited
 
       - uses: actions/setup-python@v7
@@ -73,6 +75,12 @@ jobs:
           done
           git diff --cached --quiet || git commit -m "Update ratings and final scores"
           git push origin HEAD:main
+
+      # Last, so a problem with the forecasts can't affect anything above.
+      - name: Save wind forecasts
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        timeout-minutes: 5
+        run: python -m scripts.save_forecasts ${{ inputs.dry_run && '--dry-run' || '' }}
 
       - name: Show what a real run would change
         if: ${{ !cancelled() && steps.install.outcome == 'success' && inputs.dry_run }}

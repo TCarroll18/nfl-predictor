@@ -235,6 +235,9 @@ def test_workflow_safeguards():
     assert workflow["concurrency"]["cancel-in-progress"] is False
     job = workflow["jobs"]["update"]
     checkout = job["steps"][0]["with"]
-    assert checkout == {"ref": "main", "fetch-depth": 0}  # all history, or edits go unseen
+    assert checkout["fetch-depth"] == 0  # all history, or edits go unseen
+    assert checkout["ref"] == "${{ inputs.dry_run && github.ref || 'main' }}"
+    names = [step.get("name") for step in job["steps"]]
+    assert names.index("Save wind forecasts") > names.index("Push ratings and scores")
     commands = " ".join(step.get("run", "") for step in job["steps"])
     assert "--force" not in commands and "|| true" not in commands

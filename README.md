@@ -58,6 +58,11 @@ season,week,team,qb,reason
 correction has a mistake, or anything couldn't be saved. The update times on the
 website only change after a run with no problems.
 
+**Wind forecasts** for outdoor games in the next 36 hours are saved last, in
+`predictions/forecast_log.csv`. They come from Iowa State University's free archive of
+National Weather Service forecasts. No model uses them. If this step fails, the run
+shows as failed, but the picks and the website aren't affected.
+
 **The picks page shows the next update time,** read from the workflow file. To change
 the times, edit only that file. "Update running late" means no run has finished
 without problems within 45 minutes of a scheduled time, so check the Actions tab: the

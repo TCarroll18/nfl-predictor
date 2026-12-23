@@ -10,7 +10,7 @@ learn and to show employers, so I need to be able to explain every part of it.
 - After each change, explain what it does and why in plain language.
 - Prefer simple, readable code over clever code.
 - Don't commit or push unless I ask. The GitHub workflow may commit and push its own
-  prediction, reason, rating, score and last-run files.
+  prediction, reason, rating, score, last-run and forecast files.
 
 ## Setup
 - macOS, Python virtual environment in `.venv`
@@ -68,8 +68,8 @@ learn and to show employers, so I need to be able to explain every part of it.
 1. Elo ratings: home win probability for every game
 2. EPA team efficiency
 3. QB and rest features. Weather is left out: the data has recorded conditions,
-   which aren't known before kickoff, and many readings are missing. Revisit it
-   only with real pregame forecasts.
+   which aren't known before kickoff, and many readings are missing. Real pregame
+   forecasts may be used for the stage 9 signals, but not in the models.
 4. Player availability and position matchups. Use past player stats, past snap
    counts and pregame injury reports to build a small number of position-group
    scores per team, then test whether they improve on the team-level model using
