@@ -48,8 +48,51 @@ Predictions go in `predictions/live_log.csv`:
 `python -m scripts.check_live_inputs` checks that the live code gives the same
 inputs and predictions as the stage 5 code on past games.
 
+## Compared with the betting market
+
+The market was the better forecaster in both periods. The gap is clear in
+2018–2022. In 2023–2026 it is smaller, and the 95% range just includes zero.
+Lower log loss is better.
+
+| Seasons | Games | Model log loss | Market log loss | Model accuracy | Market accuracy | Model's gain (95% range) |
+|---|---|---|---|---|---|---|
+| 2018–2022 | 1,340 | 0.6242 | 0.6093 | 64.1% | 65.1% | −0.0148 (−0.0246 to −0.0054) |
+| 2023–2026 | 1,046 | 0.6176 | 0.6086 | 66.7% | 67.7% | −0.0090 (−0.0191 to +0.0009) |
+
+- **When they disagreed by 5 points or more, the market was closer on average.**
+  At 10+ points in 2023–2026, the range includes zero.
+- **Under 5 points, the results conflict.** The market was slightly closer in
+  2018–2022 and the model in 2023–2026, so this isn't a reliable edge.
+- **Blending in the model adds nothing measurable.** The best blend on 2018–2022
+  was 3% model and 97% market. On 2023–2026 its gain over the market alone was
+  +0.0001 (−0.0002 to +0.0004).
+- **All 10 of the biggest disagreements were in the last week of the regular
+  season**, when some teams rest players. The model doesn't know which teams will.
+
+This compares forecasts. It isn't evidence that anyone could make money betting.
+
+Charts: [calibration](outputs/stage6_calibration.png) and
+[size of disagreement](outputs/stage6_disagreement_size.png). Tables:
+[overall](outputs/stage6_comparison.csv), [by size](outputs/stage6_by_gap.csv),
+[calibration](outputs/stage6_calibration.csv) and
+[the 10 biggest disagreements](outputs/stage6_disagreements.csv).
+
+```
+python -m scripts.save_stage6_predictions   # rebuild 2018-2022, checked against stage 5
+python -m scripts.compare_market fit        # fit the blend on 2018-2022
+python -m scripts.compare_market final      # report on 2023-2026, which runs once
+python -m scripts.explain_disagreements     # look for reasons, using what happened
+python -m scripts.plot_market               # draw the charts and tables
+```
+
 ## Limitations
 
+- **The data doesn't say when the betting lines were recorded.** If they are from
+  close to kickoff, the market may have known news the model didn't.
+- **The schedule sometimes names the wrong starter before 2023 too.** In 2018–2022,
+  13 of 2,735 listed starters weren't the first quarterback to drop back. In Detroit
+  at Green Bay in 2018, the model was given the backup who came in after Aaron
+  Rodgers left, which nobody knew before kickoff.
 - **The schedule data often names the wrong starting quarterback from 2024 on.**
   Live ratings use the first quarterback to drop back in each finished game from
   2023 on. Earlier seasons keep the schedule's quarterbacks, because the frozen
