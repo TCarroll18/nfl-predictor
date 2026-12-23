@@ -1,6 +1,6 @@
 {
  "2026_16_HOU_PHI": {
-  "logged_at_utc": "2026-12-23T19:53:31Z",
+  "logged_at_utc": "2026-12-23T21:15:31Z",
   "log_odds_parts": {
    "elo_log_odds": -0.69571,
    "qb_change": -0.305904,
@@ -75,7 +75,7 @@
   }
  },
  "2026_16_GB_CHI": {
-  "logged_at_utc": "2026-12-23T19:53:31Z",
+  "logged_at_utc": "2026-12-23T21:15:31Z",
   "log_odds_parts": {
    "elo_log_odds": 0.600479,
    "qb_change": 0.065936,
@@ -174,7 +174,7 @@
   }
  },
  "2026_16_BUF_DEN": {
-  "logged_at_utc": "2026-12-23T19:53:31Z",
+  "logged_at_utc": "2026-12-23T21:15:31Z",
   "log_odds_parts": {
    "elo_log_odds": -0.483131,
    "qb_change": 0.034966,
@@ -200,7 +200,7 @@
   }
  },
  "2026_16_LA_SEA": {
-  "logged_at_utc": "2026-12-23T19:53:31Z",
+  "logged_at_utc": "2026-12-23T21:15:31Z",
   "log_odds_parts": {
    "elo_log_odds": 0.365851,
    "qb_change": 0.100476,
@@ -267,7 +267,7 @@
   }
  },
  "2026_16_CIN_IND": {
-  "logged_at_utc": "2026-12-23T19:53:31Z",
+  "logged_at_utc": "2026-12-23T21:15:31Z",
   "log_odds_parts": {
    "elo_log_odds": -0.828742,
    "qb_change": -0.146571,
@@ -325,7 +325,7 @@
   }
  },
  "2026_16_WAS_MIN": {
-  "logged_at_utc": "2026-12-23T19:53:31Z",
+  "logged_at_utc": "2026-12-23T21:15:31Z",
   "log_odds_parts": {
    "elo_log_odds": 0.794837,
    "qb_change": 0.267802,
@@ -392,10 +392,10 @@
   }
  },
  "2026_16_ARI_NO": {
-  "logged_at_utc": "2026-12-23T19:53:31Z",
+  "logged_at_utc": "2026-12-23T21:15:31Z",
   "log_odds_parts": {
    "elo_log_odds": 0.373352,
-   "qb_change": 0.545403,
+   "qb_change": 0.27681,
    "off_epa_gap": 0.043921,
    "def_epa_gap": -0.051947,
    "rest_gap": 0.0,
@@ -459,7 +459,7 @@
   }
  },
  "2026_16_CAR_PIT": {
-  "logged_at_utc": "2026-12-23T19:53:31Z",
+  "logged_at_utc": "2026-12-23T21:15:31Z",
   "log_odds_parts": {
    "elo_log_odds": 0.132925,
    "qb_change": -0.430374,
@@ -526,7 +526,7 @@
   }
  },
  "2026_16_CLE_BAL": {
-  "logged_at_utc": "2026-12-23T19:53:31Z",
+  "logged_at_utc": "2026-12-23T21:15:31Z",
   "log_odds_parts": {
    "elo_log_odds": -0.222398,
    "qb_change": -0.21966,
@@ -593,7 +593,7 @@
   }
  },
  "2026_16_LAC_MIA": {
-  "logged_at_utc": "2026-12-23T19:53:31Z",
+  "logged_at_utc": "2026-12-23T21:15:31Z",
   "log_odds_parts": {
    "elo_log_odds": -0.392409,
    "qb_change": 0.055645,
@@ -692,7 +692,7 @@
   }
  },
  "2026_16_NE_NYJ": {
-  "logged_at_utc": "2026-12-23T19:53:31Z",
+  "logged_at_utc": "2026-12-23T21:15:31Z",
   "log_odds_parts": {
    "elo_log_odds": -0.922574,
    "qb_change": 0.499309,
@@ -726,7 +726,7 @@
   }
  },
  "2026_16_TB_ATL": {
-  "logged_at_utc": "2026-12-23T19:53:31Z",
+  "logged_at_utc": "2026-12-23T21:15:31Z",
   "log_odds_parts": {
    "elo_log_odds": -0.190408,
    "qb_change": -0.224223,
@@ -761,7 +761,7 @@
   }
  },
  "2026_16_TEN_LV": {
-  "logged_at_utc": "2026-12-23T19:53:31Z",
+  "logged_at_utc": "2026-12-23T21:15:31Z",
   "log_odds_parts": {
    "elo_log_odds": 0.147736,
    "qb_change": -0.449868,
@@ -812,7 +812,7 @@
   }
  },
  "2026_16_SF_KC": {
-  "logged_at_utc": "2026-12-23T19:53:31Z",
+  "logged_at_utc": "2026-12-23T21:15:31Z",
   "log_odds_parts": {
    "elo_log_odds": -0.760312,
    "qb_change": -0.247421,
@@ -871,7 +871,7 @@
   }
  },
  "2026_16_JAX_DAL": {
-  "logged_at_utc": "2026-12-23T19:53:31Z",
+  "logged_at_utc": "2026-12-23T21:15:31Z",
   "log_odds_parts": {
    "elo_log_odds": -1.074228,
    "qb_change": 0.014219,
@@ -954,7 +954,7 @@
   }
  },
  "2026_16_NYG_DET": {
-  "logged_at_utc": "2026-12-23T19:53:31Z",
+  "logged_at_utc": "2026-12-23T21:15:31Z",
   "log_odds_parts": {
    "elo_log_odds": 0.753002,
    "qb_change": -0.073222,
