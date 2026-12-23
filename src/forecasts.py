@@ -52,12 +52,14 @@ def issue_time(kickoff):
 
 
 def download_forecast(airport, issued):
-    """Return the forecast's rows, or an empty list if it isn't out."""
+    """Return the forecast's rows, or an empty list if the archive doesn't have it."""
     answer = requests.get(
         URL,
         params={"station": airport, "model": "GFS", "runtime": f"{issued:%Y-%m-%dT%H:%MZ}"},
         timeout=30,
     )
+    if answer.status_code == 404:  # how the archive says it has no such forecast
+        return []
     answer.raise_for_status()
     return answer.json()["data"]
 

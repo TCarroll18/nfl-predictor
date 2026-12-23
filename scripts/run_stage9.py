@@ -10,6 +10,7 @@ The definitions are in outputs/stage9_definitions.md. Nothing changes afterward.
 
 import json
 import sys
+import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -78,6 +79,7 @@ def get_past_forecast(game):
         except requests.RequestException:
             if attempt == 2:
                 raise
+            time.sleep(5)
     wind = wind_during_game(rows, game["kickoff_utc"])
     return {
         "game_id": game["game_id"],
