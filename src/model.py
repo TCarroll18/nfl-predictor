@@ -116,3 +116,24 @@ def predict_adjusted_elo_by_season(games, features, seasons):
             add_adjustment(this_season["home_win_prob"], inputs, weights)
         )
     return pd.concat(predictions)
+
+
+def fit_ridge_adjustment(base_log_odds, inputs, home_won, penalty):
+    """Learn a weight for each input, keeping the base model fixed.
+
+    The penalty pulls weights toward zero, so an input needs real evidence to
+    move a prediction. Inputs should already be on a similar scale. As with
+    original Elo, there is no intercept.
+    """
+    weights = np.zeros(inputs.shape[1])
+    # Newton's method: keep stepping toward the best weights until the steps
+    # are tiny. This takes only a few rounds.
+    for _ in range(50):
+        prob = 1 / (1 + np.exp(-(base_log_odds + inputs @ weights)))
+        slope = inputs.T @ (home_won - prob) - penalty * weights
+        curve = (inputs.T * (prob * (1 - prob))) @ inputs
+        step = np.linalg.solve(curve + penalty * np.eye(len(weights)), slope)
+        weights = weights + step
+        if np.abs(step).max() < 1e-8:
+            break
+    return weights
