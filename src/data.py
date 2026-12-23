@@ -25,6 +25,9 @@ COLUMNS = [
     "home_qb_id",
     "away_qb_name",
     "home_qb_name",
+    # Days since each team's last game.
+    "away_rest",
+    "home_rest",
     # Moneylines are only for the betting benchmark, never a model input.
     "away_moneyline",
     "home_moneyline",
