@@ -238,6 +238,7 @@ def test_workflow_safeguards():
     assert checkout["fetch-depth"] == 0  # all history, or edits go unseen
     assert checkout["ref"] == "${{ inputs.dry_run && github.ref || 'main' }}"
     names = [step.get("name") for step in job["steps"]]
-    assert names.index("Save wind forecasts") > names.index("Push ratings and scores")
+    order = ["Push ratings and scores", "Save wind forecasts", "Log tracked signals"]
+    assert [name for name in names if name in order] == order
     commands = " ".join(step.get("run", "") for step in job["steps"])
     assert "--force" not in commands and "|| true" not in commands

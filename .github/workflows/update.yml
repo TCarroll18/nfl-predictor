@@ -82,6 +82,12 @@ jobs:
         timeout-minutes: 5
         run: python -m scripts.save_forecasts ${{ inputs.dry_run && '--dry-run' || '' }}
 
+      # After the forecasts, which it uses. Also unable to affect the picks.
+      - name: Log tracked signals
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        timeout-minutes: 5
+        run: python -m scripts.log_signals ${{ inputs.dry_run && '--dry-run' || '' }}
+
       - name: Show what a real run would change
         if: ${{ !cancelled() && steps.install.outcome == 'success' && inputs.dry_run }}
         run: |

@@ -63,6 +63,13 @@ website only change after a run with no problems.
 National Weather Service forecasts. No model uses them. If this step fails, the run
 shows as failed, but the picks and the website aren't affected.
 
+**Tracked signals** are logged after that, in `predictions/signal_log.csv`: four ideas
+about where the betting market might be off, defined in
+[outputs/stage9_definitions.md](outputs/stage9_definitions.md). They are separate from
+the models and aren't advice. A row is added when a signal turns on or off, or its line
+moves, so the first row has the early line. The last row before kickoff counts. After
+each game, the final lines are saved in `predictions/signal_final_lines.csv`.
+
 **The picks page shows the next update time,** read from the workflow file. To change
 the times, edit only that file. "Update running late" means no run has finished
 without problems within 45 minutes of a scheduled time, so check the Actions tab: the

@@ -6,8 +6,9 @@ import requests
 
 from scripts import save_forecasts
 from scripts.predict_live import git
+from src import forecasts
 from src.data import COLUMNS
-from src.forecasts import find_airport, issue_time, wind_during_game
+from src.forecasts import download_forecast, find_airport, issue_time, wind_during_game
 from tests.test_live import repo  # noqa: F401 (a fixture)
 
 
@@ -129,3 +130,26 @@ def test_saving_only_adds_rows_and_a_dry_run_adds_none(repo, monkeypatch):  # no
     save_forecasts.run(dry_run=False)  # nothing new
     assert save_forecasts.FORECAST_LOG.read_text() == first and first.count("\n") == 3
     assert git("show", "origin/live:predictions/forecast_log.csv") == first
+
+
+def test_not_found_means_no_forecast_but_other_errors_stop(monkeypatch):
+    answer = requests.Response()
+    monkeypatch.setattr(requests, "get", lambda *args, **kwargs: answer)
+    answer.status_code = 404
+    assert download_forecast("KBUF", NOW) == []
+    answer.status_code = 503
+    with pytest.raises(requests.HTTPError):
+        download_forecast("KBUF", NOW, waits=(0, 0))
+
+
+def test_a_brief_outage_is_retried(monkeypatch):
+    answers = [requests.ConnectionError("down"), requests.ConnectionError("down"), ["row"]]
+
+    def try_download(airport, issued):
+        answer = answers.pop(0)
+        if isinstance(answer, Exception):
+            raise answer
+        return answer
+
+    monkeypatch.setattr(forecasts, "try_download", try_download)
+    assert download_forecast("KBUF", NOW, waits=(0, 0, 0)) == ["row"]
