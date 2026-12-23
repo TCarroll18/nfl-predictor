@@ -29,6 +29,10 @@ learn and to show employers, so I need to be able to explain every part of it.
   before 2023. Results from 2023–2026 are reported, never used to choose.
 - From stage 3 on, a new model must beat the best earlier model on pre-2023
   seasons, including original Elo, not just a refitted version of it.
+- In stage 5, a model replaces the default (original Elo + QB) only if, on
+  2018–2022, it has a lower average log loss, wins at least 4 of 5 seasons, and
+  the 95% bootstrap range for its gain excludes zero. If several pass, take the
+  lowest log loss. The stage 4 challenger stays a challenger.
 - Don't score 2023–2026 again until the final model is chosen, after the model
   comparison stage (stage 5).
 

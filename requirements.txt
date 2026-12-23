@@ -123,3 +123,4 @@ wcwidth==0.9.6
 webcolors==25.10.0
 websocket-client==1.9.2
 widgetsnbextension==4.0.16
+xgboost==3.5.0
