@@ -168,10 +168,10 @@ def confirm_qbs(picks, news, options, names):
     show_qbs(picks, names)
     while True:
         answer = input(
-            '\nType a team to change its QB, "yes" to save and push, or "no" to stop: '
+            '\nType a team to change its QB, "yes" to save and push, or "quit" to stop: '
         )
         answer = answer.strip().upper()
-        if answer == "NO":
+        if answer == "QUIT":  # not "no", which is the Saints' team code
             return None
         if answer == "YES":
             empty = [team for team, pick in picks.items() if pick.qb_id is None]

@@ -264,17 +264,26 @@ def test_confirming(monkeypatch):
     confirmed = confirm_qbs(picks, team_news, options, NAMES)["PHI"]
     assert (confirmed.qb_id, confirmed.reason, confirmed.changed) == ("b", "Coach said so", True)
 
-    answer_with(monkeypatch, "no")
+    answer_with(monkeypatch, "quit")
     assert confirm_qbs(picks, team_news, options, NAMES) is None
 
     answer_with(monkeypatch, "PHI", "9", "PHI", "2", "", "yes")  # bad number, no reason
     assert confirm_qbs(picks, team_news, options, NAMES)["PHI"].qb_id == "a"
 
 
+def test_the_saints_can_be_changed(monkeypatch):
+    """Their team code is NO, so "no" must not mean stop."""
+    team_news = {"NO": news()}
+    picks = {"NO": pick_qb("NO", team_news["NO"], NAMES)}
+    answer_with(monkeypatch, "NO", "2", "Named the starter", "yes")
+    confirmed = confirm_qbs(picks, team_news, {"NO": ["a", "b"]}, NAMES)
+    assert confirmed["NO"].qb_id == "b"
+
+
 def test_yes_is_refused_while_a_team_has_no_qb(monkeypatch):
     team_news = {"PHI": news(reports={"a": "Out", "b": "Out"})}
     picks = {"PHI": pick_qb("PHI", team_news["PHI"], NAMES)}
-    answer_with(monkeypatch, "yes", "no")
+    answer_with(monkeypatch, "yes", "quit")
     assert confirm_qbs(picks, team_news, {"PHI": ["a", "b"]}, NAMES) is None
 
 
