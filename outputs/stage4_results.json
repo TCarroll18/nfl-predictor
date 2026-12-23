@@ -1,0 +1,851 @@
+{
+  "games_scored": 1340,
+  "penalty": 100,
+  "decision": "Original Elo + QB stays the default. Challenger for stage 5: Elo + QB + best A + best B.",
+  "base": {
+    "log_loss": {
+      "all": 0.6274319038248632,
+      "2018": 0.6315649659190599,
+      "2019": 0.6255463669738205,
+      "2020": 0.6062282846862764,
+      "2021": 0.6432204774769746,
+      "2022": 0.6295717772964324
+    },
+    "accuracy": {
+      "all": 0.641044776119403,
+      "2018": 0.6245210727969349,
+      "2019": 0.6461538461538462,
+      "2020": 0.6818181818181818,
+      "2021": 0.6428571428571429,
+      "2022": 0.610909090909091
+    }
+  },
+  "candidates": [
+    {
+      "name": "best A + best B",
+      "part": "A + B",
+      "label": "passed, not proven",
+      "passed": true,
+      "seasons_won": 4,
+      "gain": 0.0021131465170696195,
+      "gain_low": -0.0003204920696675696,
+      "gain_high": 0.004616831951616408,
+      "log_loss": {
+        "all": 0.6253187573077936,
+        "2018": 0.6281094334954533,
+        "2019": 0.6290808723784488,
+        "2020": 0.6021514128644551,
+        "2021": 0.6421988961507852,
+        "2022": 0.6241668433210813
+      },
+      "accuracy": {
+        "all": 0.6425373134328358,
+        "2018": 0.6168582375478927,
+        "2019": 0.6461538461538462,
+        "2020": 0.6856060606060606,
+        "2021": 0.65,
+        "2022": 0.6145454545454545
+      },
+      "weights": {
+        "missing_total_total (regulars, last 16)": {
+          "weight_per_typical_change": -0.12434842089870723,
+          "typical_change": 0.09892154093612626,
+          "right_direction": true
+        },
+        "matchup_run_success (weight 0.06)": {
+          "weight_per_typical_change": 0.0412835631294224,
+          "typical_change": 0.04703435545813507,
+          "right_direction": true
+        }
+      }
+    },
+    {
+      "name": "missing total (regulars, last 16)",
+      "part": "A",
+      "label": "passed, not proven",
+      "passed": true,
+      "seasons_won": 4,
+      "gain": 0.001958841465370509,
+      "gain_low": -0.00013752926710315443,
+      "gain_high": 0.004120063370309277,
+      "log_loss": {
+        "all": 0.6254730623594927,
+        "2018": 0.6290808678872403,
+        "2019": 0.6299574896618221,
+        "2020": 0.6027816817997185,
+        "2021": 0.6409942614321901,
+        "2022": 0.6237894273997747
+      },
+      "accuracy": {
+        "all": 0.6440298507462686,
+        "2018": 0.6168582375478927,
+        "2019": 0.6423076923076924,
+        "2020": 0.6893939393939394,
+        "2021": 0.6571428571428571,
+        "2022": 0.6145454545454545
+      },
+      "weights": {
+        "missing_total_total (regulars, last 16)": {
+          "weight_per_typical_change": -0.12525695483517593,
+          "typical_change": 0.09892154093612626,
+          "right_direction": true
+        }
+      }
+    },
+    {
+      "name": "missing total (regulars, last 8)",
+      "part": "A",
+      "label": "passed, not proven",
+      "passed": true,
+      "seasons_won": 4,
+      "gain": 0.0016952129692024975,
+      "gain_low": -0.00026884908753507195,
+      "gain_high": 0.003733960647156204,
+      "log_loss": {
+        "all": 0.6257366908556607,
+        "2018": 0.6304816838372909,
+        "2019": 0.628734493060815,
+        "2020": 0.6033520829418083,
+        "2021": 0.6405246394900362,
+        "2022": 0.6248313786014288
+      },
+      "accuracy": {
+        "all": 0.6432835820895523,
+        "2018": 0.6283524904214559,
+        "2019": 0.6461538461538462,
+        "2020": 0.6856060606060606,
+        "2021": 0.65,
+        "2022": 0.6072727272727273
+      },
+      "weights": {
+        "missing_total_total (regulars, last 8)": {
+          "weight_per_typical_change": -0.12079811762731019,
+          "typical_change": 0.09315790777659518,
+          "right_direction": true
+        }
+      }
+    },
+    {
+      "name": "missing sides (regulars, last 8)",
+      "part": "A",
+      "label": "passed, not proven",
+      "passed": true,
+      "seasons_won": 4,
+      "gain": 0.001409691927458212,
+      "gain_low": -0.000735734346689903,
+      "gain_high": 0.0036377131976356347,
+      "log_loss": {
+        "all": 0.626022211897405,
+        "2018": 0.6307366173851,
+        "2019": 0.6287957340264949,
+        "2020": 0.6027280540438291,
+        "2021": 0.6424001893424822,
+        "2022": 0.6246122060896615
+      },
+      "accuracy": {
+        "all": 0.641044776119403,
+        "2018": 0.6130268199233716,
+        "2019": 0.6461538461538462,
+        "2020": 0.6856060606060606,
+        "2021": 0.6428571428571429,
+        "2022": 0.6181818181818182
+      },
+      "weights": {
+        "missing_sides_offense (regulars, last 8)": {
+          "weight_per_typical_change": -0.08764818543876857,
+          "typical_change": 0.1286399613541672,
+          "right_direction": true
+        },
+        "missing_sides_defense (regulars, last 8)": {
+          "weight_per_typical_change": -0.081716589794704,
+          "typical_change": 0.1235737219409729,
+          "right_direction": true
+        }
+      }
+    },
+    {
+      "name": "missing sides (regulars, last 16)",
+      "part": "A",
+      "label": "passed, not proven",
+      "passed": true,
+      "seasons_won": 4,
+      "gain": 0.001378252919930989,
+      "gain_low": -0.0010044782623991615,
+      "gain_high": 0.003816788890583027,
+      "log_loss": {
+        "all": 0.6260536509049323,
+        "2018": 0.6299997004554693,
+        "2019": 0.6299382441022219,
+        "2020": 0.6019622821287154,
+        "2021": 0.6431782023948057,
+        "2022": 0.6243275919077368
+      },
+      "accuracy": {
+        "all": 0.6395522388059701,
+        "2018": 0.6283524904214559,
+        "2019": 0.6423076923076924,
+        "2020": 0.6893939393939394,
+        "2021": 0.6392857142857142,
+        "2022": 0.6
+      },
+      "weights": {
+        "missing_sides_offense (regulars, last 16)": {
+          "weight_per_typical_change": -0.07452363986927528,
+          "typical_change": 0.13508018474624595,
+          "right_direction": true
+        },
+        "missing_sides_defense (regulars, last 16)": {
+          "weight_per_typical_change": -0.09832965327058382,
+          "typical_change": 0.1300297802876887,
+          "right_direction": true
+        }
+      }
+    },
+    {
+      "name": "missing total (everyone, last 8)",
+      "part": "A",
+      "label": "passed, not proven",
+      "passed": true,
+      "seasons_won": 4,
+      "gain": 0.0013269813991301227,
+      "gain_low": -0.0006871378630840119,
+      "gain_high": 0.003419146440767532,
+      "log_loss": {
+        "all": 0.6261049224257331,
+        "2018": 0.6301231729909511,
+        "2019": 0.6295830650863862,
+        "2020": 0.602907748753967,
+        "2021": 0.6421175507832829,
+        "2022": 0.6249683312255173
+      },
+      "accuracy": {
+        "all": 0.6425373134328358,
+        "2018": 0.6283524904214559,
+        "2019": 0.6423076923076924,
+        "2020": 0.6893939393939394,
+        "2021": 0.6428571428571429,
+        "2022": 0.610909090909091
+      },
+      "weights": {
+        "missing_total_total (everyone, last 8)": {
+          "weight_per_typical_change": -0.1139428595254848,
+          "typical_change": 0.07928770073067308,
+          "right_direction": true
+        }
+      }
+    },
+    {
+      "name": "missing total (everyone, last 16)",
+      "part": "A",
+      "label": "passed, not proven",
+      "passed": true,
+      "seasons_won": 3,
+      "gain": 0.0009316338583705841,
+      "gain_low": -0.0009006160479098298,
+      "gain_high": 0.0027948459981295736,
+      "log_loss": {
+        "all": 0.6265002699664927,
+        "2018": 0.6291820659443428,
+        "2019": 0.6303717275686584,
+        "2020": 0.6036317317190157,
+        "2021": 0.6432207848402365,
+        "2022": 0.6252239870788702
+      },
+      "accuracy": {
+        "all": 0.6432835820895523,
+        "2018": 0.6245210727969349,
+        "2019": 0.6423076923076924,
+        "2020": 0.6893939393939394,
+        "2021": 0.65,
+        "2022": 0.610909090909091
+      },
+      "weights": {
+        "missing_total_total (everyone, last 16)": {
+          "weight_per_typical_change": -0.1012196568268853,
+          "typical_change": 0.08095338280869793,
+          "right_direction": true
+        }
+      }
+    },
+    {
+      "name": "missing sides (everyone, last 8)",
+      "part": "A",
+      "label": "passed, not proven",
+      "passed": true,
+      "seasons_won": 3,
+      "gain": 0.0009195868111411265,
+      "gain_low": -0.0012311304757384428,
+      "gain_high": 0.0031352014465531844,
+      "log_loss": {
+        "all": 0.6265123170137221,
+        "2018": 0.6303202768863052,
+        "2019": 0.6297070600210877,
+        "2020": 0.6031648624157182,
+        "2021": 0.643728373252654,
+        "2022": 0.624762213589405
+      },
+      "accuracy": {
+        "all": 0.6440298507462686,
+        "2018": 0.632183908045977,
+        "2019": 0.6423076923076924,
+        "2020": 0.6893939393939394,
+        "2021": 0.6428571428571429,
+        "2022": 0.6145454545454545
+      },
+      "weights": {
+        "missing_sides_offense (everyone, last 8)": {
+          "weight_per_typical_change": -0.08497536769958167,
+          "typical_change": 0.10985009947369569,
+          "right_direction": true
+        },
+        "missing_sides_defense (everyone, last 8)": {
+          "weight_per_typical_change": -0.07134716486627352,
+          "typical_change": 0.10134545114193574,
+          "right_direction": true
+        }
+      }
+    },
+    {
+      "name": "missing groups (regulars, last 16)",
+      "part": "A",
+      "label": "passed, not proven",
+      "passed": true,
+      "seasons_won": 3,
+      "gain": 0.000670400262655857,
+      "gain_low": -0.002182413459351585,
+      "gain_high": 0.003490687677795181,
+      "log_loss": {
+        "all": 0.6267615035622074,
+        "2018": 0.633774730773654,
+        "2019": 0.631249999651474,
+        "2020": 0.601807675088744,
+        "2021": 0.6422722078142162,
+        "2022": 0.6240246026205162
+      },
+      "accuracy": {
+        "all": 0.6417910447761194,
+        "2018": 0.632183908045977,
+        "2019": 0.6384615384615384,
+        "2020": 0.6893939393939394,
+        "2021": 0.6357142857142857,
+        "2022": 0.6145454545454545
+      },
+      "weights": {
+        "missing_groups_offensive_line (regulars, last 16)": {
+          "weight_per_typical_change": -0.040833287984964974,
+          "typical_change": 0.17392527782205983,
+          "right_direction": true
+        },
+        "missing_groups_receivers (regulars, last 16)": {
+          "weight_per_typical_change": -0.03031284418762307,
+          "typical_change": 0.21938335580951712,
+          "right_direction": true
+        },
+        "missing_groups_running_backs (regulars, last 16)": {
+          "weight_per_typical_change": -0.08355181801574295,
+          "typical_change": 0.4166718836864872,
+          "right_direction": true
+        },
+        "missing_groups_defensive_front (regulars, last 16)": {
+          "weight_per_typical_change": -0.04912189192695027,
+          "typical_change": 0.17388975760958536,
+          "right_direction": true
+        },
+        "missing_groups_secondary (regulars, last 16)": {
+          "weight_per_typical_change": -0.07884571060752806,
+          "typical_change": 0.17935765677501422,
+          "right_direction": true
+        }
+      }
+    },
+    {
+      "name": "run blocking vs. run defense (weight 0.06)",
+      "part": "B",
+      "label": "passed, not proven",
+      "passed": true,
+      "seasons_won": 3,
+      "gain": 0.00018933281620892028,
+      "gain_low": -0.0013323474319951191,
+      "gain_high": 0.0016941692299252092,
+      "log_loss": {
+        "all": 0.6272425710086543,
+        "2018": 0.6303566561266918,
+        "2019": 0.6248632063616388,
+        "2020": 0.6054023359098092,
+        "2021": 0.6445936013096502,
+        "2022": 0.6298367243694997
+      },
+      "accuracy": {
+        "all": 0.6417910447761194,
+        "2018": 0.6168582375478927,
+        "2019": 0.6538461538461539,
+        "2020": 0.6893939393939394,
+        "2021": 0.6392857142857142,
+        "2022": 0.610909090909091
+      },
+      "weights": {
+        "matchup_run_success (weight 0.06)": {
+          "weight_per_typical_change": 0.04457887086878539,
+          "typical_change": 0.04703435545813507,
+          "right_direction": true
+        }
+      }
+    },
+    {
+      "name": "run blocking vs. run defense (weight 0.15)",
+      "part": "B",
+      "label": "passed, not proven",
+      "passed": true,
+      "seasons_won": 3,
+      "gain": 0.00017784977131163338,
+      "gain_low": -0.000978088987055784,
+      "gain_high": 0.0013185603238590577,
+      "log_loss": {
+        "all": 0.6272540540535516,
+        "2018": 0.6311519489985662,
+        "2019": 0.6247452220286163,
+        "2020": 0.6050868419432263,
+        "2021": 0.6440692049142616,
+        "2022": 0.6300862267879567
+      },
+      "accuracy": {
+        "all": 0.6425373134328358,
+        "2018": 0.6206896551724138,
+        "2019": 0.6576923076923077,
+        "2020": 0.6893939393939394,
+        "2021": 0.6357142857142857,
+        "2022": 0.610909090909091
+      },
+      "weights": {
+        "matchup_run_success (weight 0.15)": {
+          "weight_per_typical_change": 0.043228814020327175,
+          "typical_change": 0.0713001333405686,
+          "right_direction": true
+        }
+      }
+    },
+    {
+      "name": "missing sides (everyone, last 16)",
+      "part": "A",
+      "label": "passed, not proven",
+      "passed": true,
+      "seasons_won": 3,
+      "gain": 0.00013166146427201486,
+      "gain_low": -0.0018589839848372081,
+      "gain_high": 0.002165910512191546,
+      "log_loss": {
+        "all": 0.6273002423605912,
+        "2018": 0.6298595675973125,
+        "2019": 0.6304576290860058,
+        "2020": 0.6040207923402221,
+        "2021": 0.6456886648036655,
+        "2022": 0.6255115590366808
+      },
+      "accuracy": {
+        "all": 0.6432835820895523,
+        "2018": 0.6283524904214559,
+        "2019": 0.6461538461538462,
+        "2020": 0.6893939393939394,
+        "2021": 0.6392857142857142,
+        "2022": 0.6145454545454545
+      },
+      "weights": {
+        "missing_sides_offense (everyone, last 16)": {
+          "weight_per_typical_change": -0.0626693092800558,
+          "typical_change": 0.11180679979476252,
+          "right_direction": true
+        },
+        "missing_sides_defense (everyone, last 16)": {
+          "weight_per_typical_change": -0.07215786310386153,
+          "typical_change": 0.10285861413755902,
+          "right_direction": true
+        }
+      }
+    },
+    {
+      "name": "receivers vs. secondary (weight 0.06)",
+      "part": "B",
+      "label": "passed, not proven",
+      "passed": true,
+      "seasons_won": 3,
+      "gain": 9.243521490021056e-05,
+      "gain_low": -0.000741844469863677,
+      "gain_high": 0.0009390722632526858,
+      "log_loss": {
+        "all": 0.627339468609963,
+        "2018": 0.6313098523183176,
+        "2019": 0.6259075985127721,
+        "2020": 0.6063685093533955,
+        "2021": 0.6428264547174695,
+        "2022": 0.6292885348318578
+      },
+      "accuracy": {
+        "all": 0.6395522388059701,
+        "2018": 0.632183908045977,
+        "2019": 0.6461538461538462,
+        "2020": 0.6818181818181818,
+        "2021": 0.6392857142857142,
+        "2022": 0.6
+      },
+      "weights": {
+        "matchup_throw_success (weight 0.06)": {
+          "weight_per_typical_change": -0.036121897336063066,
+          "typical_change": 0.04256360783036822,
+          "right_direction": false
+        }
+      }
+    },
+    {
+      "name": "all three matchups (weight 0.15)",
+      "part": "B",
+      "label": "passed, not proven",
+      "passed": true,
+      "seasons_won": 3,
+      "gain": 5.87564997933665e-05,
+      "gain_low": -0.0019329905424308542,
+      "gain_high": 0.001975937731925006,
+      "log_loss": {
+        "all": 0.6273731473250699,
+        "2018": 0.632206812859522,
+        "2019": 0.6255446555890718,
+        "2020": 0.6053941431097016,
+        "2021": 0.6436548050778458,
+        "2022": 0.6290364712848788
+      },
+      "accuracy": {
+        "all": 0.6425373134328358,
+        "2018": 0.6360153256704981,
+        "2019": 0.65,
+        "2020": 0.6818181818181818,
+        "2021": 0.6357142857142857,
+        "2022": 0.610909090909091
+      },
+      "weights": {
+        "matchup_pressure (weight 0.15)": {
+          "weight_per_typical_change": -0.044311451041820556,
+          "typical_change": 0.048258290102843104,
+          "right_direction": true
+        },
+        "matchup_run_success (weight 0.15)": {
+          "weight_per_typical_change": 0.037711494238733906,
+          "typical_change": 0.0713001333405686,
+          "right_direction": true
+        },
+        "matchup_throw_success (weight 0.15)": {
+          "weight_per_typical_change": -0.046687818166614645,
+          "typical_change": 0.0643912874975894,
+          "right_direction": false
+        }
+      }
+    },
+    {
+      "name": "receivers vs. secondary (weight 0.15)",
+      "part": "B",
+      "label": "passed, not proven",
+      "passed": true,
+      "seasons_won": 3,
+      "gain": 4.59126473214555e-05,
+      "gain_low": -0.000858331832068978,
+      "gain_high": 0.0009722268829473226,
+      "log_loss": {
+        "all": 0.6273859911775418,
+        "2018": 0.6314535156240669,
+        "2019": 0.6261679071242451,
+        "2020": 0.6062614490762552,
+        "2021": 0.6425964170664907,
+        "2022": 0.6294697651380798
+      },
+      "accuracy": {
+        "all": 0.6395522388059701,
+        "2018": 0.6283524904214559,
+        "2019": 0.6461538461538462,
+        "2020": 0.6856060606060606,
+        "2021": 0.6392857142857142,
+        "2022": 0.6
+      },
+      "weights": {
+        "matchup_throw_success (weight 0.15)": {
+          "weight_per_typical_change": -0.03804710866432462,
+          "typical_change": 0.0643912874975894,
+          "right_direction": false
+        }
+      }
+    },
+    {
+      "name": "all three matchups (weight 0.06)",
+      "part": "B",
+      "label": "passed, not proven",
+      "passed": true,
+      "seasons_won": 3,
+      "gain": 1.800350715486232e-05,
+      "gain_low": -0.0019561918341691204,
+      "gain_high": 0.0019596910951960927,
+      "log_loss": {
+        "all": 0.6274139003177084,
+        "2018": 0.6312968227703143,
+        "2019": 0.6259384349162564,
+        "2020": 0.6055962444473507,
+        "2021": 0.6441041474870025,
+        "2022": 0.6290748828145059
+      },
+      "accuracy": {
+        "all": 0.6388059701492538,
+        "2018": 0.6245210727969349,
+        "2019": 0.6461538461538462,
+        "2020": 0.6893939393939394,
+        "2021": 0.6357142857142857,
+        "2022": 0.6
+      },
+      "weights": {
+        "matchup_pressure (weight 0.06)": {
+          "weight_per_typical_change": -0.02814550188270727,
+          "typical_change": 0.03292912481647202,
+          "right_direction": true
+        },
+        "matchup_run_success (weight 0.06)": {
+          "weight_per_typical_change": 0.04110098193361168,
+          "typical_change": 0.04703435545813507,
+          "right_direction": true
+        },
+        "matchup_throw_success (weight 0.06)": {
+          "weight_per_typical_change": -0.044527420790793845,
+          "typical_change": 0.04256360783036822,
+          "right_direction": false
+        }
+      }
+    },
+    {
+      "name": "pass protection vs. pass rush (weight 0.15)",
+      "part": "B",
+      "label": "failed",
+      "passed": false,
+      "seasons_won": 1,
+      "gain": -0.00016404165867134335,
+      "gain_low": -0.0016640615919100764,
+      "gain_high": 0.0013211107830273076,
+      "log_loss": {
+        "all": 0.6275959454835346,
+        "2018": 0.6326276011426595,
+        "2019": 0.6256358637407862,
+        "2020": 0.6064020356597974,
+        "2021": 0.643707717683529,
+        "2022": 0.6286150549509931
+      },
+      "accuracy": {
+        "all": 0.6455223880597015,
+        "2018": 0.6360153256704981,
+        "2019": 0.6461538461538462,
+        "2020": 0.6818181818181818,
+        "2021": 0.65,
+        "2022": 0.6145454545454545
+      },
+      "weights": {
+        "matchup_pressure (weight 0.15)": {
+          "weight_per_typical_change": -0.04455131600303427,
+          "typical_change": 0.048258290102843104,
+          "right_direction": true
+        }
+      }
+    },
+    {
+      "name": "pass protection vs. pass rush (weight 0.06)",
+      "part": "B",
+      "label": "failed",
+      "passed": false,
+      "seasons_won": 2,
+      "gain": -0.00028534909147059917,
+      "gain_low": -0.0015097642230447847,
+      "gain_high": 0.0009115406085907313,
+      "log_loss": {
+        "all": 0.6277172529163338,
+        "2018": 0.6325788047717394,
+        "2019": 0.6263920552564902,
+        "2020": 0.6062002554521371,
+        "2021": 0.6433709097691677,
+        "2022": 0.6290741611674355
+      },
+      "accuracy": {
+        "all": 0.6440298507462686,
+        "2018": 0.6283524904214559,
+        "2019": 0.6538461538461539,
+        "2020": 0.678030303030303,
+        "2021": 0.6464285714285715,
+        "2022": 0.6145454545454545
+      },
+      "weights": {
+        "matchup_pressure (weight 0.06)": {
+          "weight_per_typical_change": -0.030825823072189614,
+          "typical_change": 0.03292912481647202,
+          "right_direction": true
+        }
+      }
+    },
+    {
+      "name": "missing groups (regulars, last 8)",
+      "part": "A",
+      "label": "failed",
+      "passed": false,
+      "seasons_won": 3,
+      "gain": -0.0009145269339438933,
+      "gain_low": -0.003668569210728811,
+      "gain_high": 0.0018944250918434217,
+      "log_loss": {
+        "all": 0.6283464307588071,
+        "2018": 0.634412721280554,
+        "2019": 0.6324283662143774,
+        "2020": 0.6049770402609663,
+        "2021": 0.6425697015936073,
+        "2022": 0.6266824242608495
+      },
+      "accuracy": {
+        "all": 0.6432835820895523,
+        "2018": 0.6360153256704981,
+        "2019": 0.6384615384615384,
+        "2020": 0.678030303030303,
+        "2021": 0.6464285714285715,
+        "2022": 0.6181818181818182
+      },
+      "weights": {
+        "missing_groups_offensive_line (regulars, last 8)": {
+          "weight_per_typical_change": -0.07529023869644191,
+          "typical_change": 0.16945248246628042,
+          "right_direction": true
+        },
+        "missing_groups_receivers (regulars, last 8)": {
+          "weight_per_typical_change": -0.039042770401915804,
+          "typical_change": 0.2054821789795673,
+          "right_direction": true
+        },
+        "missing_groups_running_backs (regulars, last 8)": {
+          "weight_per_typical_change": -0.02142051958888386,
+          "typical_change": 0.39166150272460626,
+          "right_direction": true
+        },
+        "missing_groups_defensive_front (regulars, last 8)": {
+          "weight_per_typical_change": -0.04168660950866942,
+          "typical_change": 0.16059994341690845,
+          "right_direction": true
+        },
+        "missing_groups_secondary (regulars, last 8)": {
+          "weight_per_typical_change": -0.06126164742195959,
+          "typical_change": 0.17845560486411463,
+          "right_direction": true
+        }
+      }
+    },
+    {
+      "name": "missing groups (everyone, last 16)",
+      "part": "A",
+      "label": "failed",
+      "passed": false,
+      "seasons_won": 3,
+      "gain": -0.00104562614071535,
+      "gain_low": -0.0036692721249069857,
+      "gain_high": 0.0016942517499896185,
+      "log_loss": {
+        "all": 0.6284775299655786,
+        "2018": 0.6306241625476007,
+        "2019": 0.633714170486639,
+        "2020": 0.6052053152405765,
+        "2021": 0.6459108837434033,
+        "2022": 0.6260801772027645
+      },
+      "accuracy": {
+        "all": 0.6485074626865671,
+        "2018": 0.6513409961685823,
+        "2019": 0.6423076923076924,
+        "2020": 0.6931818181818182,
+        "2021": 0.6392857142857142,
+        "2022": 0.6181818181818182
+      },
+      "weights": {
+        "missing_groups_offensive_line (everyone, last 16)": {
+          "weight_per_typical_change": -0.04400091220043655,
+          "typical_change": 0.1631359653679901,
+          "right_direction": true
+        },
+        "missing_groups_receivers (everyone, last 16)": {
+          "weight_per_typical_change": -0.00942805401191897,
+          "typical_change": 0.1628401071991186,
+          "right_direction": true
+        },
+        "missing_groups_running_backs (everyone, last 16)": {
+          "weight_per_typical_change": -0.054823604463921996,
+          "typical_change": 0.25259958236476704,
+          "right_direction": true
+        },
+        "missing_groups_defensive_front (everyone, last 16)": {
+          "weight_per_typical_change": -0.04191347387964157,
+          "typical_change": 0.12364000032381915,
+          "right_direction": true
+        },
+        "missing_groups_secondary (everyone, last 16)": {
+          "weight_per_typical_change": -0.056572485031052964,
+          "typical_change": 0.15727747510674478,
+          "right_direction": true
+        }
+      }
+    },
+    {
+      "name": "missing groups (everyone, last 8)",
+      "part": "A",
+      "label": "failed",
+      "passed": false,
+      "seasons_won": 2,
+      "gain": -0.0011178017176319832,
+      "gain_low": -0.0044296456383199085,
+      "gain_high": 0.0023224904818920956,
+      "log_loss": {
+        "all": 0.6285497055424952,
+        "2018": 0.632272585086114,
+        "2019": 0.6361777208938048,
+        "2020": 0.6033595755104889,
+        "2021": 0.6441011966386392,
+        "2022": 0.6261526919763292
+      },
+      "accuracy": {
+        "all": 0.6455223880597015,
+        "2018": 0.6436781609195402,
+        "2019": 0.6346153846153846,
+        "2020": 0.6893939393939394,
+        "2021": 0.6392857142857142,
+        "2022": 0.6218181818181818
+      },
+      "weights": {
+        "missing_groups_offensive_line (everyone, last 8)": {
+          "weight_per_typical_change": -0.0619494038012604,
+          "typical_change": 0.16020971010922958,
+          "right_direction": true
+        },
+        "missing_groups_receivers (everyone, last 8)": {
+          "weight_per_typical_change": -0.020191251978475308,
+          "typical_change": 0.15978392551352358,
+          "right_direction": true
+        },
+        "missing_groups_running_backs (everyone, last 8)": {
+          "weight_per_typical_change": -0.07923290800638577,
+          "typical_change": 0.24388353767921103,
+          "right_direction": true
+        },
+        "missing_groups_defensive_front (everyone, last 8)": {
+          "weight_per_typical_change": -0.03802055000130077,
+          "typical_change": 0.11916804157339703,
+          "right_direction": true
+        },
+        "missing_groups_secondary (everyone, last 8)": {
+          "weight_per_typical_change": -0.05762774836884881,
+          "typical_change": 0.15956344528442928,
+          "right_direction": true
+        }
+      }
+    }
+  ],
+  "shuffles": {
+    "count": 1000,
+    "at_least_one_passed": 0.795,
+    "best_gain_matched_real": 0.038,
+    "real_best_gain": 0.001958841465370509,
+    "median_best_gain": 0.00043369526312597717,
+    "average_number_passed": 3.52
+  }
+}
