@@ -55,8 +55,13 @@ season,week,team,qb,reason
   the depth chart is used instead, and shown as unconfirmed.
 
 **A run fails** if the data is stale or missing, a logged prediction was edited, a
-correction has a mistake, or anything couldn't be saved. "Last updated" on the
-website only changes after a run with no problems.
+correction has a mistake, or anything couldn't be saved. The update times on the
+website only change after a run with no problems.
+
+**The picks page shows the next update time,** read from the workflow file. To change
+the times, edit only that file. "Update running late" means no run has finished
+without problems within 45 minutes of a scheduled time, so check the Actions tab: the
+run may be late, or it may have failed.
 
 **A run logs nothing, and still succeeds,** if the next game is over a week away or
 the new week's rosters aren't out. Missing rosters fail the run once the week's first

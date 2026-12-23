@@ -160,7 +160,7 @@ def test_saved_scores_are_used_without_internet(monkeypatch):
     assert "1 right, 0 wrong" in text
 
 
-@pytest.mark.parametrize("page", ["picks", "track_record", "ratings"])
+@pytest.mark.parametrize("page", ["track_record", "ratings"])
 def test_last_updated_is_shown_in_eastern_time(page, monkeypatch):
     real = common.read_json
     run = {"finished_at_utc": "2026-12-24T00:09:00Z"}
@@ -169,3 +169,10 @@ def test_last_updated_is_shown_in_eastern_time(page, monkeypatch):
     )
     app = open_page(page, monkeypatch)
     assert "Last updated: Wednesday, December 23 at 7:09 PM ET" in [c.value for c in app.caption]
+
+
+def test_picks_page_shows_one_status_instead_of_last_updated(monkeypatch):
+    app = open_page("picks", monkeypatch)
+    text = page_text(app)
+    assert text.count("Injuries and QBs last checked") == 1
+    assert "Last updated" not in text and not app.caption

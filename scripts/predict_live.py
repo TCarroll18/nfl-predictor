@@ -14,6 +14,7 @@ Run from the project folder:
     python -m scripts.predict_live --auto       (no questions, for GitHub Actions)
 """
 
+import json
 import os
 import subprocess
 import sys
@@ -61,6 +62,9 @@ from src.players import FIRST_PLAYER_SEASON, combine_statuses, load_snaps
 from src.qb import FIRST_HISTORY_SEASON
 
 LOG = Path("predictions/live_log.csv")
+# When this run downloaded the injury and QB data. Git ignores this file:
+# save_last_run copies it into last_run.json if the whole run works.
+DATA_CHECK = Path("predictions/data_check.json")
 SCORE_COLUMNS = ["away_team", "away_points", "home_team", "home_points", "home_margin",
                  "market_spread_line", "total", "market_total_line"]  # fmt: skip
 CODE = ["src", "scripts", "outputs", "requirements.txt", OVERRIDES.as_posix()]
@@ -92,6 +96,14 @@ def load_schedule():
     games = add_utc_kickoff(clean_games(schedule, keep_unplayed=True))
     spreads = schedule.set_index("game_id")["spread_line"]
     return games.assign(spread_line=games["game_id"].map(spreads)), updated
+
+
+def save_data_check(checked, injury_updated, path=DATA_CHECK):
+    times = {
+        "data_checked_at_utc": format_utc(checked),
+        "injury_updated_at_utc": format_utc(injury_updated),
+    }
+    path.write_text(json.dumps(times) + "\n")
 
 
 # --- Git --------------------------------------------------------------------
@@ -318,6 +330,8 @@ def run(dry_run, auto=False):
     roster = nfl.load_rosters_weekly([season])
     check_age("roster", updated_at(roster), now)
     roster = standard_team_codes(roster.to_pandas())
+    if not dry_run:
+        save_data_check(utc_now(), injury_updated)
     week_roster = roster[roster["week"] == week]
     check_rosters_are_out(week_games, upcoming, week_roster, now)
 
