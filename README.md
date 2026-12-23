@@ -34,8 +34,8 @@ works. It only reads saved files and final scores.
 ## Automatic runs
 
 [The workflow](.github/workflows/update.yml) runs on GitHub. It logs win and score
-predictions for this week's games that haven't kicked off, updates the ratings and
-final scores, and pushes to `main`. Its **Run workflow** button (Actions tab, "Update
+predictions for this week's games that haven't kicked off, updates the ratings,
+final scores and final lines, and pushes to `main`. Its **Run workflow** button (Actions tab, "Update
 predictions") starts as a dry run, which saves nothing.
 
 **To correct a quarterback,** add a row to [qb_overrides.csv](qb_overrides.csv) and

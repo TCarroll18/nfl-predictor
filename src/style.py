@@ -65,6 +65,9 @@ CSS = """
 .wide th.left, .wide td.left { text-align: left; }
 .wide tr:last-child td { border-bottom: 0; }
 .wide .big { font-size: 40px; font-weight: 750; line-height: 1.15; }
+.wide .boxes { display: grid; gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); }
+.wide .box { border: 1px solid var(--line); border-radius: 8px; padding: 4px 14px 8px; }
 .wide .chip { display: inline-block; width: 12px; height: 12px; margin-right: 8px;
   border-radius: 3px; border: 1px solid light-dark(#3a3d42, #d3d7dd); }
 .wide .meter { height: 12px; border-radius: 6px; margin-top: 3px; overflow: hidden;

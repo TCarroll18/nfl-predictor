@@ -7,6 +7,7 @@ import nflreadpy as nfl
 import pandas as pd
 import streamlit as st
 
+from src.lines import find_finished
 from src.live_scores import SCORE_LOG, scores_that_count
 from src.status import draw_status, long_time, read_schedule
 
@@ -22,35 +23,35 @@ def load_log():
     return pd.read_csv(FOLDER / "predictions" / "live_log.csv")
 
 
+def load_score_log():
+    return pd.read_csv(FOLDER / SCORE_LOG)
+
+
 def load_forecasts():
     """The margin, total and score that count for each game."""
-    path = FOLDER / SCORE_LOG
-    return scores_that_count(pd.read_csv(path)) if path.exists() else {}
+    return scores_that_count(load_score_log())
 
 
 @st.cache_data(ttl="10m", show_spinner="Checking for final scores...")
-def load_scores(season):
-    """Return {game: (away score, home score)} for the season's finished games."""
+def load_finished(season):
+    """Return the final score and lines of each of the season's finished games."""
     nfl.clear_cache()  # nflreadpy keeps its own copy, which would go out of date
-    games = nfl.load_schedules([season]).to_pandas()
-    games = games.dropna(subset=["home_score", "away_score"])
-    return {
-        game.game_id: (int(game.away_score), int(game.home_score))
-        for game in games.itertuples()
-    }
+    return find_finished(nfl.load_schedules([season]).to_pandas())
 
 
-def load_scores_or_warn(season):
+def load_finished_or_warn(season):
     try:
-        return load_scores(season)
+        return load_finished(season)
     except Exception:  # no internet, or the data site is down
         st.warning("New final scores couldn't be loaded, so some finished games may look unfinished.")
         saved = read_json("predictions/final_scores.json")
-        return {
-            game: tuple(score)
-            for game, score in saved.items()
-            if game.startswith(f"{season}_")
-        }
+        return {game: saved[game] for game in saved if game.startswith(f"{season}_")}
+
+
+def load_scores_or_warn(season):
+    """Return {game: (away score, home score)} for the season's finished games."""
+    finished = load_finished_or_warn(season)
+    return {game: tuple(result["score"]) for game, result in finished.items()}
 
 
 def show_last_updated():
