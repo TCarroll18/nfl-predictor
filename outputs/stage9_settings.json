@@ -1,0 +1,14 @@
+{
+ "version": "stage9-v1",
+ "cutoffs_from": "2006-2022",
+ "cutoffs": {
+  "special_teams": 2.0724914463273123,
+  "run_matchup": 0.05794372737572624
+ },
+ "labels": {
+  "wind": "not tested yet",
+  "special_teams": "not tested yet",
+  "new_qb": "not tested yet",
+  "run_matchup": "not tested yet"
+ }
+}
