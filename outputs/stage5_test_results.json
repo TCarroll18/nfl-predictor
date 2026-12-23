@@ -1,0 +1,349 @@
+{
+  "last_game_date": "2026-12-21",
+  "code_commit": "a9d1354ab838b5491ee9385050f78269c49fef50",
+  "notes": [
+    "Original Elo and Elo + EPA were already scored on these seasons in stages 1 and 2 (log loss 0.6282 and 0.6290), as were always home and the betting favorite. So this isn't a completely untouched test.",
+    "The 2025-2026 injury data has no update times, so it can't be confirmed that those statuses were posted before kickoff. This affects the chosen model and the challenger.",
+    "16 of the 2,158 team-games have no injury report. For those, the missing-player input uses only the reserve lists.",
+    "2026 is a partial season, through December 21."
+  ],
+  "games_scored": 1046,
+  "main_comparison_chosen_vs_original_elo": {
+    "gain": 0.010640319144852767,
+    "low": 0.0006168039113000913,
+    "high": 0.020741649662410492
+  },
+  "secondary_comparisons": {
+    "chosen_vs_Default: Elo + QB": {
+      "gain": 0.0033642124293831164,
+      "low": -0.0013080016077181495,
+      "high": 0.008190462370809152
+    },
+    "chosen_vs_Stage 4 challenger": {
+      "gain": -7.424819848748461e-05,
+      "low": -0.0032330992090264694,
+      "high": 0.0030501519611231508
+    },
+    "chosen_vs_Betting favorite": {
+      "gain": -0.009005165259380997,
+      "low": -0.01906506200783106,
+      "high": 0.0009491312811904045
+    }
+  },
+  "overall": {
+    "Chosen: logistic, all inputs": {
+      "log_loss": 0.6176004365221911,
+      "accuracy": 0.6673040152963671
+    },
+    "Default: Elo + QB": {
+      "log_loss": 0.6209646489515742,
+      "accuracy": 0.6663479923518164
+    },
+    "Stage 4 challenger": {
+      "log_loss": 0.6175261883237035,
+      "accuracy": 0.6692160611854685
+    },
+    "Original Elo": {
+      "log_loss": 0.628240755667044,
+      "accuracy": 0.6472275334608031
+    },
+    "Always home": {
+      "log_loss": 0.6898033663952433,
+      "accuracy": 0.5420650095602294
+    },
+    "Betting favorite": {
+      "log_loss": 0.6085952712628101,
+      "accuracy": 0.6768642447418738
+    }
+  },
+  "by_season": {
+    "2023": {
+      "games_scored": 279,
+      "methods": {
+        "Chosen: logistic, all inputs": {
+          "log_loss": 0.6503985858557716,
+          "accuracy": 0.6594982078853047
+        },
+        "Default: Elo + QB": {
+          "log_loss": 0.6547144898551241,
+          "accuracy": 0.6487455197132617
+        },
+        "Stage 4 challenger": {
+          "log_loss": 0.6523954289570456,
+          "accuracy": 0.6594982078853047
+        },
+        "Original Elo": {
+          "log_loss": 0.6582620246698727,
+          "accuracy": 0.6129032258064516
+        },
+        "Always home": {
+          "log_loss": 0.6847424745592186,
+          "accuracy": 0.5663082437275986
+        },
+        "Betting favorite": {
+          "log_loss": 0.6258421892366999,
+          "accuracy": 0.6702508960573477
+        }
+      }
+    },
+    "2024": {
+      "games_scored": 278,
+      "methods": {
+        "Chosen: logistic, all inputs": {
+          "log_loss": 0.5916282939023552,
+          "accuracy": 0.6870503597122302
+        },
+        "Default: Elo + QB": {
+          "log_loss": 0.5984188888358855,
+          "accuracy": 0.6870503597122302
+        },
+        "Stage 4 challenger": {
+          "log_loss": 0.5940984051164107,
+          "accuracy": 0.697841726618705
+        },
+        "Original Elo": {
+          "log_loss": 0.6054529627201216,
+          "accuracy": 0.6942446043165468
+        },
+        "Always home": {
+          "log_loss": 0.6910754736698338,
+          "accuracy": 0.5359712230215827
+        },
+        "Betting favorite": {
+          "log_loss": 0.5857556316739865,
+          "accuracy": 0.7158273381294964
+        }
+      }
+    },
+    "2025": {
+      "games_scored": 276,
+      "methods": {
+        "Chosen: logistic, all inputs": {
+          "log_loss": 0.6293340219639808,
+          "accuracy": 0.6304347826086957
+        },
+        "Default: Elo + QB": {
+          "log_loss": 0.6284072099603858,
+          "accuracy": 0.6594202898550725
+        },
+        "Stage 4 challenger": {
+          "log_loss": 0.6240721777603333,
+          "accuracy": 0.6413043478260869
+        },
+        "Original Elo": {
+          "log_loss": 0.6369314574255903,
+          "accuracy": 0.644927536231884
+        },
+        "Always home": {
+          "log_loss": 0.6910210594237014,
+          "accuracy": 0.5362318840579711
+        },
+        "Betting favorite": {
+          "log_loss": 0.6090402737171153,
+          "accuracy": 0.6557971014492754
+        }
+      }
+    },
+    "2026": {
+      "games_scored": 213,
+      "methods": {
+        "Chosen: logistic, all inputs": {
+          "log_loss": 0.5933333116504139,
+          "accuracy": 0.6995305164319249
+        },
+        "Default: Elo + QB": {
+          "log_loss": 0.5965391506494099,
+          "accuracy": 0.6713615023474179
+        },
+        "Stage 4 challenger": {
+          "log_loss": 0.5939473738186105,
+          "accuracy": 0.6807511737089202
+        },
+        "Original Elo": {
+          "log_loss": 0.6073977448787635,
+          "accuracy": 0.6338028169014085
+        },
+        "Always home": {
+          "log_loss": 0.6931942571185306,
+          "accuracy": 0.5258215962441315
+        },
+        "Betting favorite": {
+          "log_loss": 0.6152370976176902,
+          "accuracy": 0.6619718309859155
+        }
+      }
+    }
+  },
+  "calibration": {
+    "Chosen: logistic, all inputs": [
+      {
+        "group": "50%-60%",
+        "games": 375,
+        "predicted": 0.5492163533718937,
+        "actual": 0.5786666666666667,
+        "low": 0.5281398944899968,
+        "high": 0.6275980181362829
+      },
+      {
+        "group": "60%-70%",
+        "games": 325,
+        "predicted": 0.6480949587658577,
+        "actual": 0.6553846153846153,
+        "low": 0.6021710298591729,
+        "high": 0.7049677263079299
+      },
+      {
+        "group": "70%-80%",
+        "games": 228,
+        "predicted": 0.746516249680842,
+        "actual": 0.7412280701754386,
+        "low": 0.6807133305543263,
+        "high": 0.7937485434147975
+      },
+      {
+        "group": "80%+",
+        "games": 118,
+        "predicted": 0.8466593977519098,
+        "actual": 0.8389830508474576,
+        "low": 0.7621621806738562,
+        "high": 0.8944280151213401
+      }
+    ],
+    "Default: Elo + QB": [
+      {
+        "group": "50%-60%",
+        "games": 363,
+        "predicted": 0.5486665388489951,
+        "actual": 0.5730027548209367,
+        "low": 0.5216141765476453,
+        "high": 0.6228623495606259
+      },
+      {
+        "group": "60%-70%",
+        "games": 308,
+        "predicted": 0.6469678122961823,
+        "actual": 0.6688311688311688,
+        "low": 0.614473681687114,
+        "high": 0.7190289683762513
+      },
+      {
+        "group": "70%-80%",
+        "games": 243,
+        "predicted": 0.7487492285012607,
+        "actual": 0.7160493827160493,
+        "low": 0.6563343657852573,
+        "high": 0.7690396392446889
+      },
+      {
+        "group": "80%+",
+        "games": 132,
+        "predicted": 0.850913705466483,
+        "actual": 0.8257575757575758,
+        "low": 0.7520947741728428,
+        "high": 0.8809955310061304
+      }
+    ],
+    "Stage 4 challenger": [
+      {
+        "group": "50%-60%",
+        "games": 362,
+        "predicted": 0.5502682834862779,
+        "actual": 0.5828729281767956,
+        "low": 0.5314673782622277,
+        "high": 0.6325380273559416
+      },
+      {
+        "group": "60%-70%",
+        "games": 296,
+        "predicted": 0.6497779966289203,
+        "actual": 0.6554054054054054,
+        "low": 0.5995852923151637,
+        "high": 0.7072433798904274
+      },
+      {
+        "group": "70%-80%",
+        "games": 246,
+        "predicted": 0.7487265956661854,
+        "actual": 0.7398373983739838,
+        "low": 0.6816228498542307,
+        "high": 0.7906763989498116
+      },
+      {
+        "group": "80%+",
+        "games": 142,
+        "predicted": 0.8543716019762039,
+        "actual": 0.795774647887324,
+        "low": 0.722093207001562,
+        "high": 0.8538741438777482
+      }
+    ],
+    "Original Elo": [
+      {
+        "group": "50%-60%",
+        "games": 401,
+        "predicted": 0.5499517792656526,
+        "actual": 0.5561097256857855,
+        "low": 0.5071759014131577,
+        "high": 0.6039786834911604
+      },
+      {
+        "group": "60%-70%",
+        "games": 327,
+        "predicted": 0.6458484206362569,
+        "actual": 0.6422018348623854,
+        "low": 0.588870630228579,
+        "high": 0.6922306581221002
+      },
+      {
+        "group": "70%-80%",
+        "games": 231,
+        "predicted": 0.7447640913193788,
+        "actual": 0.7445887445887446,
+        "low": 0.6846684482220706,
+        "high": 0.7965069483005216
+      },
+      {
+        "group": "80%+",
+        "games": 87,
+        "predicted": 0.8443678679261271,
+        "actual": 0.8275862068965517,
+        "low": 0.7348278122915763,
+        "high": 0.8926380183410854
+      }
+    ],
+    "Betting favorite": [
+      {
+        "group": "50%-60%",
+        "games": 365,
+        "predicted": 0.5586223664800408,
+        "actual": 0.5808219178082191,
+        "low": 0.5296164385367352,
+        "high": 0.6303438262490155
+      },
+      {
+        "group": "60%-70%",
+        "games": 326,
+        "predicted": 0.6469618229828976,
+        "actual": 0.6717791411042945,
+        "low": 0.6190632915327494,
+        "high": 0.720493635186015
+      },
+      {
+        "group": "70%-80%",
+        "games": 242,
+        "predicted": 0.7470932344965661,
+        "actual": 0.7355371900826446,
+        "low": 0.6766007171966113,
+        "high": 0.7871125030232375
+      },
+      {
+        "group": "80%+",
+        "games": 113,
+        "predicted": 0.8489855074602083,
+        "actual": 0.8761061946902655,
+        "low": 0.8027345329250918,
+        "high": 0.9247460904145407
+      }
+    ]
+  }
+}
