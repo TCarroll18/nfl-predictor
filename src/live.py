@@ -26,7 +26,11 @@ FIRST_PLAY_BY_PLAY_STARTERS = 2023
 
 FIRST_RATING_SEASON = 2015  # as in stages 1-4. Earlier games are QB history.
 MAX_DATA_AGE = pd.Timedelta(hours=36)
+MAX_DAYS_AHEAD = pd.Timedelta(days=7)
+ROSTERS_NEEDED = pd.Timedelta(hours=48)  # before the week's first game
 FINAL_STATUSES = ["Out", "Doubtful", "Questionable"]
+FULL_PRACTICE = "Full Participation in Practice"
+NO_FINAL_STATUS = "no final injury status"
 
 
 PROBABILITIES = ["chosen_home_prob", "default_home_prob", "challenger_home_prob"]
@@ -34,6 +38,10 @@ PROBABILITIES = ["chosen_home_prob", "default_home_prob", "challenger_home_prob"
 
 class LiveDataError(Exception):
     """The data is stale or missing, so no prediction should be made."""
+
+
+class NothingToLogYet(LiveDataError):
+    """Nothing is wrong, but there is nothing to log now. A later run will."""
 
 
 def load_settings(folder=Path("outputs")):
@@ -58,7 +66,7 @@ def split_games(games, now):
     has_started = games["kickoff_utc"] <= now
     not_started = games[~has_started]
     if not_started.empty:
-        raise LiveDataError("The schedule has no games left to predict.")
+        raise NothingToLogYet("The schedule has no games left to predict.")
 
     season = not_started["season"].min()
     week = not_started[not_started["season"] == season]["week"].min()
@@ -116,6 +124,28 @@ def check_age(name, updated_at, now):
         raise LiveDataError(f"The {name} data is stale: {hours:.0f} hours old.")
 
 
+def check_games_are_near(upcoming, now):
+    """Wait if the next game is over a week away, as in the offseason."""
+    first = upcoming["kickoff_utc"].min()
+    if first - now > MAX_DAYS_AHEAD:
+        raise NothingToLogYet(f"The next game isn't until {first:%B %d, %Y}.")
+
+
+def check_rosters_are_out(week_games, upcoming, week_roster, now):
+    """Wait for the week's rosters, but stop if it is nearly time to play.
+
+    `week_games` is every game this week, including any that have kicked off.
+    """
+    teams = set(upcoming["home_team"]) | set(upcoming["away_team"])
+    missing = sorted(teams - set(week_roster["team"]))
+    if not missing:
+        return
+    message = f"No rosters for this week yet: {', '.join(missing)}."
+    if week_games["kickoff_utc"].min() - now > ROSTERS_NEEDED:
+        raise NothingToLogYet(message)
+    raise LiveDataError(f"{message} The first game is less than 48 hours away.")
+
+
 # --- Starting quarterbacks --------------------------------------------------
 
 
@@ -158,6 +188,7 @@ class QbNews:
     schedule_id: str  # None if the schedule doesn't name one
     last_starter: str  # who started the team's previous game
     reports: dict = field(default_factory=dict)  # QB id -> injury report status
+    practice: dict = field(default_factory=dict)  # QB id -> how much he practiced
     roster: dict = field(default_factory=dict)  # QB id -> roster status
 
 
@@ -196,6 +227,10 @@ def find_flags(qb_id, depth_id, news, names):
         flags.append("not on the active roster")
     if news.reports.get(qb_id) == "Questionable":
         flags.append("Questionable")
+    # On the report, but not ruled in or out. Practicing fully is a good sign.
+    has_status = news.reports.get(qb_id) in FINAL_STATUSES
+    if qb_id in news.reports and not has_status and news.practice.get(qb_id) != FULL_PRACTICE:
+        flags.append(NO_FINAL_STATUS)
     if qb_id != news.last_starter:
         flags.append(f"last game: {names.get(news.last_starter, news.last_starter)}")
     return flags
@@ -256,6 +291,7 @@ def gather_qb_news(upcoming, finished, depth, injuries, rosters):
                 schedule_id=None if pd.isna(schedule_id) else schedule_id,
                 last_starter=last[f"{last_side}_qb_id"],
                 reports=dict(zip(report["gsis_id"], report["report_status"])),
+                practice=dict(zip(report["gsis_id"], report["practice_status"])),
                 roster=dict(zip(roster["gsis_id"], roster["status"])),
             )
     return news
@@ -368,13 +404,16 @@ def format_utc(time):
     return time.strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
-def make_log_rows(predictions, picks, names, final_teams, details, settings, now):
+def make_log_rows(
+    predictions, picks, names, final_teams, details, settings, now, margin=pd.Timedelta(0)
+):
     """Return one log row per game, leaving out any that have kicked off.
 
-    `details` holds the values that are the same for every game in a run.
+    `details` holds the values that are the same for every game in a run. Games
+    that kick off within `margin` are left out too.
     """
     rows = []
-    for game in predictions[predictions["kickoff_utc"] > now].itertuples():
+    for game in predictions[predictions["kickoff_utc"] > now + margin].itertuples():
         row = {
             "logged_at_utc": format_utc(now),
             "kickoff_utc": format_utc(game.kickoff_utc),

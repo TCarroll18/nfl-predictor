@@ -39,6 +39,7 @@ from src.live_scores import SCORE_LOG, load_frozen, make_score_rows, predict_liv
 
 SETTINGS = live.load_settings()
 NAMES = {"a": "Al", "b": "Bo", "c": "Cy"}
+LIMITED = "Limited Participation in Practice"
 NOW = pd.Timestamp("2026-12-24 18:00", tz="UTC")
 
 
@@ -220,12 +221,19 @@ def test_unavailable_qbs_are_skipped(changes):
         ({"schedule_id": "b"}, "schedule says Bo"),
         ({"schedule_id": None}, "schedule says nobody"),
         ({"reports": {"a": "Questionable"}}, "Questionable"),
+        ({"reports": {"a": np.nan}}, "no final injury status"),
+        ({"reports": {"a": None}, "practice": {"a": LIMITED}}, "no final injury status"),
         ({"roster": {"b": "ACT"}}, "not on the active roster"),
         ({"last_starter": "b"}, "last game: Bo"),
     ],
 )
 def test_each_flag(changes, flag):
     assert pick_qb("PHI", news(**changes), NAMES).flags == [flag]
+
+
+def test_a_qb_who_practiced_fully_needs_no_final_status():
+    full = news(reports={"a": np.nan}, practice={"a": live.FULL_PRACTICE})
+    assert pick_qb("PHI", full, NAMES).flags == []
 
 
 def test_nobody_available():
@@ -253,7 +261,8 @@ def test_qb_news_uses_the_latest_depth_chart_and_the_real_last_starter():
             "pos_rank": [1, 2, 1, 1],
         }
     )
-    injuries = pd.DataFrame({"team": ["PHI"], "gsis_id": ["a"], "report_status": ["Out"]})
+    injuries = pd.DataFrame({"team": ["PHI"], "gsis_id": ["a"], "report_status": ["Out"],
+                             "practice_status": [None]})  # fmt: skip
     rosters = pd.DataFrame({"team": ["PHI", "HOU"], "gsis_id": ["a", "b"], "status": "ACT"})
     result = gather_qb_news(upcoming, finished, depth, injuries, rosters)
     assert result["PHI"].depth == ["a", "b"]

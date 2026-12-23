@@ -35,6 +35,7 @@ def make_row(game_id="g1", home_prob=0.7, kickoff="2026-12-27T18:00:00Z", **chan
         "challenger_home_prob": 0.4,
         "away_qb": "Al", "away_qb_flags": None, "away_qb_reason": "depth chart #1",
         "home_qb": "Bo", "home_qb_flags": None, "home_qb_reason": "depth chart #1",
+        "away_qb_changed_by_user": False, "home_qb_changed_by_user": False,
         "home_final_injury_statuses": True, "away_final_injury_statuses": True,
         "away_moneyline": 130.0, "home_moneyline": -150.0,
     } | changes  # fmt: skip
@@ -215,3 +216,19 @@ def test_nothing_on_a_card_recommends_a_bet():
     card = draw_card(pick_with_score(0.3)).lower()
     for word in ["wager", "value", "edge", "lock", "best bet", "bet on", "take the", "cover"]:
         assert word not in card
+
+
+def test_only_real_doubt_is_unconfirmed():
+    doubt = make_row(home_qb_flags="no final injury status")
+    new = make_row(home_qb_flags="last game: Joe")
+    assert "QB unconfirmed: on the injury report" in draw_card(make_picks(doubt)[0])
+    assert "QB unconfirmed" not in draw_card(make_picks(new)[0])
+
+
+def test_a_correction_settles_the_doubt_and_shows_its_reason():
+    flags = "schedule says Joe; Questionable; no final injury status"
+    row = make_row(home_qb_flags=flags, home_qb_reason="Coach said so", home_qb_changed_by_user=True)
+    card = draw_card(make_picks(row)[0])
+    assert "QB unconfirmed" not in card and "Coach said so" in card
+    note, uncertain = explain_qb("he is Out", "My guess", corrected=True)
+    assert uncertain and "he is Out" in note

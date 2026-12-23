@@ -66,7 +66,7 @@ def draw_likely_range(pick):
 def draw_qb(side):
     line = f"<p>{escape(side.code)}: <strong>{escape(side.qb)}</strong></p>"
     if side.qb_uncertain:
-        return line + f'<p class="unsure">? Not certain to start: {escape(side.qb_note)}</p>'
+        return line + f'<p class="unsure">? QB unconfirmed: {escape(side.qb_note)}</p>'
     if side.qb_note:
         return line + f'<p class="note">Change: {escape(side.qb_note)}</p>'
     return line

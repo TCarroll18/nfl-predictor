@@ -3,14 +3,18 @@
 Once they are on GitHub, it also saves the reasons behind them, then logs the
 predicted margins, totals and scores in a separate file.
 
-It downloads fresh data, shows you every assumed starting QB, and saves nothing
-until you confirm them. It never calculates or shows accuracy.
+It downloads fresh data, applies the corrections in qb_overrides.csv, shows you
+every assumed starting QB, and saves nothing until you confirm them. With --auto
+it asks nothing: doubtful QBs are logged, and marked "QB unconfirmed" on the
+dashboard. It never calculates or shows accuracy.
 
 Run from the project folder:
     python -m scripts.predict_live
     python -m scripts.predict_live --dry-run    (shows everything, saves nothing)
+    python -m scripts.predict_live --auto       (no questions, for GitHub Actions)
 """
 
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -25,10 +29,13 @@ from src.inputs import load_plays
 from src.live import (
     FINAL_STATUSES,
     LiveDataError,
+    NothingToLogYet,
     add_utc_kickoff,
     append_to_log,
     change_qb,
     check_age,
+    check_games_are_near,
+    check_rosters_are_out,
     first_dropback_starters,
     format_utc,
     gather_qb_news,
@@ -49,13 +56,16 @@ from src.live_scores import (
     make_score_rows,
     predict_live_totals,
 )
+from src.overrides import OVERRIDES, apply_corrections, check_rows, read_rows
 from src.players import FIRST_PLAYER_SEASON, combine_statuses, load_snaps
 from src.qb import FIRST_HISTORY_SEASON
 
 LOG = Path("predictions/live_log.csv")
 SCORE_COLUMNS = ["away_team", "away_points", "home_team", "home_points", "home_margin",
                  "market_spread_line", "total", "market_total_line"]  # fmt: skip
-CODE = ["src", "scripts", "outputs", "requirements.txt"]
+CODE = ["src", "scripts", "outputs", "requirements.txt", OVERRIDES.as_posix()]
+# An automatic run skips games this close to kickoff, so its push is also in time.
+AUTO_MARGIN = pd.Timedelta(minutes=5)
 
 
 def utc_now():
@@ -106,6 +116,16 @@ def check_code_is_committed(folder="."):
         raise LiveDataError("Switch to a branch first, so the log can be pushed.")
 
 
+def check_nothing_newer_on_github(folder="."):
+    """Stop if GitHub has commits this copy lacks, because the push would fail."""
+    branch = git("branch", "--show-current", folder=folder).strip()
+    if not git("ls-remote", "origin", f"refs/heads/{branch}", folder=folder):
+        return  # the branch isn't on GitHub yet
+    git("fetch", "origin", f"refs/heads/{branch}", folder=folder)
+    if git("rev-list", "HEAD..FETCH_HEAD", folder=folder):
+        raise LiveDataError("GitHub has newer commits. Run git pull first.")
+
+
 def check_log_is_untouched(log=LOG, folder="."):
     """Stop if a logged prediction was ever edited or deleted."""
     path = log.as_posix()
@@ -152,8 +172,9 @@ def save_predictions(week, rows):
 def save_reasons(week, predictions, rows, *data):
     """Save and push the reasons behind predictions that are already on GitHub.
 
-    The dashboard shows these. Any problem here only prints a warning, because
-    the predictions are safe by now and nothing may change them.
+    The dashboard shows these. A problem here never stops the run, because the
+    predictions are safe by now and nothing may change them. Returns whether
+    everything was saved.
     """
     try:
         details, left_out = build_details(predictions, rows, *data)
@@ -162,12 +183,14 @@ def save_reasons(week, predictions, rows, *data):
         print(f"Reasons saved for {len(details)} of {len(rows)} predictions.")
         if left_out:
             print(f"WARNING: no reasons for {', '.join(left_out)}: numbers didn't match.")
+        return not left_out
     except Exception as error:  # whatever went wrong, the predictions still stand
         print(
             f"\nWARNING: the reasons weren't fully saved ({type(error).__name__}: {error}).\n"
             "Your predictions are logged and on GitHub, and haven't changed.\n"
             "To try again: python -m scripts.save_live_details"
         )
+        return False
 
 
 def work_out_scores(rows, finished, upcoming, plays):
@@ -185,8 +208,8 @@ def work_out_scores(rows, finished, upcoming, plays):
 def save_scores(week, rows, finished, upcoming, plays):
     """Log and push the scores, after the win predictions are on GitHub.
 
-    They have their own add-only log. As with the reasons, any problem here only
-    prints a warning.
+    They have their own add-only log. As with the reasons, a problem here never
+    stops the run. Returns whether everything was saved.
     """
     try:
         check_log_is_untouched(SCORE_LOG)
@@ -196,12 +219,14 @@ def save_scores(week, rows, finished, upcoming, plays):
         append_to_log(SCORE_LOG, scores)
         commit_and_push(f"Log week {week} scores ({len(scores)} games)", log=SCORE_LOG)
         print(f"Scores logged for {len(scores)} of {len(rows)} predictions.")
+        return len(scores) == len(rows)
     except Exception as error:  # whatever went wrong, the predictions still stand
         print(
             f"\nWARNING: the scores weren't fully logged ({type(error).__name__}: {error}).\n"
             "Your win predictions are logged and on GitHub, and haven't changed.\n"
             "To try again before kickoff: python -m scripts.save_live_scores"
         )
+        return False
 
 
 # --- Confirming the QBs -----------------------------------------------------
@@ -262,10 +287,12 @@ def confirm_qbs(picks, news, options, names):
 # --- Putting it together ----------------------------------------------------
 
 
-def run(dry_run):
+def run(dry_run, auto=False):
+    """Predict and log. Returns the problems that didn't stop the run."""
     settings = load_settings()
     if not dry_run:
         check_code_is_committed()
+        check_nothing_newer_on_github()
         check_log_is_untouched()
 
     print("Downloading fresh data (about a minute)...")
@@ -274,7 +301,9 @@ def run(dry_run):
     games, schedule_updated = load_schedule()
     check_age("schedule", schedule_updated, now)
     started, upcoming = split_games(games, now)
+    check_games_are_near(upcoming, now)
     season, week = int(upcoming["season"].iloc[0]), int(upcoming["week"].iloc[0])
+    week_games = games[(games["season"] == season) & (games["week"] == week)]
 
     # Check the small, quick files before downloading the big ones.
     injuries = nfl.load_injuries(list(range(FIRST_PLAYER_SEASON, season + 1)))
@@ -289,6 +318,8 @@ def run(dry_run):
     roster = nfl.load_rosters_weekly([season])
     check_age("roster", updated_at(roster), now)
     roster = standard_team_codes(roster.to_pandas())
+    week_roster = roster[roster["week"] == week]
+    check_rosters_are_out(week_games, upcoming, week_roster, now)
 
     players = nfl.load_players().to_pandas().dropna(subset=["gsis_id"])
     names = dict(zip(roster["gsis_id"], roster["full_name"]))
@@ -309,7 +340,6 @@ def run(dry_run):
     print(f"Ratings use every game through {finished['game_id'].iloc[-1]}.")
 
     this_week = injuries[(injuries["season"] == season) & (injuries["week"] == week)]
-    week_roster = roster[roster["week"] == week]
     news = gather_qb_news(upcoming, finished, depth, this_week, week_roster)
     picks = {team: pick_qb(team, news[team], names) for team in news}
     options = {
@@ -318,6 +348,13 @@ def run(dry_run):
         ]))
         for team, team_news in news.items()
     }
+    rows, problems = read_rows()
+    week_teams = set(week_games["home_team"]) | set(week_games["away_team"])
+    corrections, bad_teams, mistakes = check_rows(
+        rows, season, week, week_teams, options, names
+    )
+    problems += mistakes
+    picks = apply_corrections(picks, corrections, bad_teams, news, names)
 
     has_final = this_week["report_status"].isin(FINAL_STATUSES)
     final_teams = set(this_week[has_final]["team"])
@@ -332,7 +369,7 @@ def run(dry_run):
     if len(no_line):
         print(f"\nWARNING: no betting line for: {', '.join(no_line['game_id'])}")
 
-    if dry_run:
+    if dry_run or auto:
         show_qbs(picks, names)
         if any(pick.qb_id is None for pick in picks.values()):
             raise LiveDataError("A team has no available QB, so nothing was predicted.")
@@ -340,7 +377,7 @@ def run(dry_run):
         picks = confirm_qbs(picks, news, options, names)
         if picks is None:
             print("Stopped. Nothing was saved.")
-            return
+            return problems
 
     upcoming = set_qbs(upcoming, picks, names)
     statuses = combine_statuses(
@@ -365,16 +402,16 @@ def run(dry_run):
             found, _ = build_details(predictions, rows, *reason_data)
             print(f"\nReasons worked out for {len(found)} of {len(rows)} games.")
         except Exception as error:  # the predictions don't depend on these
-            print(f"\nWARNING: the reasons failed ({type(error).__name__}: {error}).")
+            problems.append(f"The reasons failed ({type(error).__name__}: {error}).")
         try:
             rows = rows.assign(kickoff_utc=rows["kickoff_utc"].map(format_utc))
             scores = work_out_scores(rows, finished, upcoming, plays)
             print(f"\nScores worked out for {len(scores)} of {len(rows)} games:")
             print(scores[SCORE_COLUMNS].to_string(index=False))
         except Exception as error:
-            print(f"\nWARNING: the scores failed ({type(error).__name__}: {error}).")
+            problems.append(f"The scores failed ({type(error).__name__}: {error}).")
         print("Dry run: nothing was saved.")
-        return
+        return problems
 
     details = {
         "injury_downloaded_at_utc": format_utc(injury_downloaded),
@@ -383,20 +420,45 @@ def run(dry_run):
         "code_commit": git("rev-parse", "HEAD").strip(),
     }
     rows = make_log_rows(
-        predictions, picks, names, final_teams, details, settings, utc_now()
-    )
+        predictions, picks, names, final_teams, details, settings, utc_now(),
+        margin=AUTO_MARGIN if auto else pd.Timedelta(0),
+    )  # fmt: skip
     if rows.empty:
-        raise LiveDataError("Every game has kicked off, so nothing was saved.")
+        raise NothingToLogYet("Every game has kicked off, or is about to.")
     save_predictions(week, rows)
-    save_reasons(week, predictions, rows, *reason_data)
-    save_scores(week, rows, finished, upcoming, plays)
+    if not save_reasons(week, predictions, rows, *reason_data):
+        problems.append("Predictions were logged, but not all of their reasons.")
+    if not save_scores(week, rows, finished, upcoming, plays):
+        problems.append("Predictions were logged, but not all of their scores.")
+    return problems
+
+
+def show_on_github(message):
+    """On GitHub Actions, put the message at the top of the failed run's page."""
+    if os.environ.get("GITHUB_ACTIONS"):
+        text = message.replace("%", "%25").replace("\n", "%0A")
+        print(f"::error::{text}")
 
 
 def main():
+    options = sys.argv[1:]
+    unknown = set(options) - {"--dry-run", "--auto"}
+    if unknown:  # a mistyped --dry-run must not turn into a real run
+        sys.exit(f"Unknown option: {', '.join(sorted(unknown))}")
+    auto = "--auto" in options
     try:
-        run(dry_run="--dry-run" in sys.argv[1:])
+        problems = run("--dry-run" in options, auto)
     except (LiveDataError, ConnectionError, RuntimeError) as error:
+        if auto and isinstance(error, NothingToLogYet):
+            print(f"\nNothing to log yet: {error}")
+            return
+        show_on_github(f"Nothing was logged: {error}")
         sys.exit(f"\nSTOPPED, nothing was saved: {error}")
+    for problem in problems:
+        print(f"\nPROBLEM: {problem}")
+        show_on_github(problem)
+    if problems:
+        sys.exit("\nThis run finished, but it had the problems above.")
 
 
 if __name__ == "__main__":
