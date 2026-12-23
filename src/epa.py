@@ -110,13 +110,14 @@ def updated_rating(rating, game_epa, opponent_rating, league_average, settings):
     return rating + settings.update_weight * (game_epa - rating)
 
 
-def reset_to_average(ratings, season_reset):
+def reset_to_average(ratings, season_reset, count=len(KINDS)):
     """Move every team part of the way to the average team.
 
-    Returns the new ratings and the league average.
+    Returns the new ratings and the league average. `count` is how many
+    ratings each team has.
     """
     if not ratings:  # the first season, when no team has a rating yet
-        return {}, np.zeros(len(KINDS))
+        return {}, np.zeros(count)
     average = np.mean(list(ratings.values()), axis=0)
     moved = {
         team: rating + season_reset * (average - rating)
@@ -125,16 +126,17 @@ def reset_to_average(ratings, season_reset):
     return moved, average
 
 
-def run_epa_ratings(games, summary, settings):
+def run_epa_ratings(games, summary, settings, kinds=KINDS):
     """Rate every team before each game, updating the ratings after it.
 
     Returns a copy of `games` with the ratings before kickoff added, in
-    columns such as home_off_epa_rating and away_def_pass_epa_rating.
+    columns such as home_off_epa_rating and away_def_pass_epa_rating. Other
+    per-game numbers can be rated the same way by changing `kinds`.
     """
     if not games["kickoff"].is_monotonic_increasing:
         raise ValueError("Games must be sorted by kickoff time.")
 
-    off_columns = [f"off_{kind}" for kind in KINDS]
+    off_columns = [f"off_{kind}" for kind in kinds]
     if summary[off_columns].isna().any().any():
         raise ValueError("Some games have no EPA value.")
 
@@ -154,8 +156,12 @@ def run_epa_ratings(games, summary, settings):
             # The league averages stay fixed all season. Updating them after
             # each game would let games being played at the same time
             # affect each other.
-            offense, average_offense = reset_to_average(offense, settings.season_reset)
-            defense, average_defense = reset_to_average(defense, settings.season_reset)
+            offense, average_offense = reset_to_average(
+                offense, settings.season_reset, len(kinds)
+            )
+            defense, average_defense = reset_to_average(
+                defense, settings.season_reset, len(kinds)
+            )
             current_season = game.season
 
         home, away = game.home_team, game.away_team
@@ -187,7 +193,7 @@ def run_epa_ratings(games, summary, settings):
         f"{place}_{side}_{kind}_rating"
         for place in ["home", "away"]
         for side in ["off", "def"]
-        for kind in KINDS
+        for kind in kinds
     ]
     ratings = pd.DataFrame(rows, columns=columns, index=games.index)
     return games.join(ratings)
