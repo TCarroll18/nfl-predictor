@@ -1,17 +1,18 @@
-"""How the picks have done: live ones first, then the test on past seasons."""
+"""How the picks have done: live ones first, then the backtest on past seasons."""
 
 import pandas as pd
 import streamlit as st
 
-from src.lines import list_live_games, summarize
+from src.lines import TOO_FEW, list_live_games, summarize
 from src.record import count_by_label, count_live, count_past, finished_live_picks
 from src.record_cards import (
     draw_against_market,
     draw_finished,
+    draw_past_winners,
     draw_summaries,
     draw_winner,
 )
-from src.style import draw_panel, draw_table
+from src.style import draw_panel
 from views.common import (
     FOLDER,
     load_finished_or_warn,
@@ -59,32 +60,48 @@ else:
     st.subheader("Every finished game")
     st.html(draw_finished(finished, games))
 
-# --- Past seasons ---
+# --- Backtest on past seasons ---
 
-st.subheader("Test on past seasons, 2023 to 2026")
 past = pd.read_csv(FOLDER / "outputs" / "stage5_test_predictions.csv")
 total, seasons = count_past(past)
-better = "more" if total["model"] > total["market"] else "less"
-rows = [
-    (row["season"], row["games"], f"{row['model']:.0%}", f"{row['market']:.0%}", f"{row['home']:.0%}")
-    for row in seasons
-]
-rows.append(
-    ("All", f"{total['games']:,}", f"{total['model']:.1%}", f"{total['market']:.1%}",
-     f"{total['home']:.1%}")
-)  # fmt: skip
+backtest = read_json("outputs/line_backtest.json")  # empty until the backtest has run
+
+st.subheader("Backtest: 2023 to 2026")
+if backtest:
+    st.html(
+        draw_summaries(
+            total["right"], total["games"] - total["right"], backtest["spread"], backtest["total"]
+        )
+    )
 st.html(
     draw_panel(
-        f'<p class="big">{total["model"]:.0%} right</p>',
+        "<p><strong>These weren’t live picks.</strong> The models learned from 2016 to 2022, "
+        "then were tested on later games, through December 21, 2026. Spreads and totals are "
+        "a backtest against the lines in the data.</p>"
+        "<p>Live results are the fairer test. The backtest used the quarterbacks who really "
+        "started, and the data doesn’t say when its lines were recorded. It has one line per "
+        "game, so line movement can’t be shown.</p>"
+    )
+)
+
+st.subheader("Backtest: winner")
+better = "more" if total["model"] > total["market"] else "less"
+st.html(
+    draw_panel(
         f"<p>The model picked {total['right']:,} of {total['games']:,} winners. That is "
         f"better than always picking the home team, but slightly {better} often right "
         "than the betting favorite.</p>",
-        draw_table(["Season", "Games", "Model", "Betting favorite", "Home team"], rows),
-        '<p class="note">These weren’t live picks. The model learned from 2016 to 2022, '
-        "then was tested on later games. Ties and neutral-site games are left out, and "
-        "2026 runs through December 21.</p>",
+        draw_past_winners(total, seasons),
+        '<p class="note">Each percentage has its 95% range below it. Ties and neutral-site '
+        "games are left out.</p>",
     )
 )
+
+if backtest:
+    st.subheader("Backtest: spread")
+    st.html(draw_against_market(backtest["spread"], is_live=False))
+    st.subheader("Backtest: total")
+    st.html(draw_against_market(backtest["total"], is_live=False))
 
 st.subheader("Does more confident mean more often right?")
 bars = "".join(
@@ -92,7 +109,7 @@ bars = "".join(
     f'{row["games"]} games</span><strong>{row["right"]:.0%} right</strong></div>'
     f'<div class="meter" aria-hidden="true"><span style="width:{row["right"]:.1%}"></span></div>'
     f'<p class="note">The model expected {row["expected"]:.0%}. Likely range: '
-    f'{row["low"]:.0%} to {row["high"]:.0%}.</p></div>'
+    f'{row["low"]:.0%} to {row["high"]:.0%}.{" Too early to judge." if row["games"] < TOO_FEW else ""}</p></div>'
     for row in count_by_label(past)
 )
 st.html(draw_panel("<p>The same past games, grouped by the label each pick would get.</p>", bars))

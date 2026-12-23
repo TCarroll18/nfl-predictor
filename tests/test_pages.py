@@ -9,6 +9,7 @@ import pytest
 import streamlit as st
 from streamlit.testing.v1 import AppTest
 
+from src.lines import GAPS
 from src.market import MARKET, MODEL
 from src.ratings import ordinal, rank_qbs, rank_teams
 from src.record import count_by_label, count_live, count_past
@@ -181,6 +182,32 @@ def test_last_updated_is_shown_in_eastern_time(page, monkeypatch):
     )
     app = open_page(page, monkeypatch)
     assert "Last updated: Wednesday, December 23 at 7:09 PM ET" in [c.value for c in app.caption]
+
+
+def test_backtest_is_labeled_and_has_no_line_movement(monkeypatch):
+    """Uses made-up results, whether or not the real backtest has run."""
+    share = {"games": 100, "rate": 0.4, "low": 0.31, "high": 0.5, "too_early": False}
+    record = {"wins": 40, "losses": 60, "pushes": 7} | share
+    summary = {"miss": {"games": 107, "ours": 9.0, "market": 8.0}, "record": record,
+               "by_gap": dict.fromkeys(GAPS, record), "movement": share}  # fmt: skip
+    real = common.read_json
+    results = {"spread": summary, "total": summary}
+    monkeypatch.setattr(
+        common, "read_json", lambda name: results if "line_backtest" in name else real(name)
+    )
+    text = page_text(open_page("track_record", monkeypatch))
+    assert "backtest against the lines in the data" in text
+    assert text.count("40-60-7") == 10  # a summary, all games and 3 groups, twice
+    assert "Line movement after" not in text and "saved with our prediction" not in text
+
+
+def test_track_record_opens_before_the_backtest_has_run(monkeypatch):
+    real = common.read_json
+    monkeypatch.setattr(
+        common, "read_json", lambda name: {} if "line_backtest" in name else real(name)
+    )
+    text = page_text(open_page("track_record", monkeypatch))
+    assert "Backtest: winner" in text and "Backtest: spread" not in text
 
 
 def test_total_gaps_filter_opens(monkeypatch):
