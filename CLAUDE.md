@@ -61,6 +61,10 @@ learn and to show employers, so I need to be able to explain every part of it.
   or on reserve is replaced by the next available QB, shown as "QB unconfirmed".
 - Never log a prediction after kickoff, or edit or delete a logged one.
 - Never label anything as a bet or recommend one.
+- Stage 9 signals are called "tracked signals". They are separate from the models, and
+  no model uses them. Their definitions are fixed in `outputs/stage9_definitions.md`.
+  All four are tracked whatever the 2023–2026 test shows. That test runs once, and only
+  sets each label: "passed" or "not proven".
 - Don't score 2023–2026 again until the final model is chosen, after the model
   comparison stage (stage 5).
 
@@ -79,3 +83,4 @@ learn and to show employers, so I need to be able to explain every part of it.
 6. Comparison with betting lines
 7. Streamlit dashboard, with predictions logged before kickoff
 8. Predicted margin, total and score, compared with the betting lines
+9. Tracked signals: four ideas about where the betting market might be off
