@@ -9,7 +9,8 @@ learn and to show employers, so I need to be able to explain every part of it.
   and let me decide.
 - After each change, explain what it does and why in plain language.
 - Prefer simple, readable code over clever code.
-- Don't commit or push unless I ask.
+- Don't commit or push unless I ask. The GitHub workflow may commit and push its own
+  prediction, reason, rating, score and last-run files.
 
 ## Setup
 - macOS, Python virtual environment in `.venv`
@@ -49,6 +50,16 @@ learn and to show employers, so I need to be able to explain every part of it.
 - Stage 8 is tested on 2023–2026 once, after it is frozen, committed and approved.
   Both frozen models, the margin and the total, stay whatever that test shows. If
   the total did no better than both simple averages, the How it works page says so.
+- Automatic runs may log picks without anyone confirming the QBs. Corrections come
+  only from `qb_overrides.csv` and apply to that week only. A QB in real doubt with
+  no correction is still logged, but shown as "QB unconfirmed". Real doubt means the
+  sources disagree, he is Questionable, he isn't on the active roster, or he is on
+  the injury report with no final status and didn't practice fully. Not starting the
+  last game isn't enough.
+- An invalid correction is ignored and its team shown as "QB unconfirmed". The other
+  picks are logged, and the run shows as failed. A corrected QB who is Out, Doubtful
+  or on reserve is replaced by the next available QB, shown as "QB unconfirmed".
+- Never log a prediction after kickoff, or edit or delete a logged one.
 - Never label anything as a bet or recommend one.
 - Don't score 2023–2026 again until the final model is chosen, after the model
   comparison stage (stage 5).

@@ -10,7 +10,7 @@ from dataclasses import dataclass, field
 import pandas as pd
 
 from src.evaluate import betting_baseline
-from src.live import predictions_that_count
+from src.live import NO_FINAL_STATUS, predictions_that_count
 
 BIG_GAP = 10  # points between the model and the betting market
 
@@ -91,16 +91,19 @@ def confidence_label(chance):
     return "Strong"
 
 
-def explain_qb(flags, reason):
+def explain_qb(flags, reason, corrected=False):
     """Turn the log's notes about a QB into plain words.
 
     Returns the note, and whether it is uncertain that he will start. A new
-    starter alone is worth a note, but isn't uncertain.
+    starter alone is worth a note, but isn't uncertain. `corrected` means a person
+    chose him, which settles every doubt except that he can't play.
     """
     notes, uncertain = [], False
     for flag in [part.strip() for part in str(flags or "").split(";") if part.strip()]:
         if flag.startswith("last game: "):
             notes.append(f"{flag.removeprefix('last game: ')} started the last game")
+            continue
+        if corrected and not flag.startswith("he is "):
             continue
         uncertain = True
         if flag.startswith("schedule says "):
@@ -109,9 +112,13 @@ def explain_qb(flags, reason):
             notes.append("listed as questionable")
         elif flag == "not on the active roster":
             notes.append("not on the active roster when this was logged")
+        elif flag == NO_FINAL_STATUS:
+            notes.append("on the injury report without a final status")
         else:
             notes.append(flag)
-    if "(" in str(reason):  # such as "depth chart #2 (Joe Smith is Out)"
+    if corrected:
+        notes.append(str(reason))
+    elif "(" in str(reason):  # such as "depth chart #2 (Joe Smith is Out)"
         notes.append(str(reason).split("(", 1)[1].rstrip(")"))
     return "; ".join(notes), uncertain
 
@@ -263,7 +270,11 @@ def make_pick(row, teams, details, scores, now, forecasts):
     sides = {}
     for side, chance in [("away", away_chance), ("home", home_chance)]:
         code = row[f"{side}_team"]
-        note, uncertain = explain_qb(row[f"{side}_qb_flags"], row[f"{side}_qb_reason"])
+        note, uncertain = explain_qb(
+            row[f"{side}_qb_flags"],
+            row[f"{side}_qb_reason"],
+            row[f"{side}_qb_changed_by_user"],
+        )
         missing = saved["missing"].get(code, []) if saved else []
         sides[side] = Side(
             code, info[side]["name"], info[side]["nick"], chance, row[f"{side}_qb"],

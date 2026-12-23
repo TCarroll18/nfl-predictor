@@ -29,31 +29,64 @@ streamlit run app.py
 It opens on this week's picks, with pages for the track record, ratings and how it
 works. It only reads saved files and final scores.
 
-`python -m scripts.save_ratings` updates the Ratings page. Run it once a week, after
-Monday's game.
+`python -m scripts.save_ratings` updates the Ratings page. Automatic runs do this too.
+
+## Automatic runs
+
+[The workflow](.github/workflows/update.yml) runs on GitHub. It logs win and score
+predictions for this week's games that haven't kicked off, updates the ratings and
+final scores, and pushes to `main`. Its **Run workflow** button (Actions tab, "Update
+predictions") starts as a dry run, which saves nothing.
+
+**To correct a quarterback,** add a row to [qb_overrides.csv](qb_overrides.csv) and
+push it to `main`:
+
+```
+season,week,team,qb,reason
+2026,16,NO,Spencer Rattler,Expected Week 16 starter
+```
+
+- Use the QB's full name. Put the reason in quotes if it has a comma. It is shown on
+  the website.
+- A row only applies to its own week, and stops mattering once the game kicks off.
+- A row with a mistake is ignored, the card shows "QB unconfirmed", and the run
+  shows as failed. Everything else is still logged.
+- If a corrected QB is later Out, Doubtful or on reserve, the first available QB on
+  the depth chart is used instead, and shown as unconfirmed.
+
+**A run fails** if the data is stale or missing, a logged prediction was edited, a
+correction has a mistake, or anything couldn't be saved. "Last updated" on the
+website only changes after a run with no problems.
+
+**A run logs nothing, and still succeeds,** if the next game is over a week away or
+the new week's rosters aren't out. Missing rosters fail the run once the week's first
+game is less than 48 hours away.
+
+Run `git pull` before working on your own copy, because GitHub adds commits.
 
 ## Live predictions
 
 ```
 python -m scripts.predict_live --dry-run    # show everything, save nothing
 python -m scripts.predict_live              # confirm the QBs, then save and push
+python -m scripts.predict_live --auto       # ask nothing, as the workflow does
 ```
 
 This downloads fresh data and predicts every game this week that hasn't kicked
 off. It lists each assumed starting quarterback, with doubtful cases first, and
 saves nothing until they are confirmed. It stops if the data is stale or missing.
 
-Run it after the final injury reports are in. The data usually updates around
-noon Eastern each day.
+Run it after the final injury reports are in. The injury, roster and depth chart
+data updates at about 2 AM and noon Eastern each day.
 
 Once the predictions are on GitHub, it saves the reasons and missing players
-behind them in `predictions/live_details.json`, for the dashboard. If that fails, it
-prints a warning and the predictions stand. To try again, run
+behind them in `predictions/live_details.json`, for the dashboard. If that fails, the
+predictions stand, but the run is reported as failed. To try again, run
 `python -m scripts.save_live_details`.
 
 Last, it logs a predicted margin, total and score for each game in
 `predictions/score_log.csv`. This is a separate, add-only file, and it works the same
-way: a failure only prints a warning. To try again before kickoff, run
+way: the predictions stand, but the run is reported as failed. To try again before kickoff, run
 `python -m scripts.save_live_scores`.
 
 Predictions go in `predictions/live_log.csv`:
