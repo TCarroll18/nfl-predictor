@@ -24,13 +24,35 @@ def accuracy(home_win_prob, home_won):
     return (picked_home == home_won).mean()
 
 
+def log_loss_per_game(home_win_prob, home_won):
+    """Return each game's penalty. Confident mistakes cost the most."""
+    prob_of_what_happened = np.where(home_won, home_win_prob, 1 - home_win_prob)
+    return -np.log(prob_of_what_happened)
+
+
 def log_loss(home_win_prob, home_won):
     """Average penalty for the predicted chances. Lower is better.
 
-    Always saying 50% scores 0.693. Confident mistakes cost the most.
+    Always saying 50% scores 0.693.
     """
-    prob_of_what_happened = np.where(home_won, home_win_prob, 1 - home_win_prob)
-    return -np.log(prob_of_what_happened).mean()
+    return log_loss_per_game(home_win_prob, home_won).mean()
+
+
+def bootstrap_range(differences, repeats=10_000, seed=0):
+    """Return a 95% range for the average of `differences`.
+
+    Imagine the seasons had gone a bit differently: draw the same number of
+    games at random, with repeats allowed, and average them. Do that many
+    times and keep the middle 95% of the averages.
+    """
+    random = np.random.default_rng(seed)  # a fixed seed gives repeatable results
+    differences = np.asarray(differences)
+    averages = [
+        random.choice(differences, size=len(differences)).mean()
+        for _ in range(repeats)
+    ]
+    low, high = np.percentile(averages, [2.5, 97.5])
+    return float(low), float(high)
 
 
 def home_team_baseline(games, past_games):

@@ -32,6 +32,11 @@ learn and to show employers, so I need to be able to explain every part of it.
 1. Elo ratings: home win probability for every game
 2. EPA team efficiency
 3. QB, rest and weather features
-4. Logistic regression vs. XGBoost, tested season by season
-5. Comparison with betting lines
-6. Streamlit dashboard, with predictions logged before kickoff
+4. Player availability and position matchups. Use past player stats, past snap
+   counts and pregame injury reports to build a small number of position-group
+   scores per team, then test whether they improve on the team-level model using
+   seasons before 2023. Never use a game's own snap counts or stats to predict
+   that game.
+5. Logistic regression vs. XGBoost, tested season by season
+6. Comparison with betting lines
+7. Streamlit dashboard, with predictions logged before kickoff
