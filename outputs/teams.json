@@ -1,0 +1,194 @@
+{
+ "ARI": {
+  "name": "Arizona Cardinals",
+  "nick": "Cardinals",
+  "color": "#97233F",
+  "color2": "#000000"
+ },
+ "ATL": {
+  "name": "Atlanta Falcons",
+  "nick": "Falcons",
+  "color": "#A71930",
+  "color2": "#000000"
+ },
+ "BAL": {
+  "name": "Baltimore Ravens",
+  "nick": "Ravens",
+  "color": "#241773",
+  "color2": "#9E7C0C"
+ },
+ "BUF": {
+  "name": "Buffalo Bills",
+  "nick": "Bills",
+  "color": "#00338D",
+  "color2": "#C60C30"
+ },
+ "CAR": {
+  "name": "Carolina Panthers",
+  "nick": "Panthers",
+  "color": "#0085CA",
+  "color2": "#000000"
+ },
+ "CHI": {
+  "name": "Chicago Bears",
+  "nick": "Bears",
+  "color": "#0B162A",
+  "color2": "#E64100"
+ },
+ "CIN": {
+  "name": "Cincinnati Bengals",
+  "nick": "Bengals",
+  "color": "#FB4F14",
+  "color2": "#000000"
+ },
+ "CLE": {
+  "name": "Cleveland Browns",
+  "nick": "Browns",
+  "color": "#FF3C00",
+  "color2": "#311D00"
+ },
+ "DAL": {
+  "name": "Dallas Cowboys",
+  "nick": "Cowboys",
+  "color": "#002244",
+  "color2": "#B0B7BC"
+ },
+ "DEN": {
+  "name": "Denver Broncos",
+  "nick": "Broncos",
+  "color": "#002244",
+  "color2": "#FB4F14"
+ },
+ "DET": {
+  "name": "Detroit Lions",
+  "nick": "Lions",
+  "color": "#0076B6",
+  "color2": "#B0B7BC"
+ },
+ "GB": {
+  "name": "Green Bay Packers",
+  "nick": "Packers",
+  "color": "#203731",
+  "color2": "#FFB612"
+ },
+ "HOU": {
+  "name": "Houston Texans",
+  "nick": "Texans",
+  "color": "#03202F",
+  "color2": "#A71930"
+ },
+ "IND": {
+  "name": "Indianapolis Colts",
+  "nick": "Colts",
+  "color": "#002C5F",
+  "color2": "#a5acaf"
+ },
+ "JAX": {
+  "name": "Jacksonville Jaguars",
+  "nick": "Jaguars",
+  "color": "#006778",
+  "color2": "#000000"
+ },
+ "KC": {
+  "name": "Kansas City Chiefs",
+  "nick": "Chiefs",
+  "color": "#E31837",
+  "color2": "#FFB612"
+ },
+ "LA": {
+  "name": "Los Angeles Rams",
+  "nick": "Rams",
+  "color": "#003594",
+  "color2": "#FFD100"
+ },
+ "LAC": {
+  "name": "Los Angeles Chargers",
+  "nick": "Chargers",
+  "color": "#007BC7",
+  "color2": "#ffc20e"
+ },
+ "LV": {
+  "name": "Las Vegas Raiders",
+  "nick": "Raiders",
+  "color": "#000000",
+  "color2": "#A5ACAF"
+ },
+ "MIA": {
+  "name": "Miami Dolphins",
+  "nick": "Dolphins",
+  "color": "#008E97",
+  "color2": "#F58220"
+ },
+ "MIN": {
+  "name": "Minnesota Vikings",
+  "nick": "Vikings",
+  "color": "#4F2683",
+  "color2": "#FFC62F"
+ },
+ "NE": {
+  "name": "New England Patriots",
+  "nick": "Patriots",
+  "color": "#002244",
+  "color2": "#C60C30"
+ },
+ "NO": {
+  "name": "New Orleans Saints",
+  "nick": "Saints",
+  "color": "#D3BC8D",
+  "color2": "#000000"
+ },
+ "NYG": {
+  "name": "New York Giants",
+  "nick": "Giants",
+  "color": "#0B2265",
+  "color2": "#A71930"
+ },
+ "NYJ": {
+  "name": "New York Jets",
+  "nick": "Jets",
+  "color": "#003F2D",
+  "color2": "#000000"
+ },
+ "PHI": {
+  "name": "Philadelphia Eagles",
+  "nick": "Eagles",
+  "color": "#004C54",
+  "color2": "#A5ACAF"
+ },
+ "PIT": {
+  "name": "Pittsburgh Steelers",
+  "nick": "Steelers",
+  "color": "#000000",
+  "color2": "#FFB612"
+ },
+ "SEA": {
+  "name": "Seattle Seahawks",
+  "nick": "Seahawks",
+  "color": "#002244",
+  "color2": "#69be28"
+ },
+ "SF": {
+  "name": "San Francisco 49ers",
+  "nick": "49ers",
+  "color": "#AA0000",
+  "color2": "#B3995D"
+ },
+ "TB": {
+  "name": "Tampa Bay Buccaneers",
+  "nick": "Buccaneers",
+  "color": "#A71930",
+  "color2": "#322F2B"
+ },
+ "TEN": {
+  "name": "Tennessee Titans",
+  "nick": "Titans",
+  "color": "#4495D2",
+  "color2": "#D50A0A"
+ },
+ "WAS": {
+  "name": "Washington Commanders",
+  "nick": "Commanders",
+  "color": "#5A1414",
+  "color2": "#FFB612"
+ }
+}

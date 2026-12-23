@@ -1,0 +1,164 @@
+"""Tests for the picks page. They use made-up games, not real predictions."""
+
+import json
+from pathlib import Path
+
+import pandas as pd
+import pytest
+
+from src.cards import draw_card
+from src.picks import (
+    biggest_disagreements,
+    choose_colors,
+    color_distance,
+    confidence_label,
+    explain_pick,
+    explain_qb,
+    group_by_day,
+    most_confident,
+    picks_for_week,
+)
+
+TEAMS = {
+    code: {"name": f"City {nick}", "nick": nick, "color": color, "color2": "#FFFFFF"}
+    for code, nick, color in [("AAA", "Ants", "#AA0000"), ("BBB", "Bees", "#0000AA")]
+}
+NOW = pd.Timestamp("2026-12-27T12:00:00Z")
+BEFORE = "2026-12-23T19:00:00Z"
+
+
+def make_row(game_id="g1", home_prob=0.7, kickoff="2026-12-27T18:00:00Z", **changes):
+    return {
+        "logged_at_utc": BEFORE, "kickoff_utc": kickoff, "game_id": game_id,
+        "season": 2026, "week": 16, "away_team": "AAA", "home_team": "BBB",
+        "chosen_home_prob": home_prob, "default_home_prob": 0.6,
+        "challenger_home_prob": 0.4,
+        "away_qb": "Al", "away_qb_flags": None, "away_qb_reason": "depth chart #1",
+        "home_qb": "Bo", "home_qb_flags": None, "home_qb_reason": "depth chart #1",
+        "home_final_injury_statuses": True, "away_final_injury_statuses": True,
+        "away_moneyline": 130.0, "home_moneyline": -150.0,
+    } | changes  # fmt: skip
+
+
+def make_picks(*rows, details=None, scores=None, now=NOW):
+    log = pd.DataFrame(rows)
+    return picks_for_week(log, 2026, 16, TEAMS, details or {}, scores or {}, now)
+
+
+@pytest.mark.parametrize(
+    "chance, label",
+    [(50, "Toss-up"), (54, "Toss-up"), (55, "Lean"), (64, "Lean"),
+     (65, "Confident"), (75, "Confident"), (76, "Strong")],
+)  # fmt: skip
+def test_confidence_labels(chance, label):
+    assert confidence_label(chance) == label
+
+
+def test_the_pick_is_the_likelier_team_and_chances_add_to_100():
+    home, away = make_picks(make_row("g1", 0.704), make_row("g2", 0.295))
+    assert (home.pick.nick, home.pick.chance) == ("Bees", 70)
+    assert (away.pick.nick, away.pick.chance) == ("Ants", 70)
+    assert away.home.chance + away.away.chance == 100
+
+
+def test_disagreement_means_a_different_winner():
+    agrees, disagrees = make_picks(make_row("g1", 0.6), make_row("g2", 0.4))
+    assert not agrees.disagrees and "✓ Model agrees" in draw_card(agrees)
+    assert disagrees.disagrees and "⚠ Model disagrees" in draw_card(disagrees)
+    assert disagrees.favorite.nick == "Bees"
+
+
+def test_a_missing_or_even_line_is_not_a_disagreement():
+    missing, even = make_picks(
+        make_row("g1", home_moneyline=None, away_moneyline=None),
+        make_row("g2", home_moneyline=-110.0, away_moneyline=-110.0),
+    )
+    assert not missing.disagrees and "No betting line" in draw_card(missing)
+    assert not even.disagrees and "it’s even" in draw_card(even)
+
+
+def test_filters():
+    picks = make_picks(
+        make_row("same", 0.58), make_row("other", 0.45), make_row("wide", 0.85)
+    )
+    assert [p.game_id for p in biggest_disagreements(picks)] == ["other", "wide"]
+    assert [p.game_id for p in most_confident(picks)] == ["wide"]
+
+
+def test_qb_notes():
+    assert explain_qb("", "depth chart #1") == ("", False)
+    note, uncertain = explain_qb("last game: Joe", "depth chart #1")
+    assert note == "Joe started the last game" and not uncertain
+    note, uncertain = explain_qb("schedule says Joe; Questionable", "depth chart #1")
+    assert "another source lists Joe" in note and uncertain
+    note, _ = explain_qb("", "depth chart #2 (Joe is Out)")
+    assert note == "Joe is Out"
+
+
+@pytest.mark.parametrize(
+    "score, words",
+    [((10, 20), "✓ Pick was right"), ((20, 10), "✗ Pick was wrong"),
+     ((17, 17), "Tie, so no pick was right")],
+)  # fmt: skip
+def test_finished_games_show_the_score_and_result(score, words):
+    pick = make_picks(make_row(), scores={"g1": score})[0]
+    card = draw_card(pick)
+    assert f"Ants {score[0]}, Bees {score[1]}" in card
+    assert words in card
+
+
+def test_a_started_game_without_a_score_is_not_graded():
+    pick = make_picks(make_row(), now=pd.Timestamp("2026-12-27T19:00:00Z"))[0]
+    assert (pick.status, pick.result) == ("started", "")
+
+
+def test_only_the_last_prediction_before_kickoff_counts():
+    later = make_row(home_prob=0.8, logged_at_utc="2026-12-26T19:00:00Z")
+    too_late = make_row(home_prob=0.1, logged_at_utc="2026-12-27T20:00:00Z")
+    picks = make_picks(make_row(), later, too_late)
+    assert [pick.home.chance for pick in picks] == [80]
+
+
+def test_days_are_in_kickoff_order_with_finished_games_last():
+    picks = make_picks(
+        make_row("late", kickoff="2026-12-28T18:00:00Z"),
+        make_row("early", kickoff="2026-12-26T18:00:00Z"),
+        make_row("next", kickoff="2026-12-27T18:00:00Z"),
+        scores={"early": (10, 20)},
+    )
+    headings = [heading for heading, _ in group_by_day(picks)]
+    assert headings == [
+        "Sunday, December 27", "Monday, December 28", "Finished: Saturday, December 26",
+    ]  # fmt: skip
+
+
+PARTS = {"elo_log_odds": 0.6, "home_field": 0.15, "qb_change": -0.3, "off_epa_gap": 0.0,
+         "def_epa_gap": 0.0, "run_matchup": 0.0, "rest_gap": 0.0,
+         "missing_regulars": 0.0}  # fmt: skip
+
+
+def test_reasons_support_the_pick_and_name_the_right_team():
+    reasons, against = explain_pick(PARTS, "Bees", "Ants", home_is_pick=True)
+    assert "The Bees have the better results" in reasons[0][1]
+    assert all(size > 0 for size, _ in reasons)
+    assert "favors the Ants" in against[1] and against[0] < 0
+
+
+def test_reasons_from_an_earlier_prediction_are_not_shown():
+    saved = {"logged_at_utc": BEFORE, "log_odds_parts": PARTS, "missing": {}}
+    assert make_picks(make_row(), details={"g1": saved})[0].reasons
+    old = saved | {"logged_at_utc": "2026-12-22T00:00:00Z"}
+    pick = make_picks(make_row(), details={"g1": old})[0]
+    assert not pick.reasons and "Not saved for this prediction" in draw_card(pick)
+
+
+def test_every_pair_of_teams_gets_different_colors():
+    teams = json.loads(Path("outputs/teams.json").read_text())
+    for away in teams.values():
+        for home in teams.values():
+            if away is not home:
+                assert color_distance(*choose_colors(away, home)) >= 100
+
+
+def test_text_from_the_log_is_escaped():
+    assert "<b>Al" not in draw_card(make_picks(make_row(away_qb="<b>Al"))[0])
