@@ -85,3 +85,45 @@ def score(home_win_prob, games):
         "log_loss": log_loss(home_win_prob, home_won),
         "accuracy": accuracy(home_win_prob, home_won),
     }
+
+
+def calibration_table(home_win_prob, home_won):
+    """Compare how sure a model was of its favorites with how often they won.
+
+    Games are grouped by the favorite's chance. If a model is well calibrated,
+    favorites given about 70% win about 70% of the time.
+    """
+    home_win_prob, home_won = np.asarray(home_win_prob), np.asarray(home_won)
+    picked_home = home_win_prob >= 0.5
+    chance = np.where(picked_home, home_win_prob, 1 - home_win_prob)
+    favorite_won = picked_home == home_won
+
+    rows = []
+    for low, high in [(0.5, 0.6), (0.6, 0.7), (0.7, 0.8), (0.8, 1.01)]:
+        group = (chance >= low) & (chance < high)
+        if not group.any():
+            continue
+        range_low, range_high = win_rate_range(favorite_won[group])
+        rows.append(
+            {
+                "group": f"{low:.0%}-{high:.0%}" if high <= 1 else f"{low:.0%}+",
+                "games": int(group.sum()),
+                "predicted": float(chance[group].mean()),
+                "actual": float(favorite_won[group].mean()),
+                "low": range_low,
+                "high": range_high,
+            }
+        )
+    return rows
+
+
+def win_rate_range(won):
+    """Return a 95% range for a win rate (the Wilson interval).
+
+    Unlike the simplest formula, it stays between 0% and 100% in small groups.
+    """
+    count, rate, z = len(won), np.mean(won), 1.96
+    middle = (rate + z**2 / (2 * count)) / (1 + z**2 / count)
+    width = np.sqrt(rate * (1 - rate) / count + z**2 / (4 * count**2))
+    width *= z / (1 + z**2 / count)
+    return float(middle - width), float(middle + width)

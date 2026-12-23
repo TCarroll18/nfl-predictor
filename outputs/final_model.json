@@ -1,0 +1,34 @@
+{
+  "version": "logistic-all-v1",
+  "trained_on": "2016-2022",
+  "inputs": {
+    "elo_log_odds": {
+      "weight": 0.670997001295815,
+      "typical_change": 0.7583225048522497
+    },
+    "qb_change": {
+      "weight": 0.27559008134870755,
+      "typical_change": 0.07288251107283714
+    },
+    "off_epa_gap": {
+      "weight": 0.04880922640662947,
+      "typical_change": 0.09155812581360578
+    },
+    "def_epa_gap": {
+      "weight": 0.07212737454652071,
+      "typical_change": 0.07944861081863988
+    },
+    "rest_gap": {
+      "weight": 0.023186796366127495,
+      "typical_change": 2.5360282887222576
+    },
+    "missing_regulars": {
+      "weight": -0.12473192973324931,
+      "typical_change": 0.09892154093612626
+    },
+    "run_matchup": {
+      "weight": 0.06899159326851378,
+      "typical_change": 0.04703435545813507
+    }
+  }
+}
