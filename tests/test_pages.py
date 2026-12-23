@@ -12,7 +12,7 @@ from streamlit.testing.v1 import AppTest
 from src.lines import GAPS
 from src.market import MARKET, MODEL
 from src.ratings import ordinal, rank_qbs, rank_teams
-from src.record import count_by_label, count_live, count_past
+from src.record import count_by_label, count_live, count_live_labels, count_past
 from src.style import Html, draw_table
 from tests.test_picks import make_picks, make_row
 from views import common
@@ -41,6 +41,15 @@ def open_page(page, monkeypatch, schedule=NO_SCORES):
     return app
 
 
+@pytest.fixture
+def first_logs(monkeypatch):
+    """Use only the predictions of December 23, so later ones can't change a test."""
+    for name in ["load_log", "load_score_log"]:
+        log = getattr(common, name)()
+        log = log[log["logged_at_utc"] < "2026-12-23T22:00:00Z"]
+        monkeypatch.setattr(common, name, lambda log=log: log)
+
+
 def page_text(app):
     return " ".join(str(getattr(e, "value", "") or getattr(e.proto, "body", "")) for e in app.main)
 
@@ -64,7 +73,7 @@ def test_no_internet_only_warns(monkeypatch):
         assert "couldn't be loaded" in app.warning[0].value
 
 
-def test_track_record_shows_finished_live_games(monkeypatch):
+def test_track_record_shows_finished_live_games(first_logs, monkeypatch):
     schedule = pl.DataFrame(
         {"game_id": ["2026_16_HOU_PHI"], "home_score": [10.0], "away_score": [20.0],
          "spread_line": [-7.5], "total_line": [36.0]}
@@ -73,8 +82,8 @@ def test_track_record_shows_finished_live_games(monkeypatch):
     # The Texans won by 10. We had them by 5.1 against a line of 7, so our side lost.
     # The total was 30. We had 42.3 against 35.5, so our side, the over, lost too.
     for words in ["Winner", "Spread", "Total", "1-0", "0-1-0", "Too early to judge",
-                  "Texans 20<br>Eagles 10", "Our side: Eagles<br>✗ Loss",
-                  "Our side: Over<br>✗ Loss", "break-even 52.4%",
+                  "Texans 20<br>Eagles 10", "Our side: Eagles (Toss-up)<br>✗ Loss",
+                  "Our side: Over (Strong)<br>✗ Loss", "break-even 52.4%",
                   "0 toward us, 1 away, 0 unchanged",
                   "1 toward us, 0 away, 0 unchanged"]:  # fmt: skip
         assert words in text, words
@@ -94,6 +103,16 @@ def test_live_record_counts_ties_for_neither_and_scores_the_favorite():
         "games": 4, "right": 3, "ties": 1, "market_games": 3,
         "market_right": 2, "model_right_same_games": 2,
     }  # fmt: skip
+
+
+def test_live_picks_are_counted_by_confidence():
+    picks = make_picks(
+        make_row("a", 0.8), make_row("b", 0.2), make_row("c", 0.51), make_row("d", 0.8),
+        scores={"a": (10, 20), "b": (10, 20), "c": (20, 10), "d": (17, 17)},
+    )  # fmt: skip
+    counts = {label: (s["games"], s["rate"]) for label, s in count_live_labels(picks).items()}
+    assert counts == {"Toss-up": (1, 0), "Lean": (0, None), "Confident": (0, None),
+                      "Strong": (2, 0.5)}  # fmt: skip
 
 
 def make_past(model, market, home_score):
@@ -161,7 +180,7 @@ def test_chart_columns_have_names_vega_can_read(monkeypatch):
     assert fields and all(name.isidentifier() for name in fields)
 
 
-def test_saved_scores_are_used_without_internet(monkeypatch):
+def test_saved_scores_are_used_without_internet(first_logs, monkeypatch):
     real = common.read_json
     lines = {"spread": -7.5, "total": None}
     saved = {"2026_16_HOU_PHI": {"score": [20, 10]} | lines,

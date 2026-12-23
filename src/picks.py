@@ -10,6 +10,7 @@ from dataclasses import dataclass, field
 import pandas as pd
 
 from src.evaluate import betting_baseline
+from src.lines import GAP_LABELS, find_gap
 from src.live import NO_FINAL_STATUS, predictions_that_count
 
 BIG_GAP = 10  # points between the model and the betting market
@@ -52,6 +53,8 @@ class Forecast:
     margin_range: str
     total_range: str
     total_gap: float  # points between our total and the market's, or None if no line
+    spread_label: str  # such as "Strong", from the gap to the market, or "" if no line
+    total_label: str
 
 
 @dataclass
@@ -243,6 +246,8 @@ def make_forecast(row, saved, home, away, home_is_pick):
         total_range=f"{max(0, total - saved['total_range']):.0f} to "
         f"{total + saved['total_range']:.0f} points",
         total_gap=None if pd.isna(market_total) else round(abs(total - market_total), 6),
+        spread_label=GAP_LABELS.get(find_gap(saved["home_margin"], line), ""),
+        total_label=GAP_LABELS.get(find_gap(total, market_total), ""),
     )
 
 

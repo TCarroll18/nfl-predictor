@@ -73,7 +73,10 @@ learn and to show employers, so I need to be able to explain every part of it.
   counts for the spread and total. Overtime counts. If our number is exactly on the
   line, it has no side and no result.
 - Gaps from the market are grouped as under 2, 2 to 4 (including both) and more than 4
-  points, before rounding. A line that moves past our number moved toward it.
+  points, before rounding, and labeled Toss-up, Lean and Strong. The labels describe
+  the gap, so pages must say that in the backtest Strong ones weren't right more often.
+  Strong is compared with Toss-up using a 95% range for the difference, and is too early
+  to judge until both have 100 decided games. A line that moves past our number moved toward it.
 - Every live percentage shows its number of games and 95% range, and says "Too early to
   judge" under 100 decided games. Results against the line also show 52.4%, the
   break-even rate at -110 odds.

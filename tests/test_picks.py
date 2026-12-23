@@ -213,6 +213,14 @@ def test_missing_or_even_market_lines():
     assert pick_with_score(market_spread_line=0).forecast.market_spread == "Even"
 
 
+def test_spread_and_total_labels_follow_the_gap():
+    forecast = pick_with_score(home_margin=5.0, market_spread_line=3.0).forecast
+    assert (forecast.spread_label, forecast.total_label) == ("Lean", "Toss-up")
+    pick = pick_with_score(home_margin=7.5, market_spread_line=3.0, market_total_line=None)
+    assert "Gap from the market: spread Strong</p>" in draw_card(pick)
+    assert "weren’t right more often" in draw_card(pick)
+
+
 def test_total_gaps_are_over_4_points_and_widest_first():
     over, under, exactly_4, no_line = [
         pick_with_score(total=total, market_total_line=line)

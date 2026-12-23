@@ -7,6 +7,8 @@ is favored by 3 points. That lets spreads and totals share the same arithmetic: 
 has our number, the market's line and what actually happened.
 """
 
+import math
+
 import pandas as pd
 
 from src.evaluate import win_rate_range
@@ -15,6 +17,8 @@ from src.live_scores import scores_that_count
 
 TOO_FEW = 100  # below this many decided games, it is too early to judge
 GAPS = ["Under 2 points", "2 to 4 points", "More than 4 points"]
+# The names shown for each group. They describe the gap, not a proven chance of winning.
+GAP_LABELS = dict(zip(GAPS, ["Toss-up", "Lean", "Strong"]))
 COLUMNS = ["game_id", "what", "ours", "line", "actual", "final_line"]
 
 
@@ -118,6 +122,23 @@ def find_share(yes, no):
         low, high = win_rate_range([True] * yes + [False] * no)
         share |= {"rate": yes / count, "low": low, "high": high}
     return share | {"too_early": count < TOO_FEW}
+
+
+def compare_shares(first, second):
+    """Return how much higher the first share is, with a 95% range for the difference.
+
+    This is Newcombe's method, which combines the two shares' own ranges. If the range
+    excludes zero, the difference is bigger than luck alone would usually give.
+    """
+    if first["rate"] is None or second["rate"] is None:
+        return None
+    gap = first["rate"] - second["rate"]
+    below = math.hypot(first["rate"] - first["low"], second["high"] - second["rate"])
+    above = math.hypot(first["high"] - first["rate"], second["rate"] - second["low"])
+    return {
+        "gap": gap, "low": gap - below, "high": gap + above,
+        "too_early": first["too_early"] or second["too_early"],
+    }  # fmt: skip
 
 
 def count_results(games):

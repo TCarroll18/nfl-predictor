@@ -7,6 +7,7 @@ from src.lines import (
     COLUMNS,
     GAPS,
     add_results,
+    compare_shares,
     count_movement,
     count_results,
     find_gap,
@@ -181,6 +182,16 @@ def test_no_games_gives_no_percentage():
     only_pushes = make_games((5, 3, 3, 3))
     assert count_results(only_pushes)["rate"] is None
     assert count_movement(only_pushes)["rate"] is None
+
+
+def test_strong_and_toss_up_are_compared_with_a_range():
+    difference = compare_shares(find_share(56, 14), find_share(48, 32))
+    # The worked example in Newcombe's 1998 paper: 0.20, from 0.0524 to 0.3339.
+    assert difference["gap"] == pytest.approx(0.2)
+    assert (difference["low"], difference["high"]) == pytest.approx((0.0524, 0.3339), abs=0.0002)
+    assert difference["too_early"]  # both groups need 100 games
+    assert not compare_shares(find_share(60, 40), find_share(50, 50))["too_early"]
+    assert compare_shares(find_share(0, 0), find_share(5, 5)) is None
 
 
 def test_too_early_until_100_decided_games():

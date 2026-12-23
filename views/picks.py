@@ -71,7 +71,7 @@ elif view == DISAGREE:
 elif view == TOTALS:
     st.write(
         "Our predicted total is more than 4 points from the betting market's. "
-        "Widest gaps first."
+        "Widest gaps first. In past games, wider gaps weren't right more often."
     )
     show_list(biggest_total_gaps(picks))
 else:

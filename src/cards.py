@@ -43,9 +43,12 @@ def draw_lines(pick):
         f'<tr><th scope="row">{name}</th><td>{escape(ours)}</td><td>{escape(market)}</td></tr>'
         for name, ours, market in rows
     )
+    labels = [("spread", lines.spread_label), ("total", lines.total_label)]
+    labels = ", ".join(f"{name} {escape(label)}" for name, label in labels if label)
+    note = f'<p class="note">Gap from the market: {labels}</p>' if labels else ""
     return (
         '<table class="lines"><tr><td></td><th scope="col">Ours</th>'
-        f'<th scope="col">Market</th></tr>{body}</table>'
+        f'<th scope="col">Market</th></tr>{body}</table>{note}'
     )
 
 
@@ -57,6 +60,9 @@ def draw_likely_range(pick):
         f"<li>Margin: {escape(pick.forecast.margin_range)}</li>"
         f"<li>Total: {escape(pick.forecast.total_range)}</li></ul>"
         '<p class="note">About 8 in 10 games should land in each range.</p>'
+        '<p class="note">Spread and total labels show how far we are from the market: '
+        "Toss-up is under 2 points, Lean is 2 to 4 and Strong is more than 4. In past games, "
+        "Strong ones weren’t right more often.</p>"
     )
 
 

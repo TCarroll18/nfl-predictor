@@ -3,10 +3,17 @@
 import pandas as pd
 import streamlit as st
 
-from src.lines import TOO_FEW, list_live_games, summarize
-from src.record import count_by_label, count_live, count_past, finished_live_picks
+from src.lines import TOO_FEW, find_share, list_live_games, summarize
+from src.record import (
+    count_by_label,
+    count_live,
+    count_live_labels,
+    count_past,
+    finished_live_picks,
+)
 from src.record_cards import (
     draw_against_market,
+    draw_difference,
     draw_finished,
     draw_past_winners,
     draw_summaries,
@@ -52,7 +59,7 @@ else:
     live = count_live(finished)
     st.html(draw_summaries(live["right"], live["games"] - live["right"], spread, total))
     st.subheader("Live: winner")
-    st.html(draw_winner(live))
+    st.html(draw_winner(live, count_live_labels(finished)))
     st.subheader("Live: spread")
     st.html(draw_against_market(spread))
     st.subheader("Live: total")
@@ -104,12 +111,23 @@ if backtest:
     st.html(draw_against_market(backtest["total"], is_live=False))
 
 st.subheader("Does more confident mean more often right?")
+labels = count_by_label(past)
 bars = "".join(
     f'<div class="row"><div class="top"><span><strong>{row["label"]}</strong>, '
     f'{row["games"]} games</span><strong>{row["right"]:.0%} right</strong></div>'
     f'<div class="meter" aria-hidden="true"><span style="width:{row["right"]:.1%}"></span></div>'
     f'<p class="note">The model expected {row["expected"]:.0%}. Likely range: '
     f'{row["low"]:.0%} to {row["high"]:.0%}.{" Too early to judge." if row["games"] < TOO_FEW else ""}</p></div>'
-    for row in count_by_label(past)
+    for row in labels
 )
-st.html(draw_panel("<p>The same past games, grouped by the label each pick would get.</p>", bars))
+shares = {}
+for row in labels:
+    right = round(row["right"] * row["games"])
+    shares[row["label"]] = find_share(right, row["games"] - right)
+st.html(
+    draw_panel(
+        "<p>The same past winner picks, grouped by the label each would get.</p>",
+        bars,
+        draw_difference(shares["Strong"], shares["Toss-up"]),
+    )
+)
