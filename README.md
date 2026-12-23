@@ -175,9 +175,26 @@ once on 1,079 games from 2023 to December 21, 2026.
 Both beat the simple averages, the total only slightly. The betting lines were more
 accurate than both. The 8-in-10 ranges held 78% of margins and 82% of totals.
 
+**Against the line,** we checked which side of the market's number ours was on, and
+whether the result landed on that side. This backtest ran once on the same 1,079 games.
+Records are wins-losses-pushes, and pushes are left out of the percentage.
+
+| Gap from the market | Spread | Total |
+|---|---|---|
+| All games | 536-517-26, 50.9% (48% to 54%) | 544-528-7, 50.7% (48% to 54%) |
+| Under 2 points | 302-297-17, 50.4% (46% to 54%) | 288-248-6, 53.7% (49% to 58%) |
+| 2 to 4 points | 175-160-8, 52.2% (47% to 58%) | 147-170-0, 46.4% (41% to 52%) |
+| More than 4 points | 59-60-1, 49.6% (41% to 58%) | 109-110-1, 49.8% (43% to 56%) |
+
+The ranges are 95% ranges. At standard -110 odds, 52.4% is needed to break even. No
+group's range is entirely above that, and wider gaps didn't do better, so there is no
+sign that our numbers beat the market's. The Track record page shows the same results
+for live games, using the line saved with each prediction, plus how the line moved.
+
 ```
 python -m scripts.compare_stage8          # 2018-2022: check the rule and freeze
 python -m scripts.run_stage8_test final   # 2023-2026, which runs once
+python -m scripts.run_line_backtest final # against the line, which runs once
 python -m scripts.check_live_scores       # check the live totals match the test
 ```
 
