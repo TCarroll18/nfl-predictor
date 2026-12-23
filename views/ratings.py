@@ -5,7 +5,7 @@ import streamlit as st
 
 from src.ratings import DROPBACKS_PER_GAME, rank_qbs, rank_teams
 from src.style import draw_panel, draw_table, team_name
-from views.common import read_json
+from views.common import read_json, show_last_updated
 
 TEAMS, QBS = "Teams", "Quarterbacks"
 
@@ -13,6 +13,7 @@ teams = read_json("outputs/teams.json")
 ratings = read_json("predictions/ratings.json")
 
 st.title("Ratings")
+show_last_updated()
 if not ratings:
     st.info("No ratings saved yet. Run: python -m scripts.save_ratings")
     st.stop()

@@ -7,6 +7,7 @@ import nflreadpy as nfl
 import pandas as pd
 import streamlit as st
 
+from src.cards import clock
 from src.live_scores import SCORE_LOG, scores_that_count
 
 FOLDER = Path(__file__).parent.parent
@@ -43,5 +44,18 @@ def load_scores_or_warn(season):
     try:
         return load_scores(season)
     except Exception:  # no internet, or the data site is down
-        st.warning("Final scores couldn't be loaded, so finished games may look unfinished.")
-        return {}
+        st.warning("New final scores couldn't be loaded, so some finished games may look unfinished.")
+        saved = read_json("predictions/final_scores.json")
+        return {
+            game: tuple(score)
+            for game, score in saved.items()
+            if game.startswith(f"{season}_")
+        }
+
+
+def show_last_updated():
+    """Show when the last automatic run finished with no problems."""
+    finished = read_json("predictions/last_run.json").get("finished_at_utc")
+    if finished:
+        time = pd.Timestamp(finished).tz_convert("America/New_York")
+        st.caption(f"Last updated: {time:%A, %B} {time.day} at {clock(time)}")

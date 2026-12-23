@@ -11,7 +11,13 @@ from src.picks import (
     most_confident,
     picks_for_week,
 )
-from views.common import load_forecasts, load_log, load_scores_or_warn, read_json
+from views.common import (
+    load_forecasts,
+    load_log,
+    load_scores_or_warn,
+    read_json,
+    show_last_updated,
+)
 
 ALL, DISAGREE, CONFIDENT = "All games", "Biggest disagreements", "Most confident"
 
@@ -20,6 +26,7 @@ teams = read_json("outputs/teams.json")
 details = read_json("predictions/live_details.json")
 
 title = st.empty()
+show_last_updated()
 view_column, week_column = st.columns([3, 1], vertical_alignment="bottom")
 season, week = week_column.selectbox(
     "Week", list_weeks(log), format_func=lambda choice: f"Week {choice[1]}, {choice[0]}"

@@ -11,7 +11,13 @@ from src.record import (
     finished_live_picks,
 )
 from src.style import draw_panel, draw_table
-from views.common import FOLDER, load_log, load_scores_or_warn, read_json
+from views.common import (
+    FOLDER,
+    load_log,
+    load_scores_or_warn,
+    read_json,
+    show_last_updated,
+)
 
 log = load_log()
 teams = read_json("outputs/teams.json")
@@ -20,6 +26,7 @@ for season in sorted(log["season"].unique()):
     scores |= load_scores_or_warn(int(season))
 
 st.title("Track record")
+show_last_updated()
 
 # --- Live picks ---
 

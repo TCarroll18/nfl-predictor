@@ -14,6 +14,7 @@ from src.ratings import ordinal, rank_qbs, rank_teams
 from src.record import count_by_label, count_live, count_past
 from src.style import Html, draw_table
 from tests.test_picks import make_picks, make_row
+from views import common
 
 PAGES = ["picks", "track_record", "ratings", "how_it_works"]
 NO_SCORES = pl.DataFrame(
@@ -147,3 +148,24 @@ def test_chart_columns_have_names_vega_can_read(monkeypatch):
 
     collect(json.loads(spec))
     assert fields and all(name.isidentifier() for name in fields)
+
+
+def test_saved_scores_are_used_without_internet(monkeypatch):
+    real = common.read_json
+    saved = {"2026_16_HOU_PHI": [20, 10], "2025_01_DAL_PHI": [20, 24]}
+    monkeypatch.setattr(
+        common, "read_json", lambda name: saved if "final_scores" in name else real(name)
+    )
+    text = page_text(open_page("track_record", monkeypatch, ConnectionError("offline")))
+    assert "1 right, 0 wrong" in text
+
+
+@pytest.mark.parametrize("page", ["picks", "track_record", "ratings"])
+def test_last_updated_is_shown_in_eastern_time(page, monkeypatch):
+    real = common.read_json
+    run = {"finished_at_utc": "2026-12-24T00:09:00Z"}
+    monkeypatch.setattr(
+        common, "read_json", lambda name: run if "last_run" in name else real(name)
+    )
+    app = open_page(page, monkeypatch)
+    assert "Last updated: Wednesday, December 23 at 7:09 PM ET" in [c.value for c in app.caption]
