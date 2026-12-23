@@ -1,0 +1,8 @@
+{
+  "measure": "off_def",
+  "drop_lopsided": false,
+  "update_weight": 0.15,
+  "season_reset": 0.33,
+  "adjust_for_opponent": false,
+  "earned_its_place": true
+}

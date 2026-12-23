@@ -24,9 +24,21 @@ learn and to show employers, so I need to be able to explain every part of it.
 - Split by time, never randomly: train on older seasons, test on newer ones.
 - Always compare against the baseline of picking the home team every time.
 - Report accuracy and log loss, including when the results are disappointing.
+- Betting lines are only a benchmark, never a model input.
+- All choices between features, models and settings, in every stage, use seasons
+  before 2023. Results from 2023–2026 are reported, never used to choose.
+- From stage 3 on, a new model must beat the best earlier model on pre-2023
+  seasons, including original Elo, not just a refitted version of it.
 
 ## Roadmap
-1. Predict winners from recent form, rest days and home field
-   (logistic regression)
-2. Add player and matchup data, and check whether it helps
-3. Streamlit dashboard with weekly predictions and a track record
+1. Elo ratings: home win probability for every game
+2. EPA team efficiency
+3. QB, rest and weather features
+4. Player availability and position matchups. Use past player stats, past snap
+   counts and pregame injury reports to build a small number of position-group
+   scores per team, then test whether they improve on the team-level model using
+   seasons before 2023. Never use a game's own snap counts or stats to predict
+   that game.
+5. Logistic regression vs. XGBoost, tested season by season
+6. Comparison with betting lines
+7. Streamlit dashboard, with predictions logged before kickoff
