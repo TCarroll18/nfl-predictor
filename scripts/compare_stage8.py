@@ -45,23 +45,26 @@ MODEL, ALL_EARLIER, RECENT, MARKET = "model", "all_earlier", "recent_267", "mark
 METHODS = [MODEL, ALL_EARLIER, RECENT, MARKET]
 
 
-def load_history(last_season):
+def load_history(last_season, last_date=None):
     """Every game since 2014, with its result, stadium and betting lines.
 
-    2014 is only used for the average of the previous 267 games.
+    2014 is only used for the average of the previous 267 games. `last_date`
+    leaves out later games, so a result can be repeated exactly.
     """
     schedule = nfl.load_schedules(list(range(2014, last_season + 1))).to_pandas()
     extra = schedule.set_index("game_id")[["stadium_id", "spread_line", "total_line"]]
     games = clean_games(schedule).join(extra, on="game_id")
+    if last_date is not None:
+        games = games[games["kickoff"] < pd.Timestamp(last_date) + pd.Timedelta(days=1)]
     return games.assign(
         margin=games["home_score"] - games["away_score"],
         total=games["home_score"] + games["away_score"],
     )
 
 
-def build_tables(last_season):
+def build_tables(last_season, last_date=None):
     """Return {update weight: every game since 2016, with all the inputs}."""
-    history = load_history(last_season)
+    history = load_history(last_season, last_date)
     summary = summarize_epa(load_plays(range(2014, last_season + 1)), drop_lopsided=False)
     history["plays"] = history["game_id"].map(summary.groupby("game_id")["off_plays"].sum())
     history = history.assign(
@@ -73,7 +76,7 @@ def build_tables(last_season):
     scoring = summarize_scoring(history, summary)
 
     # The win model's inputs, which include the frozen EPA ratings.
-    inputs = build_inputs(last_season).set_index("game_id")
+    inputs = build_inputs(last_season, last_date).set_index("game_id")
     ratings = [f"{p}_{s}_epa_rating" for p in ["home", "away"] for s in ["off", "def"]]
     wanted = list(dict.fromkeys(ALL_INPUTS + ratings))
     history = history.join(inputs[wanted], on="game_id")
@@ -237,7 +240,7 @@ def show(what, report):
         print(
             f"Model's gain over {name}: {gain['gain']:+.3f} "
             f"({gain['low']:+.3f} to {gain['high']:+.3f}), "
-            f"{gain['seasons_won']} of 5 seasons"
+            f"{gain['seasons_won']} of {len(report['by_season'])} seasons"
         )
 
 

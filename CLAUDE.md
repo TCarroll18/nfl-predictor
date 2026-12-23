@@ -47,6 +47,8 @@ learn and to show employers, so I need to be able to explain every part of it.
   which total was used. Those totals and scores never count as our model's
   predictions in the track record.
 - Stage 8 is tested on 2023–2026 once, after it is frozen, committed and approved.
+  Both frozen models, the margin and the total, stay whatever that test shows. If
+  the total did no better than both simple averages, the How it works page says so.
 - Never label anything as a bet or recommend one.
 - Don't score 2023–2026 again until the final model is chosen, after the model
   comparison stage (stage 5).
