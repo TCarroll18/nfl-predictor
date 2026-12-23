@@ -34,9 +34,14 @@ COLUMNS = [
 ]
 
 
-def clean_games(schedule):
-    """Return played games in kickoff order, with one row per game."""
-    games = schedule.dropna(subset=["home_score", "away_score"]).copy()
+def clean_games(schedule, keep_unplayed=False):
+    """Return played games in kickoff order, with one row per game.
+
+    Live predictions also need the games that haven't been played yet.
+    """
+    games = schedule.copy()
+    if not keep_unplayed:
+        games = games.dropna(subset=["home_score", "away_score"])
 
     games["home_team"] = games["home_team"].replace(MOVED_TEAMS)
     games["away_team"] = games["away_team"].replace(MOVED_TEAMS)
