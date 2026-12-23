@@ -1,6 +1,5 @@
 """Tests for live predictions. They use made-up data and a temporary Git repo."""
 
-import json
 from pathlib import Path
 
 import numpy as np
@@ -34,7 +33,7 @@ from src.live import (
     use_play_by_play_starters,
 )
 
-SETTINGS = json.loads(Path("outputs/live_settings.json").read_text())
+SETTINGS = live.load_settings()
 NAMES = {"a": "Al", "b": "Bo", "c": "Cy"}
 NOW = pd.Timestamp("2026-12-24 18:00", tz="UTC")
 
@@ -64,6 +63,8 @@ def make_games():
             "home_qb_name": "x",
             "away_qb_name": "x",
             "neutral_site": False,
+            "home_rest": 7,
+            "away_rest": 7,
             "home_moneyline": [100, 100, 100, 294, None],
             "away_moneyline": [100, 100, 100, -368, None],
             "spread_line": [0, 0, 0, -7, None],
@@ -75,9 +76,10 @@ def make_games():
 def make_plays(rows):
     """Each row is (game, team with the ball, who dropped back)."""
     plays = pd.DataFrame(rows, columns=["game_id", "posteam", "passer_id"])
+    opponents = {"PHI": "HOU", "HOU": "PHI", "NO": "MIA", "MIA": "NO"}
     return plays.assign(
-        season=2026, two_point_attempt=0, sack=0, qb_hit=0, qb_scramble=0,
-        rush=0, success=1, qb_epa=0.1, **{"pass": 1},
+        defteam=plays["posteam"].map(opponents), season=2026, two_point_attempt=0, sack=0, qb_hit=0, qb_scramble=0,
+        rush=0, success=1, qb_epa=0.1, epa=0.1, wp=0.5, **{"pass": 1},
     )
 
 
@@ -113,6 +115,16 @@ def test_kickoff_is_converted_from_eastern_to_utc():
 def test_only_unstarted_games_this_week_are_predicted():
     started, upcoming = split_games(make_games(), NOW)
     assert list(started["game_id"]) == ["g1", "g2", "g3"]
+    assert list(upcoming["game_id"]) == ["g4"]
+
+
+def test_next_seasons_schedule_does_not_change_the_current_week():
+    games = make_games()
+    next_season = games.tail(1).assign(
+        game_id="g6", season=2027, week=1,
+        kickoff_utc=pd.Timestamp("2027-09-12 17:00", tz="UTC"),
+    )
+    _, upcoming = split_games(pd.concat([games, next_season]), NOW)
     assert list(upcoming["game_id"]) == ["g4"]
 
 
@@ -303,27 +315,28 @@ def test_made_up_results_do_not_affect_predictions(monkeypatch):
     before = predict_game()
     real = live.make_placeholders
 
-    def changed(upcoming):
-        table = real(upcoming)
+    def changed(upcoming, kinds):
+        table = real(upcoming, kinds)
         return table.assign(**{c: 5.0 for c in table if c.startswith("off_")})
 
     monkeypatch.setattr(live, "make_placeholders", changed)
     after = predict_game()
-    assert after["default_home_prob"] == before["default_home_prob"]
-    assert after["challenger_home_prob"] == before["challenger_home_prob"]
+    for name in live.PROBABILITIES:
+        assert after[name] == before[name]
 
 
-def test_an_injured_regular_only_moves_the_challenger():
+def test_an_injured_regular_does_not_move_the_default():
     healthy = predict_game(statuses={(2026, 16, "PHI"): {"p": 0.0}})
     hurt = predict_game(statuses={(2026, 16, "PHI"): {"p": 1.0}})
     assert hurt["default_home_prob"] == healthy["default_home_prob"]
     assert hurt["challenger_home_prob"] < healthy["challenger_home_prob"]
+    assert hurt["chosen_home_prob"] < healthy["chosen_home_prob"]
 
 
-def test_a_new_qb_moves_both_models():
+def test_a_new_qb_moves_every_model():
     usual, backup = predict_game(), predict_game(qb="unknown")
-    assert backup["default_home_prob"] < usual["default_home_prob"]
-    assert backup["challenger_home_prob"] < usual["challenger_home_prob"]
+    for name in live.PROBABILITIES:
+        assert backup[name] < usual[name]
 
 
 # --- The log ---
@@ -339,6 +352,9 @@ def test_log_row():
     row = make_rows().iloc[0]
     assert row["logged_at_utc"] == "2026-12-24T18:00:00Z"
     assert row["kickoff_utc"] == "2026-12-25T01:15:00Z"
+    for model in ["chosen", "default", "challenger"]:
+        assert row[f"{model}_version"] == SETTINGS[model]["version"]
+        assert 0 < row[f"{model}_home_prob"] < 1
     assert row["home_final_injury_statuses"] and not row["away_final_injury_statuses"]
     assert not any("score" in c or "correct" in c or "accura" in c for c in row.index)
 

@@ -3,16 +3,21 @@
 This never fits a model and never compares a prediction with a result.
 """
 
+import json
 from dataclasses import dataclass, field
+from pathlib import Path
 
+import numpy as np
 import pandas as pd
 
 from src.data import MOVED_TEAMS
 from src.elo import EloSettings, run_elo
+from src.epa import KINDS, EpaSettings, run_epa_ratings, summarize_epa
 from src.matchups import MATCHUPS, run_matchups, summarize_matchups
-from src.model import add_adjustment
+from src.model import add_adjustment, add_features
 from src.players import RESERVE_STATUSES, run_missing_players
 from src.qb import QbSettings, run_qb_ratings, summarize_qb_games
+from src.rest import add_rest_features
 
 # The schedule often names the wrong starter from 2024 on, so from 2023 on use
 # the play-by-play. Earlier seasons keep the schedule's QBs, because the frozen
@@ -24,8 +29,19 @@ MAX_DATA_AGE = pd.Timedelta(hours=36)
 FINAL_STATUSES = ["Out", "Doubtful", "Questionable"]
 
 
+PROBABILITIES = ["chosen_home_prob", "default_home_prob", "challenger_home_prob"]
+
+
 class LiveDataError(Exception):
     """The data is stale or missing, so no prediction should be made."""
+
+
+def load_settings(folder=Path("outputs")):
+    """Read the frozen settings and weights for all three models."""
+    settings = json.loads((folder / "live_settings.json").read_text())
+    settings["chosen"] = json.loads((folder / "final_model.json").read_text())
+    settings["epa"] = json.loads((folder / "epa_settings.json").read_text())
+    return settings
 
 
 # --- Choosing the games -----------------------------------------------------
@@ -44,7 +60,8 @@ def split_games(games, now):
     if not_started.empty:
         raise LiveDataError("The schedule has no games left to predict.")
 
-    season, week = not_started[["season", "week"]].min()
+    season = not_started["season"].min()
+    week = not_started[not_started["season"] == season]["week"].min()
     is_current = (not_started["season"] == season) & (not_started["week"] == week)
     upcoming = not_started[is_current]
     if upcoming["kickoff_utc"].isna().any():
@@ -258,7 +275,7 @@ def set_qbs(upcoming, picks, names):
 
 
 def predict(finished, upcoming, plays, snaps, statuses, settings):
-    """Return `upcoming` with both models' home win probabilities added.
+    """Return `upcoming` with the inputs and each model's home win probability.
 
     The rating functions record each prediction before they use that game's
     result. So the upcoming games can go at the end with a made-up 0-0 result,
@@ -270,7 +287,19 @@ def predict(finished, upcoming, plays, snaps, statuses, settings):
     )
     games = history[history["season"] >= FIRST_RATING_SEASON].reset_index(drop=True)
 
-    elo_prob = run_elo(games, EloSettings(**default["elo"]))["home_win_prob"]
+    # Elo, EPA and rest. The EPA settings are from stage 2.
+    epa = settings["epa"]
+    epa_summary = summarize_epa(
+        plays[plays["season"] >= FIRST_RATING_SEASON], epa["drop_lopsided"]
+    )
+    games_rated = run_epa_ratings(
+        run_elo(games, EloSettings(**default["elo"])),
+        pd.concat([epa_summary, make_placeholders(upcoming, KINDS)], ignore_index=True),
+        EpaSettings(
+            epa["update_weight"], epa["season_reset"], epa["adjust_for_opponent"]
+        ),
+    )
+    games_rated = add_rest_features(add_features(games_rated))
 
     rated, _ = run_qb_ratings(
         history,
@@ -282,34 +311,50 @@ def predict(finished, upcoming, plays, snaps, statuses, settings):
         games, snaps, statuses, challenger["window"], challenger["regulars_only"]
     )
     summary = summarize_matchups(plays[plays["season"] >= FIRST_RATING_SEASON])
-    summary = pd.concat([summary, make_placeholders(upcoming)], ignore_index=True)
+    summary = pd.concat([summary, make_placeholders(upcoming, MATCHUPS)], ignore_index=True)
     matchups = run_matchups(games, summary, challenger["matchup_update_weight"])
 
     # Keep only the upcoming games, which are the last rows of every table. Do
     # this before joining tables, because joining can change the row order.
     count = len(upcoming)
     qb_change = rated[["qb_change_gap"]].tail(count).to_numpy()
-    default_prob = add_adjustment(
-        elo_prob.tail(count).to_numpy(), qb_change, [default["qb_weight"]]
-    )
+    elo_prob = games_rated["home_win_prob"].tail(count).to_numpy()
+    default_prob = add_adjustment(elo_prob, qb_change, [default["qb_weight"]])
     inputs = pd.concat([missing.tail(count), matchups.tail(count)], axis=1)
     scales = {name: v["typical_change"] for name, v in challenger["inputs"].items()}
     weights = [v["weight"] for v in challenger["inputs"].values()]
     scaled = (inputs[list(scales)] / pd.Series(scales)).to_numpy()
     challenger_prob = add_adjustment(default_prob, scaled, weights)
 
+    # The model chosen in stage 5. The input names match src/inputs.py.
     result = upcoming.assign(
-        default_home_prob=default_prob, challenger_home_prob=challenger_prob
+        elo_log_odds=np.log(elo_prob / (1 - elo_prob)),
+        qb_change=qb_change[:, 0],
+        missing_regulars=inputs["missing_total_total"].to_numpy(),
+        run_matchup=inputs["matchup_run_success"].to_numpy(),
+        **{
+            name: games_rated[name].tail(count).to_numpy()
+            for name in ["off_epa_gap", "def_epa_gap", "rest_gap"]
+        },
     )
-    if result[["default_home_prob", "challenger_home_prob"]].isna().any().any():
+    log_odds = sum(
+        result[name] / values["typical_change"] * values["weight"]
+        for name, values in settings["chosen"]["inputs"].items()
+    )
+    result = result.assign(
+        chosen_home_prob=1 / (1 + np.exp(-log_odds)),
+        default_home_prob=default_prob,
+        challenger_home_prob=challenger_prob,
+    )
+    if result[PROBABILITIES].isna().any().any():
         raise LiveDataError("A prediction couldn't be calculated.")
     return result
 
 
-def make_placeholders(upcoming):
-    """Return empty matchup results for games that haven't been played."""
+def make_placeholders(upcoming, kinds):
+    """Return made-up ratings of zero for games that haven't been played."""
     rows = [
-        {"game_id": game.game_id, "team": team, **{f"off_{k}": 0.0 for k in MATCHUPS}}
+        {"game_id": game.game_id, "team": team, **{f"off_{k}": 0.0 for k in kinds}}
         for game in upcoming.itertuples()
         for team in [game.home_team, game.away_team]
     ]
@@ -338,6 +383,8 @@ def make_log_rows(predictions, picks, names, final_teams, details, settings, now
             "week": game.week,
             "away_team": game.away_team,
             "home_team": game.home_team,
+            "chosen_version": settings["chosen"]["version"],
+            "chosen_home_prob": round(game.chosen_home_prob, 6),
             "default_version": settings["default"]["version"],
             "default_home_prob": round(game.default_home_prob, 6),
             "challenger_version": settings["challenger"]["version"],

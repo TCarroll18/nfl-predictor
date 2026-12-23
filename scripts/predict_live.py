@@ -8,7 +8,6 @@ Run from the project folder:
     python -m scripts.predict_live --dry-run    (shows everything, saves nothing)
 """
 
-import json
 import subprocess
 import sys
 from pathlib import Path
@@ -18,6 +17,7 @@ import pandas as pd
 from nflreadpy.config import update_config
 
 from src.data import clean_games
+from src.inputs import load_plays
 from src.live import (
     FINAL_STATUSES,
     LiveDataError,
@@ -29,6 +29,7 @@ from src.live import (
     format_utc,
     gather_qb_news,
     keep_finished_games,
+    load_settings,
     make_log_rows,
     pick_qb,
     predict,
@@ -38,11 +39,9 @@ from src.live import (
     use_play_by_play_starters,
     why_unavailable,
 )
-from src.matchups import PLAY_COLUMNS
 from src.players import FIRST_PLAYER_SEASON, combine_statuses, load_snaps
-from src.qb import FIRST_HISTORY_SEASON, QB_PLAY_COLUMNS
+from src.qb import FIRST_HISTORY_SEASON
 
-SETTINGS = Path("outputs/live_settings.json")
 LOG = Path("predictions/live_log.csv")
 CODE = ["src", "scripts", "outputs", "requirements.txt"]
 
@@ -60,14 +59,6 @@ def updated_at(table):
     time, _, zone = text.rpartition(" ")  # such as "2026-12-23 13:36:02 EST"
     offset = {"EST": "-05:00", "EDT": "-04:00", "UTC": "+00:00"}.get(zone)
     return None if offset is None else pd.Timestamp(time + offset).tz_convert("UTC")
-
-
-def download_plays(seasons):
-    columns = list(dict.fromkeys(QB_PLAY_COLUMNS + PLAY_COLUMNS))
-    return pd.concat(
-        [nfl.load_pbp([season]).select(columns).to_pandas() for season in seasons],
-        ignore_index=True,
-    )
 
 
 def load_schedule():
@@ -191,7 +182,7 @@ def confirm_qbs(picks, news, options, names):
 
 
 def run(dry_run):
-    settings = json.loads(SETTINGS.read_text())
+    settings = load_settings()
     if not dry_run:
         check_code_is_committed()
         check_log_is_untouched()
@@ -224,7 +215,7 @@ def run(dry_run):
     qb_ids = set(players[players["position"] == "QB"]["gsis_id"])
     qb_ids |= set(roster[roster["position"] == "QB"]["gsis_id"].dropna())
 
-    plays = download_plays(range(FIRST_HISTORY_SEASON, season + 1))
+    plays = load_plays(range(FIRST_HISTORY_SEASON, season + 1))
     snaps = load_snaps(range(2015, season + 1))
     older_rosters = [
         nfl.load_rosters_weekly([year]).to_pandas()
@@ -280,7 +271,8 @@ def run(dry_run):
         kickoff_ET=predictions["kickoff"].dt.strftime("%a %b %d %H:%M"),
         away_qb=predictions["away_qb_name"],
         home_qb=predictions["home_qb_name"],
-        elo_qb=predictions["default_home_prob"].map("{:.1%}".format),
+        chosen=predictions["chosen_home_prob"].map("{:.1%}".format),
+        default=predictions["default_home_prob"].map("{:.1%}".format),
         challenger=predictions["challenger_home_prob"].map("{:.1%}".format),
     )
     print(f"\nHome win probabilities, week {week}:")

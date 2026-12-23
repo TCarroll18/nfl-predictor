@@ -34,14 +34,19 @@ noon Eastern each day.
 
 Predictions go in `predictions/live_log.csv`:
 
-- **Two models are logged:** the default (original Elo + QB change) and the stage 4
-  challenger. Their settings and weights are frozen in
-  [outputs/live_settings.json](outputs/live_settings.json), from seasons before 2023.
+- **Three models are logged:** the chosen model from stage 5 (logistic regression with
+  seven inputs), the earlier default (original Elo + QB change) and the stage 4
+  challenger. Their weights are frozen from seasons before 2023, in
+  [outputs/final_model.json](outputs/final_model.json) and
+  [outputs/live_settings.json](outputs/live_settings.json).
 - **Rows are only added**, never edited or deleted. The last one logged before
   kickoff counts.
 - **Each run is pushed to GitHub straight away**, to show it came before kickoff.
 - **Betting lines are saved as a benchmark only.**
-- **No accuracy is shown.** 2023-2026 isn't scored until the final model is chosen.
+- **No accuracy is shown** by this script.
+
+`python -m scripts.check_live_inputs` checks that the live code gives the same
+inputs and predictions as the stage 5 code on past games.
 
 ## Limitations
 
