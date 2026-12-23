@@ -10,13 +10,11 @@ The definitions are in outputs/stage9_definitions.md. Nothing changes afterward.
 
 import json
 import sys
-import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import nflreadpy as nfl
 import pandas as pd
-import requests
 
 from scripts.predict_live import git
 from src.data import clean_games
@@ -70,17 +68,9 @@ def load_lined_games(last_season):
 
 
 def get_past_forecast(game):
-    """Return one game's forecast row. Retries, because one failure would spoil the file."""
+    """Return one game's forecast row."""
     issued = issue_time(game["kickoff_utc"])
-    for attempt in range(3):
-        try:
-            rows = download_forecast(game["airport"], issued)
-            break
-        except requests.RequestException:
-            if attempt == 2:
-                raise
-            time.sleep(5)
-    wind = wind_during_game(rows, game["kickoff_utc"])
+    wind = wind_during_game(download_forecast(game["airport"], issued), game["kickoff_utc"])
     return {
         "game_id": game["game_id"],
         "airport": game["airport"],

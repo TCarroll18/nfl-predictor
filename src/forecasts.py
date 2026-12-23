@@ -7,6 +7,7 @@ issued. Past and upcoming games use the same source and the same rule.
 These forecasts are only for the stage 9 signals. No model uses them.
 """
 
+import time
 from pathlib import Path
 
 import pandas as pd
@@ -51,12 +52,24 @@ def issue_time(kickoff):
     return (kickoff - ISSUED_BEFORE).floor(ISSUED_EVERY)
 
 
-def download_forecast(airport, issued):
-    """Return the forecast's rows, or an empty list if the archive doesn't have it."""
+def download_forecast(airport, issued, waits=(5, 15, 30)):
+    """Return the forecast's rows, or an empty list if the archive doesn't have it.
+
+    If the archive can't be reached, wait and try again, up to three times.
+    """
+    for wait in waits:
+        try:
+            return try_download(airport, issued)
+        except requests.RequestException:
+            time.sleep(wait)
+    return try_download(airport, issued)
+
+
+def try_download(airport, issued):
     answer = requests.get(
         URL,
         params={"station": airport, "model": "GFS", "runtime": f"{issued:%Y-%m-%dT%H:%MZ}"},
-        timeout=30,
+        timeout=15,
     )
     if answer.status_code == 404:  # how the archive says it has no such forecast
         return []
@@ -71,12 +84,12 @@ def wind_during_game(rows, kickoff):
     """
     middle = kickoff + MIDDLE_OF_GAME
     values = [
-        (abs(time - middle), time, row["wsp"])
+        (abs(moment - middle), moment, row["wsp"])
         for row in rows
         if row["wsp"] is not None and row["wsp"] < 99  # 99 means missing
-        for time in [pd.Timestamp(row["ftime"], tz="UTC")]
+        for moment in [pd.Timestamp(row["ftime"], tz="UTC")]
     ]
     if not values:
         return None
-    gap, time, knots = min(values)
-    return None if gap > STEP / 2 else (time, int(knots))
+    gap, moment, knots = min(values)
+    return None if gap > STEP / 2 else (moment, int(knots))

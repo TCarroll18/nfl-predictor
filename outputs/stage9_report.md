@@ -21,4 +21,4 @@ prove anything. The definitions were committed first and are in
   code gives the same 52.1% (463-426-27), but 53.1% for the weighted average. The reason
   for that difference isn't known, and nothing was changed to match it. Because the
   better version was kept, its record here is flattering.
-- Four of the 3,254 outdoor US games had no archived forecast, so they have no wind signal.
+- Four of the 3,271 outdoor US games had no archived forecast, so they have no wind signal.
