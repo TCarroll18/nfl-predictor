@@ -1,0 +1,83 @@
+# Updates the predictions, ratings and final scores, and pushes them to main.
+name: Update predictions
+
+on:
+  workflow_dispatch: # the "Run workflow" button
+    inputs:
+      dry_run:
+        description: Dry run (shows everything, saves nothing)
+        type: boolean
+        default: true
+  # The schedule is off until a dry run and a real run have worked.
+  # The injury, roster and depth chart data updates at 2 AM and noon Eastern,
+  # and the noon update is finished by about 12:05.
+  # schedule:
+  #   - cron: "30 11 * * *"
+  #     timezone: America/New_York
+  #   - cron: "20 12 * * *"
+  #     timezone: America/New_York
+  #   - cron: "7 18 * * 0,1,4,5,6" # Thursday to Monday
+  #     timezone: America/New_York
+
+# Never let two runs overlap: a second one waits for the first to finish.
+concurrency:
+  group: update-predictions
+  cancel-in-progress: false
+
+permissions:
+  contents: write # to push the new predictions
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main # the newest commit, even when an old run is repeated
+          fetch-depth: 0 # the full history, to check that no prediction was edited
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.15"
+          cache: pip
+
+      - name: Install
+        id: install
+        run: |
+          python -m pip install -r requirements.txt
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+      # First, because it is the only step that must finish before kickoff.
+      - name: Log predictions
+        run: python -m scripts.predict_live --auto ${{ inputs.dry_run && '--dry-run' || '' }}
+
+      # These still run if the predictions failed, and the run still shows as failed.
+      - name: Update ratings
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: python -m scripts.save_ratings
+
+      - name: Update final scores
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: python -m scripts.save_final_scores
+
+      # Skipped if any step above failed, so "Last updated" stays at the last good run.
+      - name: Record a successful run
+        run: python -m scripts.save_last_run
+
+      - name: Push ratings and scores
+        if: ${{ !cancelled() && steps.install.outcome == 'success' && !inputs.dry_run }}
+        run: |
+          for file in ratings final_scores last_run; do
+            if [ -f "predictions/$file.json" ]; then git add "predictions/$file.json"; fi
+          done
+          git diff --cached --quiet || git commit -m "Update ratings and final scores"
+          git push origin HEAD:main
+
+      - name: Show what a real run would change
+        if: ${{ !cancelled() && steps.install.outcome == 'success' && inputs.dry_run }}
+        run: |
+          git status --short
+          git diff --stat
+          git push --dry-run origin HEAD:main # checks permission, pushes nothing
