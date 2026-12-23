@@ -18,8 +18,37 @@ python -m pytest
 
 One test downloads real play-by-play data, so the tests need the internet.
 
+## Live predictions
+
+```
+python -m scripts.predict_live --dry-run    # show everything, save nothing
+python -m scripts.predict_live              # confirm the QBs, then save and push
+```
+
+This downloads fresh data and predicts every game this week that hasn't kicked
+off. It lists each assumed starting quarterback, with doubtful cases first, and
+saves nothing until they are confirmed. It stops if the data is stale or missing.
+
+Run it after the final injury reports are in. The data usually updates around
+noon Eastern each day.
+
+Predictions go in `predictions/live_log.csv`:
+
+- **Two models are logged:** the default (original Elo + QB change) and the stage 4
+  challenger. Their settings and weights are frozen in
+  [outputs/live_settings.json](outputs/live_settings.json), from seasons before 2023.
+- **Rows are only added**, never edited or deleted. The last one logged before
+  kickoff counts.
+- **Each run is pushed to GitHub straight away**, to show it came before kickoff.
+- **Betting lines are saved as a benchmark only.**
+- **No accuracy is shown.** 2023-2026 isn't scored until the final model is chosen.
+
 ## Limitations
 
+- **The schedule data often names the wrong starting quarterback from 2024 on.**
+  Live ratings use the first quarterback to drop back in each finished game from
+  2023 on. Earlier seasons keep the schedule's quarterbacks, because the frozen
+  weights were learned from those.
 - **QB ratings also reflect teammates and coaching.** They are based on expected
   points added (EPA) when the quarterback drops back to pass. That also depends
   on his receivers, blockers and play-calling, so a rating isn't a pure measure
