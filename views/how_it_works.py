@@ -1,0 +1,179 @@
+"""How the model works and how well it was tested, including the technical parts."""
+
+import altair as alt
+import pandas as pd
+import streamlit as st
+
+from src.style import draw_panel, draw_table, one_line
+from views.common import read_json
+
+final = read_json("outputs/stage5_test_results.json")
+market = read_json("outputs/stage6_results.json")
+earlier = market["periods"]["2018-2022"]
+later = market["periods"]["2023-2026"]
+blend = market["blend"]
+
+NAMES = {
+    "Betting favorite": "Betting market",
+    "Stage 4 challenger": "Injury-focused model",
+    "Chosen: logistic, all inputs": "Main model (used for picks)",
+    "Default: Elo + QB": "Simpler model",
+    "Original Elo": "Results only (Elo)",
+    "Always home": "Always the home team",
+}
+# Chart columns need plain names: Vega reads quotes and brackets as code.
+CHANCE, ACTUAL = "predicted", "won"
+CHANCE_TITLE = "Favorite's predicted chance (%)"
+ACTUAL_TITLE = "How often the favorite won (%)"
+
+
+def show_range(gap):
+    text = f"{gap['gain']:+.4f} (95% range {gap['low']:+.4f} to {gap['high']:+.4f})"
+    return text.replace("-", "−")
+
+
+st.title("How it works")
+
+st.subheader("What goes into a pick")
+st.html(
+    draw_panel(
+        "<p>The model gives each team a chance of winning, using only what is known "
+        "before kickoff. It never uses betting lines.</p><ul>"
+        "<li><strong>Past results:</strong> a rating (Elo) that rises with wins and falls "
+        "with losses. This matters most, and includes home advantage.</li>"
+        "<li><strong>Quarterback:</strong> how this week’s starter compares with who the "
+        "team has been playing.</li>"
+        "<li><strong>Missing players:</strong> how much of the usual lineup is out.</li>"
+        "<li><strong>Offense and defense:</strong> how much each play helped or hurt, "
+        "called expected points added (EPA).</li>"
+        "<li><strong>Running game:</strong> each team’s rushing against the other’s "
+        "run defense.</li>"
+        "<li><strong>Rest:</strong> days since each team last played.</li></ul>"
+        "<p>A logistic regression weighs these seven inputs (offense and defense count "
+        "separately). It was compared with three XGBoost models, which did worse.</p>",
+    )
+)
+
+st.subheader("How it was tested")
+st.html(
+    draw_panel(
+        "<ol><li>The model learned from the 2016 to 2022 seasons.</li>"
+        "<li>Every choice was made on seasons before 2023.</li>"
+        f"<li>It was then frozen and scored once on {final['games_scored']:,} games from "
+        "2023 to December 21, 2026.</li></ol>"
+        '<p class="note">It wasn’t a completely untouched test: two earlier, simpler '
+        "models had already been scored on those seasons.</p>",
+    )
+)
+
+st.subheader("Log loss: how good are the chances?")
+scores = sorted(final["overall"].items(), key=lambda item: item[1]["log_loss"])
+main_gain = final["main_comparison_chosen_vs_original_elo"]
+st.html(
+    draw_panel(
+        "<p>Log loss scores the win chances, not only the picks. Being confident and wrong "
+        "costs the most. <strong>Lower is better</strong>, and calling every game 50–50 "
+        "scores 0.693.</p>",
+        draw_table(
+            ["2023 to 2026", "Log loss", "Winners picked"],
+            [(NAMES[name], f"{s['log_loss']:.4f}", f"{s['accuracy']:.1%}") for name, s in scores],
+        ),
+        f"<p>The main model’s gain over results only was {show_range(main_gain)}. It was "
+        "chosen before this test, so it stays the main model even though the "
+        "injury-focused one scored almost the same.</p>",
+    )
+)
+
+st.subheader("Calibration: does 70% mean 70%?")
+points = pd.DataFrame(
+    [
+        {"Source": label, "Group": row["group"], "Games": row["games"],
+         CHANCE: 100 * row["predicted"], "place": 100 * row["predicted"] + shift, ACTUAL: 100 * row["actual"],
+         "low": 100 * row["low"], "high": 100 * row["high"]}
+        for key, label, shift in [("model", "Model", -0.4), ("market", "Betting market", 0.4)]
+        for row in later["calibration"][key]
+    ]
+)  # fmt: skip
+source = alt.Color(
+    "Source:N", sort=["Model", "Betting market"],
+    scale=alt.Scale(domain=["Model", "Betting market"], range=["#338ced", "#e76624"]),
+    legend=alt.Legend(orient="top", title=None),
+)  # fmt: skip
+y_scale = alt.Scale(domain=[45, 95], zero=False)
+x = alt.X(f"{CHANCE}:Q", title=CHANCE_TITLE, scale=alt.Scale(domain=[50, 90]))
+perfect = (
+    alt.Chart(pd.DataFrame({CHANCE: [50, 90], ACTUAL: [50, 90]}))
+    .mark_line(color="#808080", strokeWidth=1)
+    .encode(x=x, y=alt.Y(f"{ACTUAL}:Q", title=ACTUAL_TITLE, scale=y_scale))
+)
+chart = alt.Chart(points).encode(
+    x=alt.X("place:Q", title=CHANCE_TITLE, scale=alt.Scale(domain=[50, 90])), color=source
+)
+ranges = chart.mark_rule(strokeWidth=2).encode(
+    y=alt.Y("low:Q", title=ACTUAL_TITLE, scale=y_scale), y2="high:Q"
+)
+dots = chart.mark_point(size=110, filled=True, opacity=1).encode(
+    y=alt.Y(f"{ACTUAL}:Q", title=ACTUAL_TITLE, scale=y_scale),
+    shape=alt.Shape("Source:N", sort=["Model", "Betting market"],
+                    scale=alt.Scale(domain=["Model", "Betting market"], range=["circle", "square"])),
+    tooltip=["Source", "Group", "Games", alt.Tooltip(CHANCE, title="Predicted (%)", format=".1f"),
+             alt.Tooltip(ACTUAL, title="Won (%)", format=".1f")],
+)  # fmt: skip
+st.write(
+    "If the chances are right, the marks sit on the gray line. The vertical lines "
+    "show 95% ranges, and all of the model's reach the gray line. Marks are moved "
+    "slightly sideways so they don't overlap."
+)
+st.altair_chart((perfect + ranges + dots).properties(height=380), width="stretch")
+with st.expander("Show these numbers as a table"):
+    st.html(
+        draw_panel(
+            draw_table(
+                ["Source", "Favorite's chance", "Games", "Predicted", "Won"],
+                [
+                    (row["Source"], row["Group"].replace("-", "–"), row["Games"],
+                     f"{row[CHANCE]:.1f}%", f"{row[ACTUAL]:.1f}%")
+                    for row in points.to_dict("records")
+                ],
+                (0, 1),
+            )  # fmt: skip
+        )
+    )
+
+st.subheader("Compared with the betting market")
+st.html(
+    draw_panel(
+        "<p>The market was the better forecaster in both periods, though the 2023 to 2026 "
+        "gap could be chance.</p>",
+        draw_table(
+            ["Seasons", "Games", "Model log loss", "Market log loss"],
+            [
+                (one_line(name), f"{p['games']:,}", f"{p['model']['log_loss']:.4f}",
+                 f"{p['market']['log_loss']:.4f}")
+                for name, p in [("2018–2022", earlier), ("2023–2026", later)]
+            ],
+        ),  # fmt: skip
+        f"<p>Mixing {blend['model_share']:.0%} model with {1 - blend['model_share']:.0%} market "
+        "was the best blend on 2018 to 2022. On 2023 to 2026 its gain over the market alone was "
+        f"{show_range(blend['gain_over_market_2023_2026'])}, which is effectively nothing.</p>"
+        "<p><strong>This isn’t betting advice.</strong> Nothing here shows that anyone could "
+        "make money betting.</p>",
+    )
+)
+
+st.subheader("Known limits")
+st.html(
+    draw_panel(
+        "<ul><li>It doesn’t know when a team plans to rest its starters, which is common in "
+        "the last week of the season.</li>"
+        "<li>Weather is left out, because the past data only has conditions recorded during "
+        "games.</li>"
+        "<li>Starting quarterbacks can change after a pick is logged.</li>"
+        "<li>The weight on defense points the wrong way. It is small, and probably overlaps "
+        "with past results.</li>"
+        "<li>For 2025 and 2026, the injury data doesn’t say when it was posted, so some of it "
+        "may have come after kickoff.</li>"
+        "<li>In 2018 to 2022, 13 of 2,735 listed starting quarterbacks weren’t the first to "
+        "play, so a few of those test predictions used information from after kickoff.</li></ul>",
+    )
+)

@@ -24,7 +24,11 @@ One test downloads real play-by-play data, so the tests need the internet.
 streamlit run app.py
 ```
 
-It opens on this week's picks. It only reads saved predictions and final scores.
+It opens on this week's picks, with pages for the track record, ratings and how it
+works. It only reads saved files and final scores.
+
+`python -m scripts.save_ratings` updates the Ratings page. Run it once a week, after
+Monday's game.
 
 ## Live predictions
 
