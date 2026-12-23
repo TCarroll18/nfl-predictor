@@ -2,7 +2,7 @@
 
 from html import escape
 
-from src.lines import GAPS, find_share
+from src.lines import GAP_LABELS, GAPS, compare_shares, find_share
 from src.signals import BREAK_EVEN
 from src.style import Html, draw_panel, draw_table
 
@@ -35,6 +35,26 @@ def describe_share(share, break_even=False):
     ]
 
 
+def draw_difference(strong, toss_up):
+    """Say whether Strong picks did better than Toss-ups."""
+    difference = compare_shares(strong, toss_up)
+    if difference is None:
+        return "<p>Strong and Toss-up can be compared once both have results.</p>"
+    if difference["too_early"]:
+        verdict = "Too early to judge"
+    elif difference["low"] > 0:
+        verdict = "Strong did better, by more than luck alone would usually give"
+    elif difference["high"] < 0:
+        verdict = "Strong did worse, by more than luck alone would usually give"
+    else:
+        verdict = "No clear difference"
+    gap, low, high = (100 * difference[name] for name in ["gap", "low", "high"])
+    return (
+        f"<p><strong>Strong compared with Toss-up: {gap:+.1f} percentage points</strong> "
+        f"(95% range {low:+.0f} to {high:+.0f}). {verdict}.</p>"
+    )
+
+
 def write_record(record):
     return f"{record['wins']}-{record['losses']}-{record['pushes']}"
 
@@ -61,8 +81,8 @@ def draw_summaries(right, wrong, spread, total):
 # --- One section each ----------------------------------------------------------
 
 
-def draw_winner(live):
-    """How often our pick won, beside the betting favorite in the same games."""
+def draw_winner(live, labels):
+    """How often our pick won, beside the betting favorite, and by confidence."""
     wrong = live["games"] - live["right"]
     rows = [
         ("Our picks, all games", f"{live['right']}-{wrong}",
@@ -78,6 +98,16 @@ def draw_winner(live):
     parts = [draw_table(["Who", "Right-wrong", "How often right"], rows, (0, 1, 2))]
     if live["ties"]:
         parts.append(f"<p>Ties, which count for neither: {live['ties']}</p>")
+    rows = []
+    for label, share in labels.items():
+        right = round((share["rate"] or 0) * share["games"])
+        rows.append((label, f"{right}-{share['games'] - right}",
+                     join_lines(*describe_share(share))))  # fmt: skip
+    parts += [
+        "<h4>By confidence</h4>",
+        draw_table(["Label", "Right-wrong", "How often right"], rows, (0, 1, 2)),
+        draw_difference(labels["Strong"], labels["Toss-up"]),
+    ]
     return draw_panel(*parts)
 
 
@@ -93,17 +123,20 @@ def draw_against_market(summary, is_live=True):
         )
     else:
         accuracy = "<p>No finished games had a line when we logged them.</p>"
-    groups = {"All games": summary["record"]} | {gap: summary["by_gap"][gap] for gap in GAPS}
+    groups = [("All games", summary["record"])]
+    groups += [(join_lines(GAP_LABELS[gap], gap), summary["by_gap"][gap]) for gap in GAPS]
     rows = [
         (name, write_record(record), join_lines(*describe_share(record, break_even=True)))
-        for name, record in groups.items()
+        for name, record in groups
     ]
     parts = [
         "<h4>Accuracy</h4>",
         accuracy,
-        "<h4>Against the line, by how far we were from it</h4>",
-        draw_table(["Gap", "Win-loss-push", "How often we won"], rows, (0, 1, 2)),
-        f'<p class="note">A win means the result landed on our side of the line {line}. '
+        "<h4>Against the line, by confidence</h4>",
+        draw_table(["Label and gap", "Win-loss-push", "How often we won"], rows, (0, 1, 2)),
+        draw_difference(summary["by_gap"][GAPS[2]], summary["by_gap"][GAPS[0]]),
+        '<p class="note">The label is how far our number was from the market’s. '
+        f"A win means the result landed on our side of the line {line}. "
         f"Pushes are left out of the percentage. {BREAK_EVEN:.1%} is the break-even rate at "
         "standard −110 odds. With several groups, one can look good or bad by luck.</p>",
     ]
@@ -162,7 +195,7 @@ def describe_line(row, home, away):
     return join_lines(
         ours,
         f"Market: {write(row['line'])}",
-        f"Our side: {side}" if row["result"] else "On the line, so no side",
+        f"Our side: {side} ({GAP_LABELS[row['gap']]})" if row["result"] else "On the line, so no side",
         RESULTS.get(row["result"], ""),
     )
 
@@ -177,7 +210,8 @@ def draw_finished(picks, games):
             (
                 f"{pick.kickoff:%b} {pick.kickoff.day}",
                 join_lines(f"{away} {pick.score[0]}", f"{home} {pick.score[1]}"),
-                join_lines(f"{pick.pick.nick} {pick.pick.chance}%", PICK_RESULTS[pick.result]),
+                join_lines(f"{pick.pick.nick} {pick.pick.chance}%", pick.confidence,
+                           PICK_RESULTS[pick.result]),
                 describe_line(found.get((pick.game_id, "spread")), home, away),
                 describe_line(found.get((pick.game_id, "total")), home, away),
             )

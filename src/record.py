@@ -6,6 +6,7 @@ It counts the picks already made. Nothing is predicted or chosen here.
 import pandas as pd
 
 from src.evaluate import games_to_score, home_wins, win_rate_range
+from src.lines import find_share
 from src.market import MARKET, MODEL
 from src.picks import confidence_label, picks_for_week
 
@@ -39,6 +40,15 @@ def count_live(picks):
         # The favorite won if the model agreed and was right, or neither.
         "market_right": sum((id(p) in right) != p.disagrees for p in with_favorite),
         "model_right_same_games": sum(id(p) in right for p in with_favorite),
+    }
+
+
+def count_live_labels(picks):
+    """Right and wrong live picks for each confidence label. Ties count for neither."""
+    results = [(pick.confidence, pick.result) for pick in picks]
+    return {
+        label: find_share(results.count((label, "right")), results.count((label, "wrong")))
+        for label in LABELS
     }
 
 

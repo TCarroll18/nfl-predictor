@@ -189,7 +189,7 @@ Records are wins-losses-pushes, and pushes are left out of the percentage.
 The ranges are 95% ranges. At standard -110 odds, 52.4% is needed to break even. No
 group's range is entirely above that, and wider gaps didn't do better, so there is no
 sign that our numbers beat the market's. The Track record page shows the same results
-for live games, using the line saved with each prediction, plus how the line moved.
+for live games, with the groups labeled Toss-up, Lean and Strong, using the line saved with each prediction, plus how the line moved.
 
 ```
 python -m scripts.compare_stage8          # 2018-2022: check the rule and freeze
