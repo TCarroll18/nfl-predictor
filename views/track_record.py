@@ -3,27 +3,31 @@
 import pandas as pd
 import streamlit as st
 
-from src.record import (
-    FEW_GAMES,
-    count_by_label,
-    count_live,
-    count_past,
-    finished_live_picks,
+from src.lines import list_live_games, summarize
+from src.record import count_by_label, count_live, count_past, finished_live_picks
+from src.record_cards import (
+    draw_against_market,
+    draw_finished,
+    draw_summaries,
+    draw_winner,
 )
 from src.style import draw_panel, draw_table
 from views.common import (
     FOLDER,
+    load_finished_or_warn,
     load_log,
-    load_scores_or_warn,
+    load_score_log,
     read_json,
     show_last_updated,
 )
 
 log = load_log()
 teams = read_json("outputs/teams.json")
-scores = {}
+results = {}
 for season in sorted(log["season"].unique()):
-    scores |= load_scores_or_warn(int(season))
+    results |= load_finished_or_warn(int(season))
+scores = {game: tuple(result["score"]) for game, result in results.items()}
+final_lines = {game: (result["spread"], result["total"]) for game, result in results.items()}
 
 st.title("Track record")
 show_last_updated()
@@ -42,34 +46,18 @@ if not finished:
         )
     )
 else:
+    games = list_live_games(log, load_score_log(), scores, final_lines)
+    spread, total = [summarize(games[games["what"] == what]) for what in ["spread", "total"]]
     live = count_live(finished)
-    parts = [
-        f'<p class="big">{live["right"]} right, {live["games"] - live["right"]} wrong</p>'
-    ]
-    if live["ties"]:
-        parts.append(f"<p>Ties, which count for neither: {live['ties']}</p>")
-    if live["market_games"]:
-        parts.append(
-            f"<p>In the {live['market_games']} games with a betting favorite, the "
-            f"favorite won {live['market_right']} and the model was right in "
-            f"{live['model_right_same_games']}.</p>"
-        )
-    if live["games"] < FEW_GAMES:
-        parts.append(
-            f'<p class="note">With fewer than {FEW_GAMES} games, this is mostly luck.</p>'
-        )
-    words = {"right": "✓ Right", "wrong": "✗ Wrong", "tie": "Tie"}
-    rows = [
-        (
-            f"{pick.kickoff:%b} {pick.kickoff.day}",
-            f"{pick.away.nick} {pick.score[0]}, {pick.home.nick} {pick.score[1]}",
-            f"{pick.pick.nick} {pick.pick.chance}%",
-            words[pick.result],
-        )
-        for pick in finished
-    ]
-    parts.append(draw_table(["Date", "Final score", "Pick", "Result"], rows, (0, 1, 2)))
-    st.html(draw_panel(*parts))
+    st.html(draw_summaries(live["right"], live["games"] - live["right"], spread, total))
+    st.subheader("Live: winner")
+    st.html(draw_winner(live))
+    st.subheader("Live: spread")
+    st.html(draw_against_market(spread))
+    st.subheader("Live: total")
+    st.html(draw_against_market(total))
+    st.subheader("Every finished game")
+    st.html(draw_finished(finished, games))
 
 # --- Past seasons ---
 

@@ -13,6 +13,7 @@ from src.evaluate import betting_baseline
 from src.live import NO_FINAL_STATUS, predictions_that_count
 
 BIG_GAP = 10  # points between the model and the betting market
+BIG_TOTAL_GAP = 4  # points, as in the widest group on the Track record page
 
 POSITIONS = {
     "OL": "offensive line", "T": "offensive line", "G": "offensive line",
@@ -50,6 +51,7 @@ class Forecast:
     market_total: str
     margin_range: str
     total_range: str
+    total_gap: float  # points between our total and the market's, or None if no line
 
 
 @dataclass
@@ -240,6 +242,7 @@ def make_forecast(row, saved, home, away, home_is_pick):
         margin_range=f"{pick.nick} by {margin + reach:.0f} to {worst}",
         total_range=f"{max(0, total - saved['total_range']):.0f} to "
         f"{total + saved['total_range']:.0f} points",
+        total_gap=None if pd.isna(market_total) else round(abs(total - market_total), 6),
     )
 
 
@@ -353,6 +356,15 @@ def biggest_disagreements(picks):
     """Different winners first, then the widest gaps of 10 points or more."""
     chosen = [pick for pick in picks if pick.disagrees or pick.gap >= BIG_GAP]
     return sorted(chosen, key=lambda pick: (not pick.disagrees, -pick.gap))
+
+
+def biggest_total_gaps(picks):
+    """Totals more than 4 points from the market's, before rounding, widest first."""
+    chosen = [
+        pick for pick in picks
+        if pick.forecast and (pick.forecast.total_gap or 0) > BIG_TOTAL_GAP
+    ]  # fmt: skip
+    return sorted(chosen, key=lambda pick: -pick.forecast.total_gap)
 
 
 def most_confident(picks):

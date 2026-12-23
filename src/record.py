@@ -11,7 +11,6 @@ from src.picks import confidence_label, picks_for_week
 
 HOME = "Always home"
 LABELS = ["Toss-up", "Lean", "Confident", "Strong"]
-FEW_GAMES = 50  # below this, a record is mostly luck
 
 
 def finished_live_picks(log, teams, scores, now):

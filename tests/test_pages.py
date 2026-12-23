@@ -18,8 +18,10 @@ from views import common
 
 PAGES = ["picks", "track_record", "ratings", "how_it_works"]
 NO_SCORES = pl.DataFrame(
-    {"game_id": ["x"], "home_score": [None], "away_score": [None]},
-    schema={"game_id": pl.String, "home_score": pl.Float64, "away_score": pl.Float64},
+    {"game_id": ["x"], "home_score": [None], "away_score": [None],
+     "spread_line": [None], "total_line": [None]},
+    schema={"game_id": pl.String, "home_score": pl.Float64, "away_score": pl.Float64,
+            "spread_line": pl.Float64, "total_line": pl.Float64},
 )
 
 
@@ -63,11 +65,19 @@ def test_no_internet_only_warns(monkeypatch):
 
 def test_track_record_shows_finished_live_games(monkeypatch):
     schedule = pl.DataFrame(
-        {"game_id": ["2026_16_HOU_PHI"], "home_score": [10.0], "away_score": [20.0]}
+        {"game_id": ["2026_16_HOU_PHI"], "home_score": [10.0], "away_score": [20.0],
+         "spread_line": [-7.5], "total_line": [36.0]}
     )
     text = page_text(open_page("track_record", monkeypatch, schedule))
-    assert "1 right, 0 wrong" in text and "mostly luck" in text
-    assert "Texans 20, Eagles 10" in text
+    # The Texans won by 10. We had them by 5.1 against a line of 7, so our side lost.
+    # The total was 30. We had 42.3 against 35.5, so our side, the over, lost too.
+    for words in ["Winner", "Spread", "Total", "1-0", "0-1-0", "Too early to judge",
+                  "Texans 20<br>Eagles 10", "Our side: Eagles<br>✗ Loss",
+                  "Our side: Over<br>✗ Loss", "break-even 52.4%",
+                  "0 toward us, 1 away, 0 unchanged",
+                  "1 toward us, 0 away, 0 unchanged"]:  # fmt: skip
+        assert words in text, words
+    assert "recommend" not in text.lower()
 
 
 def test_live_record_counts_ties_for_neither_and_scores_the_favorite():
@@ -152,12 +162,14 @@ def test_chart_columns_have_names_vega_can_read(monkeypatch):
 
 def test_saved_scores_are_used_without_internet(monkeypatch):
     real = common.read_json
-    saved = {"2026_16_HOU_PHI": [20, 10], "2025_01_DAL_PHI": [20, 24]}
+    lines = {"spread": -7.5, "total": None}
+    saved = {"2026_16_HOU_PHI": {"score": [20, 10]} | lines,
+             "2025_01_DAL_PHI": {"score": [20, 24]} | lines}  # fmt: skip
     monkeypatch.setattr(
         common, "read_json", lambda name: saved if "final_scores" in name else real(name)
     )
     text = page_text(open_page("track_record", monkeypatch, ConnectionError("offline")))
-    assert "1 right, 0 wrong" in text
+    assert "1-0" in text and "Texans 20<br>Eagles 10" in text
 
 
 @pytest.mark.parametrize("page", ["track_record", "ratings"])
@@ -169,6 +181,15 @@ def test_last_updated_is_shown_in_eastern_time(page, monkeypatch):
     )
     app = open_page(page, monkeypatch)
     assert "Last updated: Wednesday, December 23 at 7:09 PM ET" in [c.value for c in app.caption]
+
+
+def test_total_gaps_filter_opens(monkeypatch):
+    app = open_page("picks", monkeypatch)
+    app.segmented_control[0].set_value("Biggest total gaps").run()
+    assert not app.exception
+    text = page_text(app)
+    assert "more than 4 points from the betting market" in text
+    assert 'class="card"' in text or "None this week." in text
 
 
 def test_picks_page_shows_one_status_instead_of_last_updated(monkeypatch):

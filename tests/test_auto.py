@@ -1,14 +1,15 @@
 """Tests for automatic runs: QB corrections, waiting, and showing failures."""
 
+import json
 from pathlib import Path
 
 import pandas as pd
+import polars as pl
 import pytest
 import yaml
 
-from scripts import predict_live
+from scripts import predict_live, save_final_scores
 from scripts.predict_live import check_nothing_newer_on_github, commit_and_push, git
-from scripts.save_final_scores import find_scores
 from src.live import (
     LiveDataError,
     NothingToLogYet,
@@ -223,11 +224,21 @@ def test_a_copy_behind_github_stops(repo):  # noqa: F811
 # --- The other files, and the workflow ---
 
 
-def test_only_finished_logged_games_are_saved():
+def test_only_finished_logged_games_are_saved(tmp_path, monkeypatch):
     schedule = pd.DataFrame(
-        {"game_id": ["x", "y", "z"], "away_score": [3.0, None, 7.0], "home_score": [0.0, None, 9.0]}
+        {"game_id": ["x", "y", "z"], "away_score": [3.0, None, 7.0], "home_score": [0.0, None, 9.0],
+         "spread_line": [-3.5, 1.0, 2.0], "total_line": [None, 40.0, 41.0]}
+    )  # fmt: skip
+    log = tmp_path / "log.csv"
+    pd.DataFrame({"game_id": ["x", "y"], "season": 2026}).to_csv(log, index=False)
+    monkeypatch.setattr(save_final_scores, "LOG", log)
+    monkeypatch.setattr(save_final_scores, "FINAL_SCORES", tmp_path / "scores.json")
+    monkeypatch.setattr(
+        save_final_scores.nfl, "load_schedules", lambda seasons: pl.from_pandas(schedule)
     )
-    assert find_scores(pd.DataFrame({"game_id": ["x", "y"]}), schedule) == {"x": [3, 0]}
+    save_final_scores.main()
+    saved = json.loads((tmp_path / "scores.json").read_text())
+    assert saved == {"x": {"score": [3, 0], "spread": -3.5, "total": None}}
 
 
 def test_workflow_safeguards():
