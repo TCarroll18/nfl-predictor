@@ -27,6 +27,8 @@ learn and to show employers, so I need to be able to explain every part of it.
 - Betting lines are only a benchmark, never a model input.
 - All choices between features, models and settings, in every stage, use seasons
   before 2023. Results from 2023–2026 are reported, never used to choose.
+- From stage 3 on, a new model must beat the best earlier model on pre-2023
+  seasons, including original Elo, not just a refitted version of it.
 
 ## Roadmap
 1. Elo ratings: home win probability for every game

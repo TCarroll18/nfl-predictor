@@ -1,0 +1,148 @@
+{
+  "last_game_date": "2026-12-21",
+  "games_predicted": 1079,
+  "games_scored": 1046,
+  "elo_settings": {
+    "k": 20,
+    "home_advantage": 30,
+    "use_margin": true,
+    "season_reset": 0.33
+  },
+  "epa_settings": {
+    "measure": "off_def",
+    "drop_lopsided": false,
+    "update_weight": 0.15,
+    "season_reset": 0.33,
+    "adjust_for_opponent": false,
+    "earned_its_place": true
+  },
+  "overall": {
+    "Home team": {
+      "log_loss": 0.6898033663952433,
+      "accuracy": 0.5420650095602294
+    },
+    "Original Elo": {
+      "log_loss": 0.628240755667044,
+      "accuracy": 0.6472275334608031
+    },
+    "Elo, logistic": {
+      "log_loss": 0.628518847065093,
+      "accuracy": 0.641491395793499
+    },
+    "Elo + EPA": {
+      "log_loss": 0.6289860663526295,
+      "accuracy": 0.6520076481835564
+    },
+    "Betting favorite": {
+      "log_loss": 0.6085952712628101,
+      "accuracy": 0.6768642447418738
+    }
+  },
+  "elo_epa_minus_original_elo_log_loss": {
+    "difference": 0.0007453106855857958,
+    "low": -0.005480142938157858,
+    "high": 0.007334935873917466
+  },
+  "by_season": {
+    "2023": {
+      "games_scored": 279,
+      "methods": {
+        "Home team": {
+          "log_loss": 0.6847424745592186,
+          "accuracy": 0.5663082437275986
+        },
+        "Original Elo": {
+          "log_loss": 0.6582620246698727,
+          "accuracy": 0.6129032258064516
+        },
+        "Elo, logistic": {
+          "log_loss": 0.6562146486362876,
+          "accuracy": 0.6129032258064516
+        },
+        "Elo + EPA": {
+          "log_loss": 0.658397309967516,
+          "accuracy": 0.6236559139784946
+        },
+        "Betting favorite": {
+          "log_loss": 0.6258421892366999,
+          "accuracy": 0.6702508960573477
+        }
+      }
+    },
+    "2024": {
+      "games_scored": 278,
+      "methods": {
+        "Home team": {
+          "log_loss": 0.6910754736698338,
+          "accuracy": 0.5359712230215827
+        },
+        "Original Elo": {
+          "log_loss": 0.6054529627201216,
+          "accuracy": 0.6942446043165468
+        },
+        "Elo, logistic": {
+          "log_loss": 0.6071122236873165,
+          "accuracy": 0.6726618705035972
+        },
+        "Elo + EPA": {
+          "log_loss": 0.5994747891647686,
+          "accuracy": 0.6906474820143885
+        },
+        "Betting favorite": {
+          "log_loss": 0.5857556316739865,
+          "accuracy": 0.7158273381294964
+        }
+      }
+    },
+    "2025": {
+      "games_scored": 276,
+      "methods": {
+        "Home team": {
+          "log_loss": 0.6910210594237014,
+          "accuracy": 0.5362318840579711
+        },
+        "Original Elo": {
+          "log_loss": 0.6369314574255903,
+          "accuracy": 0.644927536231884
+        },
+        "Elo, logistic": {
+          "log_loss": 0.6368603844449464,
+          "accuracy": 0.644927536231884
+        },
+        "Elo + EPA": {
+          "log_loss": 0.6418160528915496,
+          "accuracy": 0.6376811594202898
+        },
+        "Betting favorite": {
+          "log_loss": 0.6090402737171153,
+          "accuracy": 0.6557971014492754
+        }
+      }
+    },
+    "2026": {
+      "games_scored": 213,
+      "methods": {
+        "Home team": {
+          "log_loss": 0.6931942571185306,
+          "accuracy": 0.5258215962441315
+        },
+        "Original Elo": {
+          "log_loss": 0.6073977448787635,
+          "accuracy": 0.6338028169014085
+        },
+        "Elo, logistic": {
+          "log_loss": 0.6093716561910046,
+          "accuracy": 0.6338028169014085
+        },
+        "Elo + EPA": {
+          "log_loss": 0.6123537743569963,
+          "accuracy": 0.6572769953051644
+        },
+        "Betting favorite": {
+          "log_loss": 0.6152370976176902,
+          "accuracy": 0.6619718309859155
+        }
+      }
+    }
+  }
+}
