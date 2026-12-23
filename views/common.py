@@ -7,8 +7,8 @@ import nflreadpy as nfl
 import pandas as pd
 import streamlit as st
 
-from src.cards import clock
 from src.live_scores import SCORE_LOG, scores_that_count
+from src.status import draw_status, long_time, read_schedule
 
 FOLDER = Path(__file__).parent.parent
 
@@ -57,5 +57,12 @@ def show_last_updated():
     """Show when the last automatic run finished with no problems."""
     finished = read_json("predictions/last_run.json").get("finished_at_utc")
     if finished:
-        time = pd.Timestamp(finished).tz_convert("America/New_York")
-        st.caption(f"Last updated: {time:%A, %B} {time.day} at {clock(time)}")
+        st.caption(f"Last updated: {long_time(pd.Timestamp(finished))}")
+
+
+def show_status():
+    """Show when injuries and QBs were checked, and when the next update is due."""
+    workflow = FOLDER / ".github" / "workflows" / "update.yml"
+    schedule = read_schedule(workflow.read_text()) if workflow.exists() else []
+    last_run = read_json("predictions/last_run.json")
+    st.html(draw_status(last_run, schedule, pd.Timestamp.now(tz="UTC")))

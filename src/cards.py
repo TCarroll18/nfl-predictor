@@ -2,13 +2,10 @@
 
 from html import escape
 
+from src.status import clock
 from src.style import CSS
 
 MOST_MISSING = 5  # players listed per team
-
-
-def clock(time):
-    return f"{time.hour % 12 or 12}:{time:%M %p} ET"
 
 
 def points(count):
