@@ -183,6 +183,15 @@ def test_last_updated_is_shown_in_eastern_time(page, monkeypatch):
     assert "Last updated: Wednesday, December 23 at 7:09 PM ET" in [c.value for c in app.caption]
 
 
+def test_total_gaps_filter_opens(monkeypatch):
+    app = open_page("picks", monkeypatch)
+    app.segmented_control[0].set_value("Biggest total gaps").run()
+    assert not app.exception
+    text = page_text(app)
+    assert "more than 4 points from the betting market" in text
+    assert 'class="card"' in text or "None this week." in text
+
+
 def test_picks_page_shows_one_status_instead_of_last_updated(monkeypatch):
     app = open_page("picks", monkeypatch)
     text = page_text(app)
