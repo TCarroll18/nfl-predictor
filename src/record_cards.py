@@ -81,9 +81,10 @@ def draw_winner(live):
     return draw_panel(*parts)
 
 
-def draw_against_market(summary):
-    """Accuracy, record against the line, gap sizes and line movement."""
+def draw_against_market(summary, is_live=True):
+    """Accuracy, record against the line, gap sizes and, for live games, line movement."""
     miss, move = summary["miss"], summary["movement"]
+    line = "saved with our prediction" if is_live else "in the data"
     if miss["games"]:
         accuracy = (
             f"<p>On average we missed by <strong>{miss['ours']:.1f} points</strong>, and the "
@@ -97,23 +98,41 @@ def draw_against_market(summary):
         (name, write_record(record), join_lines(*describe_share(record, break_even=True)))
         for name, record in groups.items()
     ]
+    parts = [
+        "<h4>Accuracy</h4>",
+        accuracy,
+        "<h4>Against the line, by how far we were from it</h4>",
+        draw_table(["Gap", "Win-loss-push", "How often we won"], rows, (0, 1, 2)),
+        f'<p class="note">A win means the result landed on our side of the line {line}. '
+        f"Pushes are left out of the percentage. {BREAK_EVEN:.1%} is the break-even rate at "
+        "standard −110 odds. With several groups, one can look good or bad by luck.</p>",
+    ]
+    if not is_live:
+        return draw_panel(*parts)
     movement = [
         (f"{move['toward']} toward us, {move['away']} away, {move['unchanged']} unchanged",
          join_lines(*describe_share(move)))
     ]  # fmt: skip
     return draw_panel(
-        "<h4>Accuracy</h4>",
-        accuracy,
-        "<h4>Against the line, by how far we were from it</h4>",
-        draw_table(["Gap", "Win-loss-push", "How often we won"], rows, (0, 1, 2)),
-        f'<p class="note">A win means the result landed on our side of the line saved with '
-        f"our prediction. Pushes are left out of the percentage. {BREAK_EVEN:.1%} is the "
-        "break-even rate at standard −110 odds. With several groups, one can look good or "
-        "bad by luck.</p>",
+        *parts,
         "<h4>Line movement after we logged it</h4>",
         draw_table(["Final line", "Toward us, when it moved"], movement, (0, 1)),
         f'<p class="note">{FINAL_LINE_NOTE}</p>',
     )
+
+
+def draw_past_winners(total, seasons):
+    """The share of winners picked each season, by us and by two simple rules."""
+    rows = []
+    for row in [*seasons, total | {"season": "All"}]:
+        cells = [row["season"], f"{row['games']:,}"]
+        for who in ["model", "market", "home"]:
+            right = round(row[who] * row["games"])
+            share = find_share(right, row["games"] - right)
+            cells.append(join_lines(f"{share['rate']:.1%}",
+                                    f"{share['low']:.0%} to {share['high']:.0%}"))  # fmt: skip
+        rows.append(cells)
+    return draw_table(["Season", "Games", "Model", "Betting favorite", "Home team"], rows)
 
 
 # --- Every finished game -------------------------------------------------------

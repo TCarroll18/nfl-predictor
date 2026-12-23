@@ -1,0 +1,122 @@
+{
+ "last_game_date": "2026-12-21",
+ "code_commit": "143671d5b0193c0400c0748cab976dd1f0eb8e3a",
+ "spread": {
+  "miss": {
+   "games": 1079,
+   "ours": 9.893394928437248,
+   "market": 9.69416126042632
+  },
+  "record": {
+   "wins": 536,
+   "losses": 517,
+   "pushes": 26,
+   "games": 1053,
+   "rate": 0.5090218423551757,
+   "low": 0.4788485327742639,
+   "high": 0.5391295634702443,
+   "too_early": false
+  },
+  "by_gap": {
+   "Under 2 points": {
+    "wins": 302,
+    "losses": 297,
+    "pushes": 17,
+    "games": 599,
+    "rate": 0.5041736227045075,
+    "low": 0.46423448011709123,
+    "high": 0.544059572582656,
+    "too_early": false
+   },
+   "2 to 4 points": {
+    "wins": 175,
+    "losses": 160,
+    "pushes": 8,
+    "games": 335,
+    "rate": 0.5223880597014925,
+    "low": 0.468948293172423,
+    "high": 0.5753201791757183,
+    "too_early": false
+   },
+   "More than 4 points": {
+    "wins": 59,
+    "losses": 60,
+    "pushes": 1,
+    "games": 119,
+    "rate": 0.4957983193277311,
+    "low": 0.4075121652496596,
+    "high": 0.5843472699905197,
+    "too_early": false
+   }
+  },
+  "movement": {
+   "toward": 0,
+   "away": 0,
+   "unchanged": 0,
+   "games": 0,
+   "rate": null,
+   "low": null,
+   "high": null,
+   "too_early": true
+  }
+ },
+ "total": {
+  "miss": {
+   "games": 1079,
+   "ours": 10.537746687246752,
+   "market": 10.175625579240037
+  },
+  "record": {
+   "wins": 544,
+   "losses": 528,
+   "pushes": 7,
+   "games": 1072,
+   "rate": 0.5074626865671642,
+   "low": 0.47756132856465455,
+   "high": 0.5373107492579542,
+   "too_early": false
+  },
+  "by_gap": {
+   "Under 2 points": {
+    "wins": 288,
+    "losses": 248,
+    "pushes": 6,
+    "games": 536,
+    "rate": 0.5373134328358209,
+    "low": 0.4949860083752441,
+    "high": 0.5791098004694245,
+    "too_early": false
+   },
+   "2 to 4 points": {
+    "wins": 147,
+    "losses": 170,
+    "pushes": 0,
+    "games": 317,
+    "rate": 0.4637223974763407,
+    "low": 0.4095874706143253,
+    "high": 0.5187260647875677,
+    "too_early": false
+   },
+   "More than 4 points": {
+    "wins": 109,
+    "losses": 110,
+    "pushes": 1,
+    "games": 219,
+    "rate": 0.4977168949771689,
+    "low": 0.4321079525849644,
+    "high": 0.5634045549540228,
+    "too_early": false
+   }
+  },
+  "movement": {
+   "toward": 0,
+   "away": 0,
+   "unchanged": 0,
+   "games": 0,
+   "rate": null,
+   "low": null,
+   "high": null,
+   "too_early": true
+  }
+ }
+}
