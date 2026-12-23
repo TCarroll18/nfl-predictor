@@ -7,6 +7,7 @@ import pytest
 from scripts import run_stage5_test as final_test
 from scripts.run_stage5_test import (
     BETTING,
+    CHALLENGER,
     CHOSEN,
     DEFAULT,
     ELO,
@@ -79,6 +80,10 @@ def test_better_predictions_give_a_gain_above_zero(games):
     assert gap["low"] > 0
     assert gap["gain"] == pytest.approx(np.log(0.9 / 0.5))
     assert set(report["overall"]) == set(METHODS)
+    assert set(report["secondary_comparisons"]) == {
+        f"chosen_vs_{name}" for name in [DEFAULT, CHALLENGER, BETTING]
+    }
+    assert report["secondary_comparisons"][f"chosen_vs_{DEFAULT}"] == gap
 
 
 def test_the_final_test_only_runs_once(tmp_path, monkeypatch):

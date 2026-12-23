@@ -33,6 +33,9 @@ learn and to show employers, so I need to be able to explain every part of it.
   2018–2022, it has a lower average log loss, wins at least 4 of 5 seasons, and
   the 95% bootstrap range for its gain excludes zero. If several pass, take the
   lowest log loss. The stage 4 challenger stays a challenger.
+- Stage 5 chose model (a), logistic regression with all seven inputs, on
+  2018–2022. It stays the chosen model whatever the final test on 2023–2026
+  shows. That test runs once, and no model is changed because of it.
 - Don't score 2023–2026 again until the final model is chosen, after the model
   comparison stage (stage 5).
 

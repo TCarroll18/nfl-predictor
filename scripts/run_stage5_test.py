@@ -50,6 +50,8 @@ NOTES = [
     "The 2025-2026 injury data has no update times, so it can't be confirmed that "
     "those statuses were posted before kickoff. This affects the chosen model and "
     "the challenger.",
+    "16 of the 2,158 team-games have no injury report. For those, the missing-player "
+    "input uses only the reserve lists.",
     "2026 is a partial season, through December 21.",
 ]
 
@@ -137,7 +139,10 @@ def build_report(scored):
     return {
         "games_scored": len(scored),
         "main_comparison_chosen_vs_original_elo": compare_losses(scored, CHOSEN, ELO),
-        "chosen_vs_default": compare_losses(scored, CHOSEN, DEFAULT),
+        "secondary_comparisons": {
+            f"chosen_vs_{name}": compare_losses(scored, CHOSEN, name)
+            for name in [DEFAULT, CHALLENGER, BETTING]
+        },
         "overall": {name: score(scored[name], scored) for name in METHODS},
         "by_season": {
             str(season): {
@@ -161,14 +166,14 @@ def show(report):
         print(f"\n{season} ({values['games_scored']} games):")
         print(pd.DataFrame(values["methods"]).T.round(4).to_string())
     print("\nLog loss gain for the chosen model (above zero is better):")
-    for label, key in [
-        ("vs. original Elo (main comparison)", "main_comparison_chosen_vs_original_elo"),
-        ("vs. default", "chosen_vs_default"),
-    ]:
-        gap = report[key]
+    gaps = {"MAIN: vs. original Elo": report["main_comparison_chosen_vs_original_elo"]}
+    gaps |= report["secondary_comparisons"]
+    for label, gap in gaps.items():
         print(f"  {label}: {gap['gain']:+.4f} ({gap['low']:+.4f} to {gap['high']:+.4f})")
-    print("\nCalibration of the chosen model, by the favorite's chance:")
-    print(pd.DataFrame(report["calibration"][CHOSEN]).round(3).to_string(index=False))
+    print("\nCalibration, by the favorite's chance:")
+    for name, table in report["calibration"].items():
+        print(f"  {name}")
+        print(pd.DataFrame(table).round(3).to_string(index=False))
 
 
 def rehearse():
