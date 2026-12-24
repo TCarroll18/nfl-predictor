@@ -82,6 +82,30 @@ learn and to show employers, so I need to be able to explain every part of it.
   break-even rate at -110 odds.
 - The 2023–2026 backtest against the line uses these same rules and the saved stage 8
   test predictions. It runs once, is labeled a backtest, and nothing is tuned to it.
+- Stage 10 projects player stats. It is separate from the win, margin and total models,
+  which never use it. It may use our saved wind forecasts and our own spread and total,
+  an exception to the rule that forecasts aren't used in models. Prop lines and prices
+  are a benchmark, never an input.
+- Every stage 10 choice uses seasons before 2023. Its test on 2023 and later runs once,
+  after everything is frozen, committed and approved. Until then no projection for 2023
+  or later is scored, including live ones.
+- A stage 10 market passes only if, on 2018–2022, its average miss is lower than both the
+  average and the median of the player's last 8 games. Against each, it must win at least
+  4 of 5 seasons, with a 95% bootstrap range for its gain that excludes zero. The bootstrap
+  draws whole games. A failed market is left off the Player props page, which says why.
+- Only the main group counts toward that: at least 4 earlier games, and a last-8 average of
+  8+ carries (RB) or 4+ targets (WR/TE), or the starting QB. Players who didn't play are
+  left out.
+- The expanded role group is players below that cutoff who move into a starting spot
+  because a teammate ahead of them on the depth chart is Out, Doubtful or on reserve, using
+  only pre-kickoff information. It is reported separately and never counts toward the rule.
+- In past games, stage 10's starting QB is the first to drop back. Live, it is the QB in the
+  logged pick.
+- A stage 10 matchup idea is kept only if, added to what was kept before it, it lowers the
+  average miss on 2018–2022, wins at least 4 of 5 seasons, and its 95% range excludes zero.
+- Don't show a chance of going over a prop line until it has been tested on real lines.
+- Prop lines, their prices and the API key never go in this repo or a workflow's output.
+  The workflow may commit the public props files.
 - Don't score 2023–2026 again until the final model is chosen, after the model
   comparison stage (stage 5).
 
@@ -101,3 +125,4 @@ learn and to show employers, so I need to be able to explain every part of it.
 7. Streamlit dashboard, with predictions logged before kickoff
 8. Predicted margin, total and score, compared with the betting lines
 9. Tracked signals: four ideas about where the betting market might be off
+10. Player props: projections compared with lines saved before kickoff
