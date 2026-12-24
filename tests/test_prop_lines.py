@@ -302,6 +302,17 @@ def test_a_dry_run_still_checks_lines_without_the_private_repo(setup, monkeypatc
     assert setup[1]["calls"] == 1
 
 
+def test_a_refused_copy_leaves_an_empty_repo_which_does_not_count(setup, monkeypatch, tmp_path):
+    empty = tmp_path / "empty"
+    empty.mkdir()
+    git("init", folder=empty)
+    monkeypatch.setattr(save_prop_lines, "FOLDER", empty)
+    assert save_prop_lines.NO_COPY in save_prop_lines.run(dry_run=True)
+    with pytest.raises(LiveDataError, match="no copy"):
+        save_prop_lines.run(dry_run=False)
+    assert setup[1]["calls"] == 1  # the real run spent nothing
+
+
 # --- The workflow ---
 
 
