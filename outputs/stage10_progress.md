@@ -15,7 +15,7 @@ fails. Print counts only: never a key, line or price.
 |---|---|
 | A. Save prop lines | Done, merged (pull request 21) |
 | B. Projections | Done: all 4 markets passed |
-| C. Matchups | Not started |
+| C. Matchups | Done: 0 of 20 tests passed, so nothing was kept |
 | D. Chance of going over | Not started |
 | E. Player-based game total | Not started |
 | App: Player props page | Not started |
@@ -50,6 +50,14 @@ Full numbers: `outputs/stage10_results.json`. To repeat: `python -m scripts.comp
   5 seasons. That was an extra check, not part of the rule.
 - Expected yards (`load_ff_opportunity`) weren't tried, because it isn't confirmed which
   seasons its own model learned from.
+
+## Phase C results
+
+All five ideas were dropped in all four markets: [stage10_matchups.md](stage10_matchups.md).
+Tests with planted effects show that the code does find real ones. The closest was yards
+allowed to RBs, which won 4 of 5 seasons, but its range included zero.
+
+The projections are frozen in `outputs/stage10_models.json`, trained on 2017-2022.
 
 ## Waiting on the owner (not blocking)
 
