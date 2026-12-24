@@ -80,7 +80,7 @@ it fails, the picks are still logged. It does two things:
   `ODDS_API_KEY`, and `PROPS_DATA_TOKEN` (which can write to that repo). Games from 12:30 to
   2:00 PM Eastern are saved by the 11:30 AM run, or by the 12:20 PM run if that one missed
   them. The rest are saved from noon. A game costs 4 credits, and it stops at 450 a month.
-  Dry runs cost up to 8 credits.
+  A dry run costs up to 8 credits if the code that saves lines changed, and otherwise none.
 - **Logs player projections** in `predictions/props_log.csv`, and a game total built from
   them in `predictions/props_total_log.csv`. A row is added when a projection changes or a
   player drops out. The last row before kickoff counts.

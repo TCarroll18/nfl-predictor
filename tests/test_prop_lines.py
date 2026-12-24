@@ -229,6 +229,7 @@ def setup(repo, monkeypatch):  # noqa: F811
     monkeypatch.setattr(save_prop_lines, "FOLDER", repo)
     monkeypatch.setattr(save_prop_lines, "load_games", lambda season: games)
     monkeypatch.setattr(save_prop_lines, "load_roster", lambda season: ROSTER)
+    monkeypatch.setattr(save_prop_lines, "code_changed", lambda: True)
     monkeypatch.setattr(save_prop_lines, "utc_now", lambda: eastern("2026-12-27 11:30"))
     monkeypatch.setenv("ODDS_API_KEY", KEY)
     return repo, state
@@ -251,6 +252,57 @@ def test_a_dry_run_saves_nothing(setup):
     problems = save_prop_lines.run(dry_run=True)
     assert state["calls"] == 1 and not (folder / "prop_lines.csv").exists()
     assert problems == ["1 of 3 names didn't match"]
+
+
+@pytest.mark.parametrize("changed", [False, None])
+def test_a_dry_run_is_free_unless_the_code_changed(setup, monkeypatch, capsys, changed):
+    folder, state = setup
+    monkeypatch.setattr(save_prop_lines, "code_changed", lambda: changed)
+    assert save_prop_lines.run(dry_run=True) == []
+    assert state["calls"] == 0 and "Paid check skipped" in capsys.readouterr().out
+    save_prop_lines.run(dry_run=False)  # a real run always asks
+    assert state["calls"] == 1 and (folder / "prop_lines.csv").exists()
+
+
+def test_a_free_dry_run_still_notices_an_unlisted_game(setup, monkeypatch):
+    monkeypatch.setattr(save_prop_lines, "code_changed", lambda: False)
+    monkeypatch.setattr(save_prop_lines, "find_events", lambda *args: {})
+    assert "isn't listed" in save_prop_lines.run(dry_run=True)[0]
+
+
+def test_which_changes_count_as_prop_line_code(repo):  # noqa: F811
+    def commit(path):
+        (repo / path).parent.mkdir(exist_ok=True)
+        with (repo / path).open("a") as file:
+            file.write("x\n")
+        git("add", ".", folder=repo)
+        git("commit", "-m", path, folder=repo)
+
+    def merge(branch):
+        git("checkout", "live", folder=repo)
+        git("merge", "--no-ff", "--no-edit", branch, folder=repo)
+        git("push", "origin", "live:main", folder=repo)
+
+    changed = lambda: save_prop_lines.code_changed(repo)  # noqa: E731
+    assert changed() is None  # nothing on GitHub to compare with
+    git("push", "origin", "live:main", folder=repo)
+    assert changed() is None  # main has no merge yet
+    git("checkout", "-b", "page", folder=repo)
+    commit("src/page.py")
+    assert changed() is False
+    git("checkout", "-b", "lines", folder=repo)
+    commit("src/prop_lines.py")
+    assert changed() is True
+    merge("page")
+    assert changed() is False
+    merge("lines")
+    assert changed() is True
+    commit("predictions.csv")  # the workflow's own commits don't hide the last merge
+    git("push", "origin", "live:main", folder=repo)
+    assert changed() is True
+    git("checkout", "-b", "later", folder=repo)
+    commit("src/page.py")
+    assert changed() is False
 
 
 def test_it_stops_before_the_budget(setup):
