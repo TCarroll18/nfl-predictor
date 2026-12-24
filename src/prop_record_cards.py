@@ -75,7 +75,8 @@ def draw_summary(summary, market):
     left_out = [
         f"{summary['no_line']} with no line",
         f"{summary['did_not_play']} who didn’t play",
-        f"{summary['sides']['on_the_line']} exactly on the line, so no side",
+        f"{summary['sides']['on_the_line']} with our number exactly on the line",
+        f"{summary['sides']['pushes']} pushes",
     ]
     return draw_panel(
         "<h4>Average miss</h4>",
@@ -86,7 +87,7 @@ def draw_summary(summary, market):
         draw_sides(gaps),
         "<h4>By matchup</h4>",
         draw_sides(matchups),
-        f'<p class="note">Left out of the percentages: {", ".join(left_out)}, and pushes.</p>',
+        f'<p class="note">Left out of the percentages: {", ".join(left_out)}.</p>',
         '<p class="note">A win means the result landed on our side of the line. The gap is how '
         "far our projection was from the line. Break-even is the rate that covers the prices "
         "saved with the lines, averaged over the sportsbooks. Ranges treat the players in one "
@@ -134,7 +135,7 @@ def draw_games(rows, market, teams, has_lines=True):
             (
                 join_lines(row.player, f"{row.team}, expanded role" if row.group == EXPANDED else row.team),
                 f"{row.ours:.1f}",
-                "None" if pd.isna(row.line) else f"{row.line:g}",
+                f"{row.line:g}" if pd.notna(row.line) else "None" if has_lines else "–",
                 "–" if pd.isna(row.actual) else f"{row.actual:g}",
                 "Lines not loaded" if row.status == "played" and not has_lines
                 else describe_outcome(row),
