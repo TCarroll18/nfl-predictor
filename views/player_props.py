@@ -16,7 +16,7 @@ from src.prop_cards import (
 )
 from src.prop_reasons import CUTOFFS, DETAILS
 from src.style import draw_panel
-from views.common import FOLDER, load_log, load_prop_lines, read_json, show_last_updated
+from views.common import load_log, load_prop_lines, read_csv, read_json, show_last_updated
 
 ALL_GAMES = "All games"
 VIEWS = {"all": "All players", "plus": "Plus matchups", "minus": "Minus matchups",
@@ -48,12 +48,11 @@ if models["failed"]:
         )
     )
 
-path = FOLDER / PROPS_LOG
-if not path.exists():
+log = read_csv(PROPS_LOG)
+if log is None:
     st.html(draw_panel('<p class="big">No projections yet</p><p>They appear after the next update.</p>'))
     st.stop()
 
-log = pd.read_csv(path)
 game_column, week_column = st.columns([3, 1], vertical_alignment="bottom")
 season, week = week_column.selectbox(
     "Week", list_weeks(log), format_func=lambda choice: f"Week {choice[1]}, {choice[0]}"

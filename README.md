@@ -40,6 +40,15 @@ predictions") starts as a dry run, which saves nothing.
 
 It runs at 7:00 AM, 11:30 AM and 12:20 PM Eastern every day, and at 6:07 PM from Thursday
 to Monday. The 7:00 AM run updates everything except prop lines, which it never asks for.
+If last night's snap counts aren't out in the morning, nothing is logged and the run still
+counts as a success. It only fails if they are still missing at 12:20 PM.
+
+The website loads its saved files from GitHub's `main` branch, and checks for new ones about
+every 5 minutes, so it doesn't need a restart after a run. Each check is one download from a
+single commit, using no key. If GitHub can't be reached, it uses the last download or the
+copies that came with the app, and says so. If a run has saved only some of its files, every
+page says "Update in progress". To use the files on your own computer instead, start it with
+`SITE_DATA=local streamlit run app.py`.
 
 **To correct a quarterback,** add a row to [qb_overrides.csv](qb_overrides.csv) and
 push it to `main`:

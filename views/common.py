@@ -2,6 +2,7 @@
 
 import io
 import json
+import os
 from pathlib import Path
 
 import nflreadpy as nfl
@@ -14,23 +15,60 @@ from src.live_props import PROPS_LOG
 from src.live_scores import SCORE_LOG, scores_that_count
 from src.prop_cards import draw_key_matchups, key_matchups
 from src.prop_reasons import CUTOFFS, DETAILS
-from src.status import draw_status, long_time, read_schedule
+from src.site_data import DATA, Store
+from src.status import describe_update, draw_status, long_time, read_schedule
 
 FOLDER = Path(__file__).parent.parent
 PROP_LINES = "https://api.github.com/repos/TCarroll18/nfl-props-data/contents/prop_lines.csv"
 
 
-def read_json(name):
+@st.cache_resource
+def get_store():
+    return Store()
+
+
+def refresh_files():
+    """Choose where this page's data comes from: GitHub, or the copy beside the app.
+
+    Set SITE_DATA=local to always use the copy on this computer.
+    """
+    snapshot, offline = None, False
+    if os.environ.get("SITE_DATA") != "local":
+        snapshot, offline = get_store().get(pd.Timestamp.now(tz="UTC"))
+    st.session_state["snapshot"], st.session_state["offline"] = snapshot, offline
+
+
+def read_text(name):
+    """Return a saved file's text, or None if there isn't one.
+
+    Everything a run changes comes from the same place, never some from each.
+    """
+    name = Path(name).as_posix()
+    snapshot = st.session_state.get("snapshot")
+    if snapshot is not None and name.startswith(DATA):
+        data = snapshot.files.get(name)
+        return None if data is None else data.decode()
     path = FOLDER / name
-    return json.loads(path.read_text()) if path.exists() else {}
+    return path.read_text() if path.exists() else None
+
+
+def read_json(name):
+    text = read_text(name)
+    return {} if text is None else json.loads(text)
+
+
+def read_csv(name):
+    """Return a saved table, or None if there isn't one."""
+    text = read_text(name)
+    return None if text is None else pd.read_csv(io.StringIO(text))
 
 
 def load_log():
-    return pd.read_csv(FOLDER / "predictions" / "live_log.csv")
+    return read_csv("predictions/live_log.csv")
 
 
 def load_score_log():
-    return pd.read_csv(FOLDER / SCORE_LOG)
+    return read_csv(SCORE_LOG)
 
 
 def load_forecasts():
@@ -60,7 +98,7 @@ def load_scores_or_warn(season):
     return {game: tuple(result["score"]) for game, result in finished.items()}
 
 
-@st.cache_data(ttl="10m", show_spinner="Loading lines...")
+@st.cache_data(ttl="5m", show_spinner="Loading lines...")
 def download_prop_lines():
     """Read the saved lines from the private repo, with a key that can only read it."""
     answer = requests.get(
@@ -83,6 +121,21 @@ def load_prop_lines():
         return None
 
 
+def show_update_notice():
+    """Say so if some files are newer than others, or if they may be out of date."""
+    if st.session_state.get("offline"):
+        st.warning("GitHub couldn't be reached, so this may not be the latest update.")
+    logged = [load_log()["logged_at_utc"].max(), load_score_log()["logged_at_utc"].max()]
+    notice = describe_update(
+        read_json("predictions/last_run.json"),
+        read_json("predictions/props_run.json"),
+        pd.Timestamp(max(logged)),
+        pd.Timestamp.now(tz="UTC"),
+    )
+    if notice:
+        st.info(notice)
+
+
 def show_last_updated():
     """Show when the last automatic run finished with no problems."""
     finished = read_json("predictions/last_run.json").get("finished_at_utc")
@@ -92,8 +145,8 @@ def show_last_updated():
 
 def show_status():
     """Show when injuries and QBs were checked, and when the next update is due."""
-    workflow = FOLDER / ".github" / "workflows" / "update.yml"
-    schedule = read_schedule(workflow.read_text()) if workflow.exists() else []
+    workflow = read_text(".github/workflows/update.yml")
+    schedule = read_schedule(workflow) if workflow else []
     last_run = read_json("predictions/last_run.json")
     st.html(draw_status(last_run, schedule, pd.Timestamp.now(tz="UTC")))
 
@@ -101,7 +154,7 @@ def show_status():
 def load_key_matchups(picks, season, week, teams):
     """Return {game: its key matchups as HTML}. A problem here only leaves them out."""
     try:
-        log = pd.read_csv(FOLDER / PROPS_LOG)
+        log = read_csv(PROPS_LOG)
         found = key_matchups(log, season, week, teams, read_json(DETAILS), read_json(CUTOFFS))
         return {
             pick.game_id: draw_key_matchups(pick, found.get(pick.game_id)) for pick in picks
