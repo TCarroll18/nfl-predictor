@@ -9,6 +9,11 @@ a leak, a fix would change a rule or an existing model, or a test on 2023–2026
 GitHub dry run of the branch pass. Dry run `main` after merging, and revert the merge if it
 fails. Print counts only: never a key, line or price.
 
+**Exception (owner's decision, December 23, 2026):** revert a merge only if the failure comes
+from our code, not from an outside website being down. Check the failed step's log to tell
+which, then repeat the dry run. This was first used for pull requests 23 and 24, when the
+weather site refused connections and every other step passed.
+
 ## Phases
 
 | Phase | Status |
