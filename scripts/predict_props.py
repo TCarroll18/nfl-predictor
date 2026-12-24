@@ -1,0 +1,176 @@
+"""Project this week's players, and log it on GitHub before kickoff.
+
+It runs after the win predictions, and uses their QBs, margins and totals. It can't
+change them. Nothing is scored, and no prop line is used.
+
+Run from the project folder:
+    python -m scripts.predict_props
+    python -m scripts.predict_props --dry-run    (shows counts, saves nothing)
+"""
+
+import json
+import sys
+
+import nflreadpy as nfl
+import pandas as pd
+from nflreadpy.config import update_config
+
+from scripts.compare_prop_totals import FROZEN as POINTS
+from scripts.freeze_props import FROZEN as MODELS
+from scripts.log_signals import read, save
+from scripts.predict_live import (
+    AUTO_MARGIN,
+    LOG,
+    check_code_is_committed,
+    git,
+    load_schedule,
+    show_on_github,
+    updated_at,
+    utc_now,
+)
+from src.forecasts import FORECAST_LOG
+from src.live import (
+    LiveDataError,
+    NothingToLogYet,
+    check_age,
+    check_rosters_are_out,
+    keep_finished_games,
+    split_games,
+    standard_team_codes,
+)
+from src.live_props import (
+    PROPS_LOG,
+    TOTAL_LOG,
+    build_live_tables,
+    make_player_rows,
+    make_total_rows,
+    project_players,
+    project_totals,
+    usual_rates,
+)
+from src.live_scores import SCORE_LOG, scores_that_count
+from src.live_signals import latest_winds, pick_games
+from src.players import combine_statuses
+from src.props import (
+    FIRST_HISTORY_SEASON,
+    FIRST_SNAP_SEASON,
+    clean_player_games,
+    pick_dated_charts,
+)
+
+
+def load_players_and_stats(season):
+    """Return (stats, snap counts, the player list)."""
+    stats = nfl.load_player_stats(list(range(FIRST_HISTORY_SEASON, season + 1))).to_pandas()
+    snaps = nfl.load_snap_counts(list(range(FIRST_SNAP_SEASON, season + 1))).to_pandas()
+    return stats, snaps, nfl.load_players().to_pandas()
+
+
+def load_statuses(season, week, upcoming, now):
+    """Return who is out this week, from rosters and the injury report."""
+    injuries = nfl.load_injuries([season])
+    check_age("injury", updated_at(injuries), now)
+    injuries = standard_team_codes(injuries.to_pandas())
+    if "date_modified" not in injuries:  # missing since 2025
+        injuries["date_modified"] = pd.NaT
+    roster = nfl.load_rosters_weekly([season])
+    check_age("roster", updated_at(roster), now)
+    roster = standard_team_codes(roster.to_pandas())
+    roster = roster[roster["week"] == week]
+    check_rosters_are_out(upcoming, upcoming, roster, now)
+    return combine_statuses(roster, injuries[injuries["week"] == week], upcoming)
+
+
+def run(dry_run):
+    """Log the projections. Returns the problems that didn't stop the run."""
+    if not dry_run:
+        check_code_is_committed()
+    update_config(cache_mode="off")
+    models, points = json.loads(MODELS.read_text()), json.loads(POINTS.read_text())
+    now = utc_now()
+    games, updated = load_schedule()
+    check_age("schedule", updated, now)
+    games = games[games["season"] >= FIRST_HISTORY_SEASON]
+    started, week_games = split_games(games, now)
+    upcoming = pick_games(pd.read_csv(LOG), week_games, now + AUTO_MARGIN)
+    scores = scores_that_count(pd.read_csv(SCORE_LOG))
+    problems = []
+    without = sorted(set(week_games["game_id"]) & set(upcoming["game_id"]) - set(scores))
+    if without:
+        problems.append(f"No logged margin and total for {', '.join(without)}")
+    upcoming = upcoming[upcoming["game_id"].isin(scores)].reset_index(drop=True)
+    if upcoming.empty:
+        raise NothingToLogYet("This week has no logged picks for games still to come.")
+    season, week = int(upcoming["season"].iloc[0]), int(upcoming["week"].iloc[0])
+
+    stats, snaps, players = load_players_and_stats(season)
+    finished = keep_finished_games(
+        started, upcoming, stats.rename(columns={"team": "posteam"}), standard_team_codes(snaps)
+    )
+    player_games = clean_player_games(stats, snaps, players)
+    this_season = pd.concat([finished[finished["season"] == season], upcoming])
+    depth = nfl.load_depth_charts([season])
+    check_age("depth chart", updated_at(depth), now)
+    forecasts = read(FORECAST_LOG)
+    all_models = [*models["with_lines"].values(), *models["without_lines"].values()]
+    tables = build_live_tables(
+        finished,
+        upcoming,
+        player_games,
+        statuses=load_statuses(season, week, upcoming, now),
+        charts=pick_dated_charts(depth.to_pandas(), this_season),
+        qbs={
+            (game["game_id"], game[f"{side}_team"]): game[f"{side}_qb_id"]
+            for game in upcoming.to_dict("records")
+            for side in ["home", "away"]
+        },
+        lines={game: (row["home_margin"], row["total"]) for game, row in scores.items()},
+        wind={} if forecasts is None else latest_winds(forecasts),
+        weights=sorted({model["share_weight"] for model in all_models}),
+    )
+    projected = project_players(
+        tables, models["with_lines"], usual_rates(player_games, finished, season)
+    )
+    totals = project_totals(tables, models["without_lines"], points["points"], finished, upcoming)
+
+    now = utc_now()  # the downloads took a while, so check kickoff again
+    upcoming = upcoming[upcoming["kickoff_utc"] > now + AUTO_MARGIN]
+    if upcoming.empty:
+        raise NothingToLogYet("Every game has kicked off, or is about to.")
+    commit = git("rev-parse", "HEAD").strip()
+    names = dict(zip(players["gsis_id"], players["display_name"]))
+    rows = make_player_rows(
+        projected, names, read(PROPS_LOG), upcoming, models["version"], commit, now
+    )
+    total_rows = make_total_rows(
+        totals, scores, read(TOTAL_LOG), upcoming, points["version"], commit, now
+    )
+    counts = projected.groupby(["market", "group"]).size()
+    print(f"{len(projected)} projections for {projected['game_id'].nunique()} games:")
+    print(counts.to_string())
+    print(f"{len(rows)} projections and {len(total_rows)} totals are new or changed.")
+    save(PROPS_LOG, rows, f"Log player projections for week {week} ({len(rows)} rows)", dry_run)
+    save(TOTAL_LOG, total_rows, f"Log player-based totals for week {week}", dry_run)
+    return problems
+
+
+def main():
+    options = sys.argv[1:]
+    if set(options) - {"--dry-run"}:
+        sys.exit("The only option is --dry-run")
+    try:
+        problems = run("--dry-run" in options)
+    except NothingToLogYet as error:
+        print(f"Nothing to log yet: {error}")
+        return
+    except (LiveDataError, ConnectionError, RuntimeError) as error:
+        problems = [f"The player projections weren't logged: {error}"]
+    for problem in problems:
+        print(f"PROBLEM: {problem}")
+        show_on_github(problem)
+    if problems:
+        sys.exit(1)
+
+
+if __name__ == "__main__":
+    main()
