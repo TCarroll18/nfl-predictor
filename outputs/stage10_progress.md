@@ -17,7 +17,7 @@ fails. Print counts only: never a key, line or price.
 | B. Projections | Done: all 4 markets passed |
 | C. Matchups | Done: 0 of 20 tests passed, so nothing was kept |
 | D. Chance of going over | Tuned and frozen. Not shown until tested on real lines |
-| E. Player-based game total | Not started |
+| E. Player-based game total | Frozen as a challenger. It ties the stage 8 total |
 | App: Player props page | Not started |
 
 ## Decisions
@@ -90,6 +90,12 @@ half number). "History", the shape of past misses, was best in all four markets,
 frozen in `outputs/stage10_chances.json`. It beat the usual share of overs in 5 of 5 seasons
 in every market. High chances were a little too high: for receiving yards, 71% happened 66%
 of the time. Real lines are harder than practice lines, so expect less from the real test.
+
+## Phase E results
+
+Average miss on 2018-2022: players 10.97, stage 8 10.97, average of all earlier seasons
+11.23, last 267 games 11.21, market 10.60. The gain over stage 8 is -0.001 points (95% range
+-0.153 to +0.158). The stage 8 total stays the default. Frozen in `outputs/stage10_total.json`.
 
 ## Waiting on the owner (not blocking)
 

@@ -1,0 +1,28 @@
+{
+ "version": "props-total-v1",
+ "points": {
+  "constant": -0.06955232134328751,
+  "inputs": {
+   "rushing_yards": {
+    "weight": 1.0099307906522528,
+    "center": 94.29035280557898,
+    "spread": 21.35445666603236
+   },
+   "receiving_yards": {
+    "weight": 0.8199499638380903,
+    "center": 219.77622195416046,
+    "spread": 38.21517484138613
+   },
+   "passing_yards": {
+    "weight": 1.6549461444151017,
+    "center": 239.10524727697336,
+    "spread": 24.053035790759985
+   }
+  },
+  "usual": {
+   "rushing_yards": 94.29035280557896,
+   "receiving_yards": 219.77622195416046,
+   "passing_yards": 239.10524727697336
+  }
+ }
+}
