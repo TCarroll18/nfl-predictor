@@ -130,6 +130,44 @@ def test_a_missing_teammate_leaves_work_for_the_others():
     assert extra(without) == pytest.approx(usual.iloc[0], rel=0.01)
 
 
+def test_a_players_games_for_a_new_team_do_not_change_what_he_left_behind():
+    """His new team can be playing at the same time as his old one."""
+    league = make_league()
+    game = league["games"].iloc[-1]
+    before = league["games"].iloc[-2]
+    # In week 12, team A's top back plays for C, in a game that is gone through first.
+    extra = game.copy()
+    extra["game_id"], extra["home_team"], extra["away_team"] = "2018_12_A0", "C", "D"
+    games = pd.concat([league["games"].iloc[:-1], pd.DataFrame([extra, game])], ignore_index=True)
+    assert before["week"] == 11
+    del league["statuses"][2018, 12, "A"]["Arb1"]
+    lines = league["lines"] | {"2018_12_A0": (0.0, 45.0)}
+
+    def extra_work(carries):
+        moved = [stat_row("2018_12_A0", "C", "Arb1", "RB", carries=carries, rushing_yards=9.0,
+                          targets=1.0, attempts=1.0),
+                 stat_row("2018_12_A0", "C", "Crb", "RB", carries=20.0, targets=1.0, attempts=1.0),
+                 stat_row("2018_12_A0", "D", "Drb", "RB", carries=20.0, targets=1.0, attempts=1.0)]  # fmt: skip
+        stats = pd.concat([league["player_games"], pd.DataFrame(moved)], ignore_index=True)
+        rows = rows_for(league, games=games, player_games=stats, lines=lines)
+        return rows[(rows["player_id"] == "Arb2") & (rows["week"] == 12)]["extra_carries"].iloc[0]
+
+    assert extra_work(1.0) == extra_work(200.0) > 0
+
+
+def test_nobody_gets_more_than_all_of_the_missing_work():
+    league = make_league()
+    # The starters are out, and the only one left hasn't played for 4 games.
+    stats = league["player_games"]
+    idle = (stats["player_id"] == "Arb2") & (stats["game_id"] >= "2018_08")
+    league["player_games"] = stats[~idle]
+    league["statuses"][2018, 12, "A"]["Arb1"] = 1.0
+    rows = rows_for(league)
+    week = rows[(rows["week"] == 12) & (rows["player_id"] == "Arb2")].iloc[0]
+    usual = rows[(rows["week"] == 11) & (rows["player_id"] == "Arb1")].iloc[0]["share_carries"]
+    assert 0 < week["extra_carries"] <= usual + 0.1
+
+
 def test_our_margin_is_seen_from_each_team():
     rows = rows_for(make_league())
     assert set(rows[rows["team"] == "A"]["our_margin"]) == {3.0}
@@ -137,6 +175,10 @@ def test_our_margin_is_seen_from_each_team():
 
 
 # --- Expanded role ---
+
+def moving_up(player, chart, old_charts, unavailable, shares=None):
+    return is_moving_up(player, chart, old_charts, unavailable, lambda name: (shares or {}).get(name, 0))
+
 
 CHART = {"one": ("RB", 1), "two": ("RB", 2), "three": ("RB", 3), "tight": ("TE", 1)}
 
@@ -154,19 +196,28 @@ CHART = {"one": ("RB", 1), "two": ("RB", 2), "three": ("RB", 3), "tight": ("TE",
     ],
 )
 def test_moving_up(player, unavailable, expected):
-    assert is_moving_up(player, CHART, [], unavailable) == expected
+    assert moving_up(player, CHART, [], unavailable) == expected
 
 
 def test_a_starter_on_reserve_may_be_gone_from_the_chart():
     now = {"two": ("RB", 2), "three": ("RB", 3)}
-    assert is_moving_up("two", now, [CHART], {"one"})
-    assert not is_moving_up("two", now, [CHART], set())  # he left the team: not an injury
+    assert moving_up("two", now, [CHART], {"one"})
+    assert not moving_up("two", now, [CHART], set())  # he left the team: not an injury
+
+
+def test_newer_charts_promote_the_backup_as_soon_as_the_starter_is_hurt():
+    now = {"two": ("RB", 1), "one": ("RB", 2), "three": ("RB", 3)}
+    assert moving_up("two", now, [CHART], {"one"})
+    assert not moving_up("three", now, [CHART], {"one"})
+    assert not moving_up("two", now, [CHART], set())  # he simply won the job
+    assert not moving_up("two", now, [now], {"one"})  # he was already ahead by then
 
 
 def test_receivers_have_several_starting_spots():
     chart = {"a": ("WR", 1), "b": ("WR", 1), "c": ("WR", 1), "d": ("WR", 2), "e": ("WR", 2)}
-    assert is_moving_up("d", chart, [], {"a"})
-    assert not is_moving_up("d", chart, [], set())
+    assert moving_up("d", chart, [], {"a"}, {"d": 0.1, "e": 0.05})
+    assert not moving_up("e", chart, [], {"a"}, {"d": 0.1, "e": 0.05})  # one spot opened
+    assert not moving_up("d", chart, [], set())
 
 
 def test_the_groups_never_overlap():
@@ -215,7 +266,7 @@ def test_both_kinds_of_depth_chart():
     assert clean_weekly_charts(weekly) == {(2022, 1, "LV"): {"a": ("RB", 1)}}
     dated = pd.DataFrame(
         {"dt": ["2025-09-01T10:00:00Z", "2025-09-06T10:00:00Z", "2025-09-08T10:00:00Z"],
-         "team": "LV", "gsis_id": ["old", "right", "after"], "pos_abb": "RB", "pos_rank": 1}
+         "team": "LV", "gsis_id": ["old", "right", "after"], "pos_abb": "RB", "pos_rank": 1, "pos_slot": 11}
     )  # fmt: skip
     dated = pd.concat([dated, dated.assign(team="KC")])
     game = pd.DataFrame(
@@ -223,6 +274,19 @@ def test_both_kinds_of_depth_chart():
          "kickoff_utc": [pd.Timestamp("2025-09-07T17:00:00Z")]}
     )  # fmt: skip
     assert pick_dated_charts(dated, game)[2025, 1, "LV"] == {"right": ("RB", 1)}
+
+
+def test_newer_charts_have_a_starter_in_each_receiver_spot():
+    chart = pd.DataFrame(
+        {"dt": "2025-09-06T10:00:00Z", "team": "LV", "gsis_id": ["a", "b", "c", "d"],
+         "pos_abb": "WR", "pos_rank": [1, 2, 3, 4], "pos_slot": [1, 2, 8, 1]}
+    )  # fmt: skip
+    game = pd.DataFrame(
+        {"season": [2025], "week": [1], "home_team": ["LV"], "away_team": ["LV"],
+         "kickoff_utc": [pd.Timestamp("2025-09-07T17:00:00Z")]}
+    )  # fmt: skip
+    found = pick_dated_charts(chart, game)[2025, 1, "LV"]
+    assert {player: rank for player, (_, rank) in found.items()} == {"a": 1, "b": 1, "c": 1, "d": 2}
 
 
 # --- The model ---
