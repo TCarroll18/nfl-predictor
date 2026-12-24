@@ -228,6 +228,13 @@ st.html(
         "<p><strong>A game total built from the players</strong> missed by "
         f"{players_total['players']:.2f} points on average, against {players_total['stage8']:.2f} "
         "for our main total. It is logged, but not used.</p>"
+        "<p><strong>Matchup labels</strong> show how much the opponent changes a projection. We "
+        "run the same model twice, with an average defense and with the real one, and take the "
+        "difference as a share of the projection. The cutoffs are the top and bottom 10% and 25% "
+        "of players on 2018 to 2022. <strong>What drives it</strong> does the same for injuries, "
+        "game script and wind, in a fixed order, so the numbers add up to the projection. "
+        "Neither changes a projection or a pick, and the labels haven’t been tested on their "
+        "own.</p>"
         "<p>None of this has been tested on 2023 to 2026, or against real prop lines. For past "
         "quarterbacks, the test used the one who really started, so live results may be a little "
         "worse.</p>",

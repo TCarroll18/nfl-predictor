@@ -5,11 +5,23 @@ import streamlit as st
 
 from src.live_props import PROPS_LOG
 from src.picks import list_weeks, picks_for_week
-from src.prop_cards import MARKET_NAMES, STYLE, draw_game, list_props, most_common_lines
+from src.prop_cards import (
+    MARKET_NAMES,
+    STYLE,
+    draw_game,
+    draw_list,
+    filter_props,
+    list_props,
+    most_common_lines,
+)
+from src.prop_reasons import CUTOFFS, DETAILS
 from src.style import draw_panel
 from views.common import FOLDER, load_log, load_prop_lines, read_json, show_last_updated
 
 ALL_GAMES = "All games"
+VIEWS = {"all": "All players", "plus": "Plus matchups", "minus": "Minus matchups",
+         "gap": "Biggest gap from the line"}  # fmt: skip
+MOST_GAPS = 15
 
 teams = read_json("outputs/teams.json")
 models = read_json("outputs/stage10_models.json")
@@ -61,19 +73,47 @@ market = st.segmented_control(
     wrap=True,
 )  # fmt: skip
 
+view = st.segmented_control(
+    "Matchups", list(VIEWS), default="all", format_func=VIEWS.get, required=True, wrap=True
+)
+
 lines = load_prop_lines()
 if lines is None:
     st.info("Sportsbook lines aren’t available right now, so only our projections are shown.")
 found = {} if lines is None else most_common_lines(lines)
-props = list_props(log, season, week, market, teams, found)
+props = list_props(
+    log, season, week, market, teams, found, read_json(DETAILS), read_json(CUTOFFS)
+)
 shown = [game for game in games if game in props and chosen in (ALL_GAMES, game)]
+if view == "all":
+    for game in shown:
+        st.html(draw_panel(STYLE, draw_game(picks[game], props[game])))
+else:
+    chosen_props = filter_props({game: props[game] for game in shown}, view)
+    if view == "gap":
+        chosen_props = chosen_props[:MOST_GAPS]
+        st.write(
+            f"The {MOST_GAPS} projections furthest from the line, widest first. A wide gap "
+            "isn’t evidence that we’re right."
+        )
+    else:
+        st.write("Biggest effect first, as a share of the projection. Strong ones are included.")
+    shown = chosen_props
+    if shown:
+        st.html(draw_panel(STYLE, draw_list(chosen_props, picks)))
 if not shown:
-    st.html(draw_panel("<p>No players here for this market.</p>"))
-for game in shown:
-    st.html(draw_panel(STYLE, draw_game(picks[game], props[game])))
+    st.html(draw_panel("<p>No players here for this choice.</p>"))
 
 st.html(
     draw_panel(
+        "<p class=\"note\"><strong>The matchup label</strong> shows how much the opponent moves "
+        "a projection, next to an average defense. On 2018 to 2022, the top 10% were Strong plus "
+        "and the next 15% Plus. Minus works the same way. These effects are small: a rushing "
+        "projection usually misses by about 27 yards. The labels haven’t been tested on their "
+        "own.</p>"
+        "<p class=\"note\"><strong>What drives it</strong> starts with his usual role against an "
+        "average defense, in an even game with no wind and nobody out. Then it adds the real "
+        "numbers one at a time. No wind effect can mean calm, indoors or no forecast yet.</p>"
         "<p class=\"note\"><strong>Expanded role</strong> means he usually does less, but is "
         "expected to start because someone ahead of him is out. Those projections are less "
         "certain. Lines are saved on the day of the game, or the evening before a morning "
