@@ -109,7 +109,10 @@ def clean_weekly_charts(charts):
 
 
 def pick_dated_charts(charts, games):
-    """From 2025 there are dated charts: use each team's last one before kickoff."""
+    """From 2025 there are dated charts: use each team's last one before kickoff.
+
+    They number receivers across all the starting spots, so rank each spot on its own.
+    """
     charts = charts[charts["pos_abb"].isin(POSITIONS)].dropna(subset=["gsis_id"])
     charts = charts.assign(
         team=charts["team"].replace(MOVED_TEAMS), time=pd.to_datetime(charts["dt"], utc=True)
@@ -121,8 +124,10 @@ def pick_dated_charts(charts, games):
             before = by_team[team][by_team[team]["time"] < game.kickoff_utc]
             newest = before[before["time"] == before["time"].max()]
             chart = {}
+            spots = defaultdict(int)
             for row in newest.sort_values("pos_rank").itertuples():
-                chart.setdefault(row.gsis_id, (row.pos_abb, int(row.pos_rank)))
+                spots[row.pos_abb, row.pos_slot] += 1
+                chart.setdefault(row.gsis_id, (row.pos_abb, spots[row.pos_abb, row.pos_slot]))
             result[game.season, game.week, team] = chart
     return result
 
@@ -204,27 +209,37 @@ def is_starter(player, chart):
     return player in chart and chart[player][1] == 1
 
 
-def is_moving_up(player, chart, last_charts, unavailable):
+def is_moving_up(player, chart, old_charts, unavailable, usual_share):
     """Whether he takes a starting spot because someone ahead of him is out.
 
-    A player on reserve is often taken off the chart, so also look at the team's
-    earlier charts for who was ahead of him.
+    An injured player may be moved down the chart, or taken off it, as soon as he is
+    hurt. So look at the team's earlier charts too for who was ahead of him.
+    `usual_share` gives a player's usual work, which decides between equal ranks.
     """
     if player not in chart:
         return False
-    position, rank = chart[player]
-    group = {other: r for other, (p, r) in chart.items() if p == position}
-    # A missing teammate's place is his place on the newest chart that lists him.
-    for older in reversed(last_charts):
-        for other, (p, r) in older.items():
-            if p == position and other in unavailable:
-                group.setdefault(other, r)
-    ahead = [other for other, r in group.items() if r < rank and other in unavailable]
-    if not ahead or rank == 1:
+    position = chart[player][0]
+    groups = [
+        {other: rank for other, (p, rank) in c.items() if p == position}
+        for c in [chart, *old_charts]
+    ]
+    lost_someone_ahead = any(
+        other in unavailable and rank < group[player]
+        for group in groups
+        if player in group
+        for other, rank in group.items()
+    )
+    if not lost_someone_ahead:
         return False
-    spots = max(1, sum(r == 1 for r in group.values()))
-    healthy_ahead = sum(r < rank and other not in unavailable for other, r in group.items())
-    return healthy_ahead < spots
+    spots = max(sum(rank == 1 for rank in group.values()) for group in groups)
+
+    def place(name):
+        return groups[0][name], -usual_share(name), name
+
+    healthy_ahead = sum(
+        other not in unavailable and place(other) < place(player) for other in groups[0]
+    )
+    return healthy_ahead < max(1, spots)
 
 
 def build_rows(
@@ -262,16 +277,18 @@ def build_rows(
                 player for player, missing in status.items() if missing < 1 and player in players
             }
             unavailable = {player for player, missing in status.items() if missing >= 1}
-            lately = set().union(*lineups[team]) if lineups[team] else set()
-            gone = lately - available - {qb}
+            # Each recent teammate's shares after his last game HERE. If he has moved, his
+            # new team's games may be going on at the same time as this one.
+            lately = {p: shares for lineup in lineups[team] for p, shares in lineup.items()}
+            gone = set(lately) - available - {qb}
 
             shared = {}
             for volume, positions in SHARED_BY.items():
                 def add_up(group):
                     return sum(
-                        players[p].share(volume) for p in group if players[p].position in positions
+                        lately[p][volume] for p in group if players[p].position in positions
                     )
-                shared[volume] = (add_up(gone), add_up(available & lately))
+                shared[volume] = (add_up(gone), add_up(available & set(lately)))
 
             home_margin, total = lines.get(game.game_id, (np.nan, np.nan))
             about_game = {
@@ -286,6 +303,12 @@ def build_rows(
                 "wind": wind.get(game.game_id, 0.0),  # indoors and abroad count as calm
             } | ratings[game.game_id, team]
 
+            def usual_share(name):
+                if name not in players:
+                    return 0.0
+                state = players[name]
+                return state.share("carries" if state.position == "RB" else "targets")
+
             for player in available | ({qb} if qb in players else set()):
                 state = players[player]
                 if (state.position == "QB") != (player == qb):
@@ -295,13 +318,17 @@ def build_rows(
                     "position": state.position,
                     "questionable": float(0 < status.get(player, 0) < 1),
                     "starter": float(player == qb or is_starter(player, chart)),
-                    "moving_up": is_moving_up(player, chart, old_charts[team], unavailable),
+                    "moving_up": is_moving_up(
+                        player, chart, old_charts[team], unavailable, usual_share
+                    ),
                 }
                 for volume, (missing, present) in shared.items():
                     share = state.share(volume)
                     row[f"share_{volume}"] = share
                     # His part of the missing teammates' work, if split by usual shares.
-                    row[f"extra_{volume}"] = missing * share / present if present else 0.0
+                    # Someone who hasn't played lately joins those who have.
+                    splitting = present + (0.0 if player in lately else share)
+                    row[f"extra_{volume}"] = missing * share / splitting if splitting else 0.0
                 rows.append(row | state.describe())
 
         # Only now look at what happened, for use in later games.
@@ -315,7 +342,12 @@ def build_rows(
                 state = players.setdefault(row["player_id"], Player(row["position"]))
                 state.position = row["position"]
                 state.add_game(row, volumes, share_weight)
-            lineups[team].append({row["player_id"] for row in stats})
+            lineups[team].append(
+                {
+                    row["player_id"]: {v: players[row["player_id"]].share(v) for v in VOLUMES}
+                    for row in stats
+                }
+            )
     return pd.DataFrame(rows)
 
 
