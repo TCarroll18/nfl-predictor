@@ -229,12 +229,13 @@ def test_track_record_opens_before_the_backtest_has_run(monkeypatch):
     assert "Backtest: winner" in text and "Backtest: spread" not in text
 
 
-def test_total_gaps_filter_opens(monkeypatch):
+@pytest.mark.parametrize("what", ["spread", "total"])
+def test_line_gap_filters_open(what, monkeypatch):
     app = open_page("picks", monkeypatch)
-    app.segmented_control[0].set_value("Biggest total gaps").run()
+    app.segmented_control[0].set_value(f"Biggest {what} gaps").run()
     assert not app.exception
     text = page_text(app)
-    assert "more than 4 points from the betting market" in text
+    assert f"Our predicted {what} is more than 4 points from the betting market" in text
     assert 'class="card"' in text or "None this week." in text
 
 
