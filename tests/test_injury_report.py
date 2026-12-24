@@ -115,22 +115,22 @@ def test_entries_saved_before_this_change_still_show():
     assert "Effect on their spread" not in card and "newly out" not in card
 
 
-def pick_after_update(before=0.418, now=0.445, margins=(-2.3147, -1.5462)):
+def pick_after_update(before=0.418, now=0.445, margins=(-2.3147, -1.5462), **changes):
     """The home team's chance goes from `before` to `now` in two logged predictions."""
     later = "2026-12-24T17:00:00Z"
-    log = pd.DataFrame([make_row(home_prob=before), make_row(home_prob=now, logged_at_utc=later)])
+    log = pd.DataFrame([make_row(home_prob=before), make_row(home_prob=now, logged_at_utc=later, **changes)])
     scores = pd.DataFrame(
         {"game_id": "g1", "win_logged_at_utc": [BEFORE, later], "home_margin": margins}
     )
     return picks_for_week(log, 2026, 16, TEAMS, {}, {}, NOW, score_log=scores)[0]
 
 
-def test_the_change_since_the_last_update_is_shown_for_each_team():
+def test_the_change_is_shown_for_each_team():
     pick = pick_after_update()
-    start = "Since the last update (Wed 2:00 PM ET): "
+    start = "Since Wed 2:00 PM ET: "
     assert pick.away.change == f"{start}win chance 58.2% → 55.5%, spread −2.3 → −1.5."
     assert pick.home.change == f"{start}win chance 41.8% → 44.5%, spread +2.3 → +1.5."
-    assert pick_after_update(0.6, 0.6).home.change == f"{start}no change."
+    assert pick_after_update(0.6, 0.6).home.change == f"{start}no change in win chance or spread."
     assert make_picks(make_row())[0].home.change == ""  # the first prediction
 
 
@@ -151,3 +151,30 @@ def test_a_small_effect_despite_new_absences_is_explained(counted, new, explaine
              "missing": {make_row()["home_team"]: [player]}}  # fmt: skip
     card = draw_card(make_picks(make_row(), details={"g1": saved}, now=logged_now)[0])
     assert ("This team was already missing players in recent games" in card) == explained
+
+
+@pytest.mark.parametrize(
+    "times, expected",
+    [
+        # The last one at least 24 hours before the newest, even if later ones exist.
+        (["23T16:30", "23T17:00", "23T23:07", "24T16:30", "24T17:20"], "Wed 12:00 PM ET"),
+        (["23T16:30", "23T17:20", "24T17:20"], "Wed 12:20 PM ET"),  # exactly 24 hours
+        (["23T19:31", "23T21:15", "24T17:20"], "Wed 2:31 PM ET"),  # none, so the first
+    ],
+)
+def test_the_change_covers_24_hours(times, expected):
+    rows = [make_row(home_prob=0.5 + n / 100, logged_at_utc=f"2026-12-{time}:00Z")
+            for n, time in enumerate(times)]  # fmt: skip
+    assert make_picks(*rows)[0].home.change.startswith(f"Since {expected}: win chance")
+
+
+def test_a_new_assumed_qb_is_mentioned_for_his_own_team():
+    pick = pick_after_update(home_qb="Cy")
+    assert pick.home.change.endswith("The assumed QB changed from Bo to Cy.")
+    assert "QB" not in pick.away.change
+    same_chance = pick_after_update(0.6, 0.6, home_qb="<b>Cy").home
+    assert "no change in win chance or spread. The assumed QB changed" in same_chance.change
+    row = [make_row(), make_row(home_qb="<b>Cy", logged_at_utc="2026-12-24T17:00:00Z")]
+    saved = {"logged_at_utc": row[1]["logged_at_utc"], "log_odds_parts": PARTS, "missing": {}}
+    card = draw_card(make_picks(*row, details={"g1": saved})[0])
+    assert "changed from Bo to &lt;b&gt;Cy" in card and "not only injuries" in card

@@ -14,7 +14,8 @@ from src.lines import GAP_LABELS, find_gap
 from src.live import NO_FINAL_STATUS, predictions_that_count
 from src.status import EASTERN, clock
 
-NEW_FOR = pd.Timedelta(hours=24)  # how long a player who is newly out is marked "New"
+# How long a player who is newly out is marked "New", and how far back changes go.
+NEW_FOR = pd.Timedelta(hours=24)
 BIG_GAP = 10  # points between the model and the betting market
 BIG_LINE_GAP = 4  # points of spread or total, as in the widest group on the Track record page
 
@@ -43,7 +44,7 @@ class Side:
     color: str = "#666666"
     # How far its missing regulars move its own spread, or None if it wasn't saved.
     missing_points: float = None
-    change: str = ""  # how its chance and spread moved since the last logged prediction
+    change: str = ""  # how its chance, spread and QB changed over about a day
 
 
 @dataclass
@@ -208,9 +209,10 @@ def write_margin(margin):
 
 
 def describe_change(row, before, side, scores):
-    """Say how a team's chance and spread moved since the last logged prediction.
+    """Say how a team's chance, spread and QB changed since an earlier prediction.
 
-    This covers everything that changed, not only injuries. `scores` maps (game,
+    This covers everything that changed, not only injuries. `before` comes from
+    `earlier_predictions`, or is None for a game's first prediction. `scores` maps (game,
     time of the win prediction) to the home margin logged for it.
     """
     if before is None:
@@ -219,15 +221,17 @@ def describe_change(row, before, side, scores):
     if side == "away":
         old, new = 100 - old, 100 - new
     since = pd.Timestamp(before["logged_at_utc"]).tz_convert(EASTERN)
-    since = f"Since the last update ({since:%a} {clock(since)}): "
+    since = f"Since {since:%a} {clock(since)}: "
+    old_qb, new_qb = before[f"{side}_qb"], row[f"{side}_qb"]
+    qb = "" if old_qb == new_qb else f" The assumed QB changed from {old_qb} to {new_qb}."
     if abs(new - old) < 0.05:
-        return f"{since}no change."
+        return f"{since}no change in win chance or spread.{qb}"
     text = f"{since}win chance {old:.1f}% → {new:.1f}%"
     margins = [scores.get((p["game_id"], p["logged_at_utc"])) for p in (before, row)]
     if None not in margins:
         sign = 1 if side == "home" else -1
         text += ", spread " + " → ".join(write_margin(sign * margin) for margin in margins)
-    return f"{text}."
+    return f"{text}.{qb}"
 
 
 def describe_missing(players, season, now):
@@ -408,12 +412,21 @@ def list_weeks(log):
     return sorted(weeks.itertuples(index=False, name=None), reverse=True)
 
 
-def previous_predictions(log):
-    """Return {game: the prediction logged just before the one that counts}."""
-    logged = pd.to_datetime(log["logged_at_utc"], utc=True)
-    log = log[logged < pd.to_datetime(log["kickoff_utc"], utc=True)]
-    groups = log.groupby("game_id", sort=False)
-    return {game: rows.iloc[-2].to_dict() for game, rows in groups if len(rows) > 1}
+def earlier_predictions(log):
+    """Return {game: the prediction to compare with the one that counts}.
+
+    That is the last one logged at least 24 hours before it, or else the game's
+    first one. A game with only one prediction is left out.
+    """
+    log = log.assign(logged=pd.to_datetime(log["logged_at_utc"], utc=True))
+    log = log[log["logged"] < pd.to_datetime(log["kickoff_utc"], utc=True)]
+    result = {}
+    for game, rows in log.groupby("game_id", sort=False):
+        if len(rows) > 1:
+            old_enough = rows[rows["logged"] <= rows["logged"].iloc[-1] - NEW_FOR]
+            chosen = old_enough.iloc[-1] if len(old_enough) else rows.iloc[0]
+            result[game] = chosen.to_dict()
+    return result
 
 
 def picks_for_week(log, season, week, teams, details, scores, now, forecasts=None, score_log=None):
@@ -422,7 +435,7 @@ def picks_for_week(log, season, week, teams, details, scores, now, forecasts=Non
     Only the last prediction logged before kickoff counts. `forecasts` maps each
     game to its row in the score log. `score_log` is all of it, to show what changed.
     """
-    before = previous_predictions(log)
+    before = earlier_predictions(log)
     margins = {}
     if score_log is not None:
         keys = zip(score_log["game_id"], score_log["win_logged_at_utc"])

@@ -140,8 +140,8 @@ def draw_injuries(pick):
         '<p class="note" style="margin-top:12px">Lists anyone who usually plays at least a '
         "third of the snaps. “Counted” means our main model treats him as missing. "
         "Quarterbacks are shown above, and count separately. New means first shown as out "
-        "in the last 24 hours. “Since the last update” covers everything that changed, not "
-        f"only injuries.</p>{waiting}{times}</details>"
+        "in the last 24 hours. The changes in win chance and spread cover everything that "
+        f"changed, not only injuries.</p>{waiting}{times}</details>"
     )
 
 
