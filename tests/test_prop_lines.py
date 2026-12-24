@@ -1,5 +1,6 @@
 """Tests for saving prop lines. They use made-up lines and no internet."""
 
+import itertools
 from pathlib import Path
 
 import pandas as pd
@@ -495,11 +496,44 @@ def test_a_refused_copy_leaves_an_empty_repo_which_does_not_count(setup, monkeyp
     assert setup[1]["calls"] == 1  # the real run spent nothing
 
 
+# --- Late runs, manual runs and the run that waits ---
+
+
+@pytest.mark.parametrize("kickoff, expected", [(SUNDAY_1PM, 2), (SUNDAY_4PM, 1), (SUNDAY_NIGHT, 2)])
+def test_every_game_is_saved_as_often_whatever_runs_late(kickoff, expected):
+    """1 PM games: the evening before and once on the day. Night games: noon and evening."""
+    lateness = [0, 20, 44, 60]
+    for evening, first, main, night in itertools.product(lateness, repeat=4):
+        runs = [
+            eastern("2026-12-26 18:07") + pd.Timedelta(minutes=evening),
+            eastern("2026-12-27 11:03") + pd.Timedelta(minutes=first),
+            max(eastern("2026-12-27 11:13") + pd.Timedelta(minutes=main), eastern("2026-12-27 12:08")),
+            eastern("2026-12-27 18:07") + pd.Timedelta(minutes=night),
+        ]
+        clocks = [f"{run.tz_convert('America/New_York'):%Y-%m-%d %H:%M}" for run in sorted(runs)]
+        assert len(saves(kickoff, *clocks)) == expected
+
+
+@pytest.mark.parametrize(
+    "runs",
+    [
+        ["11:03", "11:40", "12:08"],  # a manual run during the wait
+        ["11:50", "12:08"],  # the 11:03 run starts after the 11:13 one, during its wait
+        ["12:08", "12:13"],  # both are ready at 12:08, so one waits for the other
+        ["12:08", "12:13", "12:18"],  # and a manual run as well
+    ],
+)
+def test_runs_that_meet_at_noon_pay_once_for_each_game(runs):
+    runs = [f"2026-12-27 {clock}" for clock in runs]
+    for kickoff in [SUNDAY_1PM, SUNDAY_4PM, SUNDAY_NIGHT]:
+        assert len(saves(kickoff, *runs)) == 1
+
+
 # --- The workflow ---
 
 
 def test_props_cannot_affect_the_daily_job():
-    jobs = yaml.safe_load(Path(".github/workflows/update.yml").read_text())["jobs"]
+    jobs = yaml.safe_load(Path(".github/workflows/run.yml").read_text())["jobs"]
     assert "needs" not in jobs["update"]
     assert "props" not in str(jobs["update"]).lower().replace("props-data", "")
     assert jobs["props"]["continue-on-error"] is True
@@ -511,7 +545,8 @@ def test_only_the_morning_run_never_asks_for_lines():
     workflow = yaml.safe_load(Path(".github/workflows/update.yml").read_text())
     triggers = workflow.get("on", workflow.get(True))  # YAML reads "on" as True
     crons = [entry["cron"] for entry in triggers["schedule"]]
-    assert crons == ["0 7 * * *", "30 11 * * *", "20 12 * * *", "7 18 * * 0,1,4,5,6"]
+    assert crons == ["0 7 * * *", "3 11 * * *", "13 11 * * *", "7 18 * * 0,1,4,5,6"]
+    workflow = yaml.safe_load(Path(".github/workflows/run.yml").read_text())
     steps = [step for job in workflow["jobs"].values() for step in job["steps"]]
     paying = [step for step in steps if "save_prop_lines" in step.get("run", "")]
     # The schedule's own text must match, or the morning run would start paying.
