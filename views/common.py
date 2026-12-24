@@ -1,10 +1,12 @@
 """Load the saved files and final scores that the pages share."""
 
+import io
 import json
 from pathlib import Path
 
 import nflreadpy as nfl
 import pandas as pd
+import requests
 import streamlit as st
 
 from src.lines import find_finished
@@ -12,6 +14,7 @@ from src.live_scores import SCORE_LOG, scores_that_count
 from src.status import draw_status, long_time, read_schedule
 
 FOLDER = Path(__file__).parent.parent
+PROP_LINES = "https://api.github.com/repos/TCarroll18/nfl-props-data/contents/prop_lines.csv"
 
 
 def read_json(name):
@@ -52,6 +55,29 @@ def load_scores_or_warn(season):
     """Return {game: (away score, home score)} for the season's finished games."""
     finished = load_finished_or_warn(season)
     return {game: tuple(result["score"]) for game, result in finished.items()}
+
+
+@st.cache_data(ttl="10m", show_spinner="Loading lines...")
+def download_prop_lines():
+    """Read the saved lines from the private repo, with a key that can only read it."""
+    answer = requests.get(
+        PROP_LINES,
+        headers={
+            "Authorization": f"Bearer {st.secrets['PROPS_READ_TOKEN']}",
+            "Accept": "application/vnd.github.raw+json",
+        },
+        timeout=15,
+    )
+    answer.raise_for_status()
+    return pd.read_csv(io.StringIO(answer.text))
+
+
+def load_prop_lines():
+    """Return the saved lines, or None if they can't be read for any reason."""
+    try:
+        return download_prop_lines()
+    except Exception:  # no key yet, no lines yet, or GitHub can't be reached
+        return None
 
 
 def show_last_updated():

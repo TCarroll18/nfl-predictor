@@ -197,6 +197,43 @@ st.html(
     )
 )
 
+st.subheader("Player props")
+props = read_json("outputs/stage10_results.json")
+matchups = read_json("outputs/stage10_matchups.json")
+kept = sum(len(result["kept"]) for result in matchups.values())
+tests = sum(len(result["ideas"]) for result in matchups.values())
+players_total = read_json("outputs/stage10_total_results.json")["average_miss"]
+digits = {"receptions": 2}
+st.html(
+    draw_panel(
+        "<p>Each projection is <strong>volume times efficiency</strong>: how many runs, throws "
+        "or passes we expect, and what he gains on each. Volume is the team’s expected plays "
+        "times his usual share, plus work left by teammates who are out. Efficiency is his own, "
+        "pulled toward average, then adjusted for the opponent. Our own spread and total and the "
+        "wind forecast also count. Prop lines are never used.</p>",
+        draw_table(
+            ["Average miss, 2018–2022", "Ours", "Last 8 average", "Last 8 median", "Passed"],
+            [
+                (r["label"], *(f"{r['main_group']['final'][name]:.{digits.get(market, 1)}f}"
+                               for name in ["model", "last8_average", "last8_median"]),
+                 "Yes" if r["passed"] else "No")
+                for market, r in props.items()
+            ],
+        ),  # fmt: skip
+        "<p>Lower is better. To pass, a projection had to beat both, in at least 4 of 5 seasons, "
+        "with a 95% range that excludes zero. Each season was predicted from earlier ones.</p>"
+        f"<p><strong>Matchup ideas: {kept} of {tests} tests passed.</strong> We tried defensive "
+        "styles, yards allowed by position, head coach habits, new coaches and head-to-head "
+        "history. None that failed is used.</p>"
+        "<p><strong>A game total built from the players</strong> missed by "
+        f"{players_total['players']:.2f} points on average, against {players_total['stage8']:.2f} "
+        "for our main total. It is logged, but not used.</p>"
+        "<p>None of this has been tested on 2023 to 2026, or against real prop lines. For past "
+        "quarterbacks, the test used the one who really started, so live results may be a little "
+        "worse.</p>",
+    )
+)
+
 st.subheader("Known limits")
 st.html(
     draw_panel(

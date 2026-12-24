@@ -70,6 +70,22 @@ the models and aren't advice. A row is added when a signal turns on or off, or i
 moves, so the first row has the early line. The last row before kickoff counts. After
 each game, the final lines are saved in `predictions/signal_final_lines.csv`.
 
+**Player props** come after all of that, in a second job that can't affect the first. If
+it fails, the picks are still logged. It does two things:
+
+- **Saves prop lines** from [The Odds API](https://the-odds-api.com) in a private repo,
+  because its terms ban sharing the data as raw files. It needs two Actions secrets:
+  `ODDS_API_KEY`, and `PROPS_DATA_TOKEN` (which can write to that repo). Games from 12:30 to
+  2:00 PM Eastern are saved by the 11:30 AM run, or by the 12:20 PM run if that one missed
+  them. The rest are saved from noon. A game costs 4 credits, and it stops at 450 a month.
+  Dry runs cost up to 8 credits.
+- **Logs player projections** in `predictions/props_log.csv`, and a game total built from
+  them in `predictions/props_total_log.csv`. A row is added when a projection changes or a
+  player drops out. The last row before kickoff counts.
+
+For the website to show lines, Streamlit's secrets need `PROPS_READ_TOKEN`, a token that can
+only read the private repo. Without it, the page shows projections only.
+
 **The picks page shows the next update time,** read from the workflow file. To change
 the times, edit only that file. "Update running late" means no run has finished
 without problems within 45 minutes of a scheduled time, so check the Actions tab: the
@@ -121,6 +137,28 @@ Predictions go in `predictions/live_log.csv`:
 
 `python -m scripts.check_live_inputs` checks that the live code gives the same
 inputs and predictions as the stage 5 code on past games.
+
+## Player props
+
+Projections for RB rushing yards, WR/TE receiving yards, WR/TE receptions and QB passing
+yards. Each is volume times efficiency. On 2018–2022, predicting each season from earlier
+ones, all four beat a player's last 8 games in 5 of 5 seasons:
+
+| Average miss | Ours | Last 8 average | Last 8 median |
+|---|---|---|---|
+| RB rushing yards | 27.23 | 29.23 | 29.33 |
+| WR/TE receiving yards | 26.95 | 28.49 | 28.44 |
+| WR/TE receptions | 1.83 | 1.90 | 1.92 |
+| QB passing yards | 60.86 | 67.69 | 69.24 |
+
+- **No matchup idea helped.** Five ideas were tested in four markets, and
+  [none of the 20 tests passed](outputs/stage10_matchups.md).
+- **The game total built from players ties the main one:** both miss by 10.97 points.
+- **Not tested yet on 2023–2026 or against real prop lines,** so no chance of going over a
+  line is shown.
+
+Progress and decisions are in [outputs/stage10_progress.md](outputs/stage10_progress.md).
+`python -m scripts.check_live_props` checks that the live code matches the tested code.
 
 ## Compared with the betting market
 

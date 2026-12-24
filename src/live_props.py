@@ -18,6 +18,7 @@ PROPS_LOG = Path("predictions/props_log.csv")
 TOTAL_LOG = Path("predictions/props_total_log.csv")
 MAIN, EXPANDED = "main", "expanded role"
 ACTIVE, REMOVED = "active", "removed"
+CLEAR_EXTRA = 0.05  # worth a mention: 5% of the team's work, from missing teammates
 
 
 def add_placeholders(teams, upcoming):
@@ -52,13 +53,13 @@ def build_live_tables(finished, upcoming, player_games, statuses, charts, qbs, l
 
 
 def usual_rates(player_games, games, season):
-    """The league's efficiency since last season, to say what is above average."""
+    """The league's average efficiency per team and game, since last season.
+
+    Opponents' ratings are averages of games too, so this is a fair comparison.
+    """
     recent = set(games[games["season"] >= season - 1]["game_id"])
-    totals = player_games[player_games["game_id"].isin(recent)]
-    return {
-        rate: float(totals[gained].sum() / totals[volume].sum())
-        for rate, (gained, volume) in RATES.items()
-    }
+    teams = summarize_teams(player_games[player_games["game_id"].isin(recent)])
+    return {rate: float(teams[f"off_{rate}"].mean()) for rate in RATES}
 
 
 def project_players(tables, models, usual):
@@ -95,7 +96,7 @@ def project_players(tables, models, usual):
                     "opponent_gap": (
                         rows[f"opponent_{market.rate}"] / usual[market.rate] - 1
                     ).round(3),
-                    "teammates_out": (rows[f"extra_{market.volume}"] > 0.02)
+                    "teammates_out": (rows[f"extra_{market.volume}"] >= CLEAR_EXTRA)
                     & (market.name != "passing_yards"),
                     "questionable": rows["questionable"] > 0,
                     "wind_knots": rows["wind"],

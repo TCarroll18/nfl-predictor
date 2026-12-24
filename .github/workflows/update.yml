@@ -103,7 +103,7 @@ jobs:
     if: ${{ !cancelled() }}
     continue-on-error: true
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
         with:
@@ -137,6 +137,13 @@ jobs:
         env:
           ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}
         run: python -m scripts.save_prop_lines ${{ inputs.dry_run && '--dry-run' || '' }}
+
+      # Projections go in this repo. They don't use the lines, so either step can fail
+      # without affecting the other.
+      - name: Log player projections
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        timeout-minutes: 5
+        run: python -m scripts.predict_props ${{ inputs.dry_run && '--dry-run' || '' }}
 
       - name: Check that the private repo can be changed
         if: ${{ inputs.dry_run }}
