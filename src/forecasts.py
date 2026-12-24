@@ -1,10 +1,11 @@
-"""Wind forecasts that were public before kickoff.
+"""Wind and rain forecasts that were public before kickoff.
 
 They come from the free archive at Iowa State University, which keeps the US
 National Weather Service's airport forecasts (GFS MOS) with the time each was
 issued. Past and upcoming games use the same source and the same rule.
 
-These forecasts are only for the stage 9 signals. No model uses them.
+The wind is used by the stage 9 signals and the stage 10 projections. Stage 12 tests both wind
+and rain in the game total.
 """
 
 import time
@@ -98,3 +99,43 @@ def wind_during_game(rows, kickoff):
         return None
     gap, moment, knots = min(values)
     return None if gap > STEP / 2 else (moment, int(knots))
+
+
+# --- Rain ---------------------------------------------------------------------
+
+RAIN_PERIOD = pd.Timedelta(hours=6)
+# The archive gives the amount as a code. These are the least inches for each one.
+RAIN_INCHES = {0: 0, 1: 0.01, 2: 0.10, 3: 0.25, 4: 0.50, 5: 1.0, 6: 2.0}
+FREEZING = 32
+
+
+def rain_during_game(rows, kickoff):
+    """Return the chance and amount of rain or snow in the middle of the game, or None.
+
+    Each value covers the six hours before its time, so use the first one at or after the
+    middle of the game. `kind` is "rain" or "snow", whichever would fall.
+    """
+    middle = kickoff + MIDDLE_OF_GAME
+    times = [(pd.Timestamp(row["ftime"], tz="UTC"), row) for row in rows]
+    periods = [
+        (moment, row)
+        for moment, row in times
+        if row["p06"] is not None and row["p06"] <= 100 and middle <= moment < middle + RAIN_PERIOD
+    ]
+    nearby = [(abs(moment - middle), moment, row) for moment, row in times if row["tmp"] is not None]
+    if not periods or not nearby:
+        return None
+    ends, period = min(periods, key=lambda pair: pair[0])
+    gap, _, near = min(nearby, key=lambda item: item[:2])
+    if gap > STEP / 2:
+        return None
+    code = (near["typ"] or "").strip()  # R rain, Z freezing rain, S snow
+    is_snow = code == "S" if code else near["tmp"] <= FREEZING
+    amount = period["q06"]
+    return {
+        "period_ends_utc": ends,
+        "chance": int(period["p06"]),
+        "least_inches": None if amount is None else RAIN_INCHES.get(int(amount)),
+        "kind": "snow" if is_snow else "rain",
+        "temperature": int(near["tmp"]),
+    }
