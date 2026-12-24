@@ -285,7 +285,7 @@ def test_player_props_show_our_number_and_the_line(props_folder, monkeypatch):
 def test_player_props_work_without_lines(props_folder, monkeypatch):
     monkeypatch.setattr(common, "load_prop_lines", lambda: None)
     app = open_page("player_props", monkeypatch)
-    assert "aren’t available right now" in app.info[0].value
+    assert any("aren’t available right now" in note.value for note in app.info)
     assert ">71<" in page_text(app) and "68.5" not in page_text(app)
 
 

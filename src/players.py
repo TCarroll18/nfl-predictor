@@ -191,6 +191,10 @@ def run_missing_players(games, snaps, statuses, window, regulars_only):
             rows[game.Index] = {
                 f"missing_{part}": changes["home"][part] - changes["away"][part]
                 for part in changes["home"]
+            } | {
+                # Each team's own change, to show how far it moves the spread.
+                f"{side}_missing_change": changes[side]["total_total"]
+                for side in ["home", "away"]
             }
 
         # Only now add this game's lineups, for use in later games.

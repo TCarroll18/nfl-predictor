@@ -1,0 +1,10 @@
+logged_at_utc,kickoff_utc,game_id,season,week,signal,is_on,side,line_type,line,value,label,version,code_commit
+2026-12-24T15:00:27Z,2026-12-25T01:15:00Z,2026_16_HOU_PHI,2026,16,wind,True,under,total,35.5,15.0,not proven,stage9-v1,03671776fff0fcd90c26138ababeb23966e5249f
+2026-12-24T15:00:27Z,2026-12-25T18:00:00Z,2026_16_GB_CHI,2026,16,special_teams,True,CHI,home_spread,3.5,2.79473,not proven,stage9-v1,03671776fff0fcd90c26138ababeb23966e5249f
+2026-12-24T15:00:27Z,2026-12-26T01:15:00Z,2026_16_LA_SEA,2026,16,special_teams,True,SEA,home_spread,3.5,3.14682,not proven,stage9-v1,03671776fff0fcd90c26138ababeb23966e5249f
+2026-12-24T15:00:27Z,2026-12-27T18:00:00Z,2026_16_CAR_PIT,2026,16,new_qb,True,under,total,42.5,1.0,not proven,stage9-v1,03671776fff0fcd90c26138ababeb23966e5249f
+2026-12-24T15:00:27Z,2026-12-27T18:00:00Z,2026_16_LAC_MIA,2026,16,special_teams,True,LAC,home_spread,-4.5,-3.16205,not proven,stage9-v1,03671776fff0fcd90c26138ababeb23966e5249f
+2026-12-24T15:00:27Z,2026-12-27T18:00:00Z,2026_16_LAC_MIA,2026,16,run_matchup,True,LAC,home_spread,-4.5,-0.07243,not proven,stage9-v1,03671776fff0fcd90c26138ababeb23966e5249f
+2026-12-24T15:00:27Z,2026-12-27T18:00:00Z,2026_16_TB_ATL,2026,16,new_qb,True,under,total,42.5,1.0,not proven,stage9-v1,03671776fff0fcd90c26138ababeb23966e5249f
+2026-12-24T15:00:27Z,2026-12-27T21:05:00Z,2026_16_TEN_LV,2026,16,run_matchup,True,TEN,home_spread,3.0,-0.09958,not proven,stage9-v1,03671776fff0fcd90c26138ababeb23966e5249f
+2026-12-24T17:17:10Z,2026-12-25T18:00:00Z,2026_16_GB_CHI,2026,16,wind,True,under,total,48.5,17.0,not proven,stage9-v1,de017984dd5bb86ca97c91ac41e5a2188a873316

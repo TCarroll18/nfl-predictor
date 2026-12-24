@@ -1,4 +1,5 @@
 # Updates the predictions, ratings and final scores, and pushes them to main.
+# This file decides when. The update itself is in run.yml.
 name: Update predictions
 
 on:
@@ -8,143 +9,57 @@ on:
         description: Dry run (shows everything, saves nothing)
         type: boolean
         default: true
-  # The injury, roster and depth chart data updates at 2 AM and noon Eastern,
-  # and the noon update is finished by about 12:05.
+  # GitHub can start a run up to an hour late. The injury, roster and depth chart data
+  # updates at 2 AM and noon Eastern, and the noon update is finished by about 12:05. A run
+  # planned for after that could miss the 1 PM games, so the main one starts early and waits.
   schedule:
-    - cron: "30 11 * * *"
+    - cron: "0 7 * * *" # uses the 2 AM data, and never asks for prop lines (see run.yml)
       timezone: America/New_York
-    - cron: "20 12 * * *"
+    - cron: "3 11 * * *"
+      timezone: America/New_York
+    - cron: "13 11 * * *" # the main one, which waits for the noon data (see below)
       timezone: America/New_York
     - cron: "7 18 * * 0,1,4,5,6" # Thursday to Monday
       timezone: America/New_York
-
-# Never let two runs overlap: a second one waits for the first to finish.
-concurrency:
-  group: update-predictions
-  cancel-in-progress: false
 
 permissions:
   contents: write # to push the new predictions
 
 jobs:
-  update:
+  # Only for the main run. It isn't in the one-at-a-time group below, so other runs can
+  # go ahead while it waits. The website reads these times too.
+  wait:
+    if: ${{ github.event.schedule == '13 11 * * *' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 80
+    permissions:
+      contents: read
+    env:
+      WAITING_RUN: "13 11 * * *"
+      WAIT_UNTIL: "12:08"
+      GIVE_UP_AT: "12:20" # if the new injury file isn't out by then, use the latest one
     steps:
       - uses: actions/checkout@v7
-        with:
-          # The newest commit, even when an old run is repeated. A dry run may test
-          # another branch, because it saves nothing.
-          ref: ${{ inputs.dry_run && github.ref || 'main' }}
-          fetch-depth: 0 # the full history, to check that no prediction was edited
-
       - uses: actions/setup-python@v7
         with:
           python-version: "3.15"
           cache: pip
+      - run: python -m pip install -r requirements.txt
+      - name: Wait for the noon injury data
+        run: python -m scripts.wait_for_injuries
 
-      - name: Install
-        id: install
-        run: |
-          python -m pip install -r requirements.txt
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-
-      # First, because it is the only step that must finish before kickoff.
-      - name: Log predictions
-        run: python -m scripts.predict_live --auto ${{ inputs.dry_run && '--dry-run' || '' }}
-
-      # These still run if the predictions failed, and the run still shows as failed.
-      - name: Update ratings
-        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
-        run: python -m scripts.save_ratings
-
-      - name: Update final scores
-        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
-        run: python -m scripts.save_final_scores
-
-      # Skipped if any step above failed, so "Last updated" stays at the last good run.
-      - name: Record a successful run
-        run: python -m scripts.save_last_run
-
-      - name: Push ratings and scores
-        if: ${{ !cancelled() && steps.install.outcome == 'success' && !inputs.dry_run }}
-        run: |
-          for file in ratings final_scores last_run; do
-            if [ -f "predictions/$file.json" ]; then git add "predictions/$file.json"; fi
-          done
-          git diff --cached --quiet || git commit -m "Update ratings and final scores"
-          git push origin HEAD:main
-
-      # Last, so a problem with the forecasts can't affect anything above.
-      - name: Save wind forecasts
-        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
-        timeout-minutes: 5
-        run: python -m scripts.save_forecasts ${{ inputs.dry_run && '--dry-run' || '' }}
-
-      # After the forecasts, which it uses. Also unable to affect the picks.
-      - name: Log tracked signals
-        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
-        timeout-minutes: 5
-        run: python -m scripts.log_signals ${{ inputs.dry_run && '--dry-run' || '' }}
-
-      - name: Show what a real run would change
-        if: ${{ !cancelled() && steps.install.outcome == 'success' && inputs.dry_run }}
-        run: |
-          git status --short
-          git diff --stat
-          git push --dry-run origin HEAD:main # checks permission, pushes nothing
-
-  # Player props. This starts after the job above, even if that failed, and can't
-  # affect it. It isn't a separate workflow, because two runs pushing at once could
-  # stop the predictions. These logs are public, so it only prints counts.
-  props:
-    needs: update
+  # Runs even if the wait was skipped or failed, but not if someone cancelled it.
+  run:
+    needs: wait
     if: ${{ !cancelled() }}
-    continue-on-error: true
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          ref: ${{ inputs.dry_run && github.ref || 'main' }}
-          fetch-depth: 0
-
-      - uses: actions/setup-python@v7
-        with:
-          python-version: "3.15"
-          cache: pip
-
-      - name: Install
-        id: install
-        run: |
-          python -m pip install -r requirements.txt
-          git config --global user.name "github-actions[bot]"
-          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
-
-      - name: Copy the private repo
-        uses: actions/checkout@v7
-        with:
-          repository: TCarroll18/nfl-props-data
-          token: ${{ secrets.PROPS_DATA_TOKEN }}
-          path: props-data
-          fetch-depth: 0 # the full history, to check that no line was edited
-
-      # A dry run still checks the lines if the private repo couldn't be copied.
-      - name: Save prop lines
-        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
-        timeout-minutes: 5
-        env:
-          ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}
-        run: python -m scripts.save_prop_lines ${{ inputs.dry_run && '--dry-run' || '' }}
-
-      # Projections go in this repo. They don't use the lines, so either step can fail
-      # without affecting the other.
-      - name: Log player projections
-        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
-        timeout-minutes: 5
-        run: python -m scripts.predict_props ${{ inputs.dry_run && '--dry-run' || '' }}
-
-      - name: Check that the private repo can be changed
-        if: ${{ inputs.dry_run }}
-        run: git -C props-data push --dry-run origin HEAD:main # pushes nothing
+    # Never let two updates overlap. With "queue: max" a second or third one waits its
+    # turn. Without it, a new waiting run would cancel the one already waiting.
+    concurrency:
+      group: update-predictions
+      queue: max
+    uses: ./.github/workflows/run.yml
+    with:
+      dry_run: ${{ inputs.dry_run || false }} # a scheduled run is never a dry run
+    secrets:
+      ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}
+      PROPS_DATA_TOKEN: ${{ secrets.PROPS_DATA_TOKEN }}

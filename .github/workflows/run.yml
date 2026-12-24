@@ -1,0 +1,137 @@
+# One full update: picks first, then player props. update.yml starts this, and makes
+# sure that only one runs at a time.
+name: One update
+
+on:
+  workflow_call:
+    inputs:
+      dry_run:
+        type: boolean
+        required: true
+    secrets:
+      ODDS_API_KEY:
+      PROPS_DATA_TOKEN:
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # The newest commit, even when an old run is repeated. A dry run may test
+          # another branch, because it saves nothing.
+          ref: ${{ inputs.dry_run && github.ref || 'main' }}
+          fetch-depth: 0 # the full history, to check that no prediction was edited
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.15"
+          cache: pip
+
+      - name: Install
+        id: install
+        run: |
+          python -m pip install -r requirements.txt
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+      # First, because it is the only step that must finish before kickoff.
+      - name: Log predictions
+        run: python -m scripts.predict_live --auto ${{ inputs.dry_run && '--dry-run' || '' }}
+
+      # These still run if the predictions failed, and the run still shows as failed.
+      - name: Update ratings
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: python -m scripts.save_ratings
+
+      - name: Update final scores
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: python -m scripts.save_final_scores
+
+      # Skipped if any step above failed, so "Last updated" stays at the last good run.
+      - name: Record a successful run
+        run: python -m scripts.save_last_run
+
+      - name: Push ratings and scores
+        if: ${{ !cancelled() && steps.install.outcome == 'success' && !inputs.dry_run }}
+        run: |
+          for file in ratings final_scores last_run; do
+            if [ -f "predictions/$file.json" ]; then git add "predictions/$file.json"; fi
+          done
+          git diff --cached --quiet || git commit -m "Update ratings and final scores"
+          git push origin HEAD:main
+
+      # Last, so a problem with the forecasts can't affect anything above.
+      - name: Save wind forecasts
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        timeout-minutes: 5
+        run: python -m scripts.save_forecasts ${{ inputs.dry_run && '--dry-run' || '' }}
+
+      # After the forecasts, which it uses. Also unable to affect the picks.
+      - name: Log tracked signals
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        timeout-minutes: 5
+        run: python -m scripts.log_signals ${{ inputs.dry_run && '--dry-run' || '' }}
+
+      - name: Show what a real run would change
+        if: ${{ !cancelled() && steps.install.outcome == 'success' && inputs.dry_run }}
+        run: |
+          git status --short
+          git diff --stat
+          git push --dry-run origin HEAD:main # checks permission, pushes nothing
+
+  # Player props. This starts after the job above, even if that failed, and can't
+  # affect it. It isn't a separate workflow, because two runs pushing at once could
+  # stop the predictions. These logs are public, so it only prints counts.
+  props:
+    needs: update
+    if: ${{ !cancelled() }}
+    continue-on-error: true
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.dry_run && github.ref || 'main' }}
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.15"
+          cache: pip
+
+      - name: Install
+        id: install
+        run: |
+          python -m pip install -r requirements.txt
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+      - name: Copy the private repo
+        uses: actions/checkout@v7
+        with:
+          repository: TCarroll18/nfl-props-data
+          token: ${{ secrets.PROPS_DATA_TOKEN }}
+          path: props-data
+          fetch-depth: 0 # the full history, to check that no line was edited
+
+      # A dry run still checks the lines if the private repo couldn't be copied. The 7 AM
+      # run is known by its schedule, not the time, so it never pays even if it is late.
+      - name: Save prop lines
+        if: ${{ !cancelled() && steps.install.outcome == 'success' && github.event.schedule != '0 7 * * *' }}
+        timeout-minutes: 5
+        env:
+          ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}
+        run: python -m scripts.save_prop_lines ${{ inputs.dry_run && '--dry-run' || '' }}
+
+      # Projections go in this repo. They don't use the lines, so either step can fail
+      # without affecting the other.
+      - name: Log player projections
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        timeout-minutes: 5
+        run: python -m scripts.predict_props ${{ inputs.dry_run && '--dry-run' || '' }}
+
+      - name: Check that the private repo can be changed
+        if: ${{ inputs.dry_run }}
+        run: git -C props-data push --dry-run origin HEAD:main # pushes nothing
