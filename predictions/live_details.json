@@ -1,18 +1,26 @@
 {
  "2026_16_HOU_PHI": {
-  "logged_at_utc": "2026-12-23T21:15:31Z",
+  "logged_at_utc": "2026-12-24T17:15:01Z",
   "log_odds_parts": {
    "elo_log_odds": -0.69571,
    "qb_change": -0.305904,
    "off_epa_gap": -0.027466,
    "def_epa_gap": 0.099134,
    "rest_gap": 0.009143,
-   "missing_regulars": -0.019179,
+   "missing_regulars": -0.010095,
    "run_matchup": 0.058031,
    "home_field": 0.152807
   },
   "missing": {
    "HOU": [
+    {
+     "name": "Henry To'oTo'o",
+     "position": "LB",
+     "status": "Out",
+     "usual_share": 0.942,
+     "last_season": 2026,
+     "last_week": 15
+    },
     {
      "name": "Azeez Al-Shaair",
      "position": "LB",
@@ -20,6 +28,14 @@
      "usual_share": 0.94,
      "last_season": 2026,
      "last_week": 9
+    },
+    {
+     "name": "Ed Ingram",
+     "position": "OL",
+     "status": "Out",
+     "usual_share": 0.918,
+     "last_season": 2026,
+     "last_week": 14
     },
     {
      "name": "Jacob Hummel",
@@ -38,6 +54,14 @@
      "last_week": 20
     },
     {
+     "name": "Tommy Togiai",
+     "position": "DL",
+     "status": "Out",
+     "usual_share": 0.661,
+     "last_season": 2026,
+     "last_week": 15
+    },
+    {
      "name": "David Montgomery",
      "position": "RB",
      "status": "On a reserve list",
@@ -47,6 +71,14 @@
     }
    ],
    "PHI": [
+    {
+     "name": "Riq Woolen",
+     "position": "DB",
+     "status": "Out",
+     "usual_share": 0.944,
+     "last_season": 2026,
+     "last_week": 13
+    },
     {
      "name": "Zack Baun",
      "position": "LB",
@@ -64,6 +96,22 @@
      "last_week": 6
     },
     {
+     "name": "Jalen Carter",
+     "position": "DL",
+     "status": "Questionable",
+     "usual_share": 0.794,
+     "last_season": 2026,
+     "last_week": 15
+    },
+    {
+     "name": "Darius Cooper",
+     "position": "WR",
+     "status": "Out",
+     "usual_share": 0.668,
+     "last_season": 2026,
+     "last_week": 14
+    },
+    {
      "name": "Jalyx Hunt",
      "position": "LB",
      "status": "On a reserve list",
@@ -75,7 +123,7 @@
   }
  },
  "2026_16_GB_CHI": {
-  "logged_at_utc": "2026-12-23T21:15:31Z",
+  "logged_at_utc": "2026-12-24T17:15:01Z",
   "log_odds_parts": {
    "elo_log_odds": 0.600479,
    "qb_change": 0.065936,
@@ -174,7 +222,7 @@
   }
  },
  "2026_16_BUF_DEN": {
-  "logged_at_utc": "2026-12-23T21:15:31Z",
+  "logged_at_utc": "2026-12-24T17:15:01Z",
   "log_odds_parts": {
    "elo_log_odds": -0.483131,
    "qb_change": 0.034966,
@@ -200,7 +248,7 @@
   }
  },
  "2026_16_LA_SEA": {
-  "logged_at_utc": "2026-12-23T21:15:31Z",
+  "logged_at_utc": "2026-12-24T17:15:01Z",
   "log_odds_parts": {
    "elo_log_odds": 0.365851,
    "qb_change": 0.100476,
@@ -267,7 +315,7 @@
   }
  },
  "2026_16_CIN_IND": {
-  "logged_at_utc": "2026-12-23T21:15:31Z",
+  "logged_at_utc": "2026-12-24T17:15:01Z",
   "log_odds_parts": {
    "elo_log_odds": -0.828742,
    "qb_change": -0.146571,
@@ -325,7 +373,7 @@
   }
  },
  "2026_16_WAS_MIN": {
-  "logged_at_utc": "2026-12-23T21:15:31Z",
+  "logged_at_utc": "2026-12-24T17:15:01Z",
   "log_odds_parts": {
    "elo_log_odds": 0.794837,
    "qb_change": 0.267802,
@@ -392,14 +440,14 @@
   }
  },
  "2026_16_ARI_NO": {
-  "logged_at_utc": "2026-12-23T21:15:31Z",
+  "logged_at_utc": "2026-12-24T17:15:01Z",
   "log_odds_parts": {
    "elo_log_odds": 0.373352,
    "qb_change": 0.27681,
    "off_epa_gap": 0.043921,
    "def_epa_gap": -0.051947,
    "rest_gap": 0.0,
-   "missing_regulars": 0.12405,
+   "missing_regulars": 0.221992,
    "run_matchup": -0.045869,
    "home_field": 0.152807
   },
@@ -412,6 +460,14 @@
      "usual_share": 0.995,
      "last_season": 2026,
      "last_week": 4
+    },
+    {
+     "name": "Hjalte Froholdt",
+     "position": "OL",
+     "status": "On a reserve list",
+     "usual_share": 0.935,
+     "last_season": 2026,
+     "last_week": 15
     },
     {
      "name": "Michael Wilson",
@@ -438,6 +494,14 @@
      "last_week": 2
     },
     {
+     "name": "Jayden Williams",
+     "position": "OL",
+     "status": "On a reserve list",
+     "usual_share": 0.604,
+     "last_season": 2026,
+     "last_week": 15
+    },
+    {
      "name": "Kendrick Bourne",
      "position": "WR",
      "status": "On a reserve list",
@@ -459,14 +523,14 @@
   }
  },
  "2026_16_CAR_PIT": {
-  "logged_at_utc": "2026-12-23T21:15:31Z",
+  "logged_at_utc": "2026-12-24T17:15:01Z",
   "log_odds_parts": {
    "elo_log_odds": 0.132925,
    "qb_change": -0.430374,
    "off_epa_gap": -0.108303,
    "def_epa_gap": -0.110687,
    "rest_gap": 0.0,
-   "missing_regulars": -0.015557,
+   "missing_regulars": -0.054358,
    "run_matchup": 0.048469,
    "home_field": 0.152807
   },
@@ -521,12 +585,20 @@
      "usual_share": 0.94,
      "last_season": 2026,
      "last_week": 10
+    },
+    {
+     "name": "Keeanu Benton",
+     "position": "DL",
+     "status": "On a reserve list",
+     "usual_share": 0.62,
+     "last_season": 2026,
+     "last_week": 15
     }
    ]
   }
  },
  "2026_16_CLE_BAL": {
-  "logged_at_utc": "2026-12-23T21:15:31Z",
+  "logged_at_utc": "2026-12-24T17:15:01Z",
   "log_odds_parts": {
    "elo_log_odds": -0.222398,
    "qb_change": -0.21966,
@@ -593,7 +665,7 @@
   }
  },
  "2026_16_LAC_MIA": {
-  "logged_at_utc": "2026-12-23T21:15:31Z",
+  "logged_at_utc": "2026-12-24T17:15:01Z",
   "log_odds_parts": {
    "elo_log_odds": -0.392409,
    "qb_change": 0.055645,
@@ -692,7 +764,7 @@
   }
  },
  "2026_16_NE_NYJ": {
-  "logged_at_utc": "2026-12-23T21:15:31Z",
+  "logged_at_utc": "2026-12-24T17:15:01Z",
   "log_odds_parts": {
    "elo_log_odds": -0.922574,
    "qb_change": 0.499309,
@@ -726,19 +798,35 @@
   }
  },
  "2026_16_TB_ATL": {
-  "logged_at_utc": "2026-12-23T21:15:31Z",
+  "logged_at_utc": "2026-12-24T17:15:01Z",
   "log_odds_parts": {
    "elo_log_odds": -0.190408,
    "qb_change": -0.224223,
    "off_epa_gap": -0.020881,
    "def_epa_gap": 0.034303,
    "rest_gap": 0.0,
-   "missing_regulars": -0.025249,
+   "missing_regulars": 0.085207,
    "run_matchup": -0.059026,
    "home_field": 0.152807
   },
   "missing": {
    "TB": [
+    {
+     "name": "Tristan Wirfs",
+     "position": "OL",
+     "status": "On a reserve list",
+     "usual_share": 0.987,
+     "last_season": 2026,
+     "last_week": 15
+    },
+    {
+     "name": "Vita Vea",
+     "position": "DL",
+     "status": "On a reserve list",
+     "usual_share": 0.708,
+     "last_season": 2026,
+     "last_week": 15
+    },
     {
      "name": "Benjamin Morrison",
      "position": "DB",
@@ -761,7 +849,7 @@
   }
  },
  "2026_16_TEN_LV": {
-  "logged_at_utc": "2026-12-23T21:15:31Z",
+  "logged_at_utc": "2026-12-24T17:15:01Z",
   "log_odds_parts": {
    "elo_log_odds": 0.147736,
    "qb_change": -0.449868,
@@ -812,7 +900,7 @@
   }
  },
  "2026_16_SF_KC": {
-  "logged_at_utc": "2026-12-23T21:15:31Z",
+  "logged_at_utc": "2026-12-24T17:15:01Z",
   "log_odds_parts": {
    "elo_log_odds": -0.760312,
    "qb_change": -0.247421,
@@ -871,14 +959,14 @@
   }
  },
  "2026_16_JAX_DAL": {
-  "logged_at_utc": "2026-12-23T21:15:31Z",
+  "logged_at_utc": "2026-12-24T17:15:01Z",
   "log_odds_parts": {
    "elo_log_odds": -1.074228,
    "qb_change": 0.014219,
    "off_epa_gap": 0.060297,
    "def_epa_gap": 0.267724,
    "rest_gap": 0.0,
-   "missing_regulars": 0.128011,
+   "missing_regulars": 0.092322,
    "run_matchup": -0.054799,
    "home_field": 0.152807
   },
@@ -943,6 +1031,14 @@
      "last_week": 10
     },
     {
+     "name": "Jake Ferguson",
+     "position": "TE",
+     "status": "On a reserve list",
+     "usual_share": 0.543,
+     "last_season": 2026,
+     "last_week": 9
+    },
+    {
      "name": "Malik Davis",
      "position": "RB",
      "status": "On a reserve list",
@@ -954,7 +1050,7 @@
   }
  },
  "2026_16_NYG_DET": {
-  "logged_at_utc": "2026-12-23T21:15:31Z",
+  "logged_at_utc": "2026-12-24T17:15:01Z",
   "log_odds_parts": {
    "elo_log_odds": 0.753002,
    "qb_change": -0.073222,

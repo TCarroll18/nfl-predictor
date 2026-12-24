@@ -11,6 +11,7 @@ Run from the project folder:
 
 import json
 import sys
+from pathlib import Path
 
 import nflreadpy as nfl
 import pandas as pd
@@ -31,12 +32,14 @@ from scripts.predict_live import (
     utc_now,
 )
 from scripts.save_forecasts import show_warning
+from scripts.save_last_run import LAST_RUN, read_json
 from src.forecasts import FORECAST_LOG
 from src.live import (
     LiveDataError,
     NothingToLogYet,
     check_age,
     check_rosters_are_out,
+    format_utc,
     keep_finished_games,
     split_games,
     standard_team_codes,
@@ -62,6 +65,9 @@ from src.props import (
     pick_dated_charts,
     summarize_teams,
 )
+
+
+PROPS_RUN = Path("predictions/props_run.json")
 
 
 def load_players_and_stats(season):
@@ -103,6 +109,19 @@ def save_reasons(tables, models, player_games, finished, upcoming, dry_run):
         commit_and_push(f"Save what drives the week {week} projections", log=DETAILS)
     except Exception as error:  # whatever went wrong, the projections are already logged
         show_warning(f"What drives the projections wasn't saved: {type(error).__name__}: {error}")
+
+
+def save_props_run():
+    """Record which picks these projections go with, so the website knows a run is done."""
+    try:
+        times = {
+            "finished_at_utc": format_utc(utc_now()),
+            "picks_finished_at_utc": read_json(LAST_RUN).get("finished_at_utc"),
+        }
+        PROPS_RUN.write_text(json.dumps(times, indent=1) + "\n")
+        commit_and_push("Record the props update", log=PROPS_RUN)
+    except Exception as error:  # the projections are already logged
+        show_warning(f"The props update time wasn't saved: {type(error).__name__}: {error}")
 
 
 def run(dry_run):
@@ -183,11 +202,11 @@ def main():
     options = sys.argv[1:]
     if set(options) - {"--dry-run"}:
         sys.exit("The only option is --dry-run")
+    dry_run, problems = "--dry-run" in options, []
     try:
-        problems = run("--dry-run" in options)
+        problems = run(dry_run)
     except NothingToLogYet as error:
         print(f"Nothing to log yet: {error}")
-        return
     except (LiveDataError, ConnectionError, RuntimeError) as error:
         problems = [f"The player projections weren't logged: {error}"]
     for problem in problems:
@@ -195,6 +214,8 @@ def main():
         show_on_github(problem)
     if problems:
         sys.exit(1)
+    if not dry_run:
+        save_props_run()
 
 
 if __name__ == "__main__":

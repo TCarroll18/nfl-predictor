@@ -20,7 +20,9 @@ from src import live
 from src.details import DETAILS, build_details
 from src.live import (
     LiveDataError,
+    NothingToLogYet,
     QbNews,
+    SnapsNotOut,
     add_utc_kickoff,
     append_to_log,
     change_qb,
@@ -156,6 +158,58 @@ def test_missing_data_for_a_predicted_team_stops(missing):
         snaps = snaps[snaps["team"] != "PHI"]
     with pytest.raises(LiveDataError, match=f"g1 .PHI.*{missing}"):
         keep_finished_games(started, upcoming, plays, snaps)
+
+
+TUESDAY_7AM = pd.Timestamp("2026-12-22 12:00", tz="UTC")
+
+
+def monday_night(**changes):
+    """PHI played on Monday night, and plays again this week."""
+    games = make_games()
+    kickoff = pd.Timestamp("2026-12-22 01:15", tz="UTC")  # Monday, 8:15 PM Eastern
+    games.loc[games["game_id"] == "g1", "kickoff_utc"] = kickoff
+    started, upcoming = split_games(games, NOW)
+    return started.assign(**changes), upcoming
+
+
+@pytest.mark.parametrize("time", ["12:00", "16:03", "17:04"])  # 7:00, 11:03, 12:04 Eastern
+def test_last_nights_snap_counts_can_be_late_in_the_morning(time):
+    now = pd.Timestamp(f"2026-12-22 {time}", tz="UTC")
+    with pytest.raises(SnapsNotOut):
+        keep_finished_games(*monday_night(), PLAYS, SNAPS[SNAPS["team"] != "PHI"], now)
+
+
+def test_snap_counts_still_missing_at_the_1208_update_fail():
+    now = pd.Timestamp("2026-12-22 17:08", tz="UTC")
+    with pytest.raises(LiveDataError) as error:
+        keep_finished_games(*monday_night(), PLAYS, SNAPS[SNAPS["team"] != "PHI"], now)
+    assert not isinstance(error.value, NothingToLogYet)
+
+
+@pytest.mark.parametrize("also_missing", ["score", "plays", "an older game"])
+def test_other_missing_data_still_fails_in_the_morning(also_missing):
+    started, upcoming = monday_night()
+    plays, now = PLAYS, TUESDAY_7AM
+    if also_missing == "score":
+        started = started.assign(home_score=np.nan)
+    elif also_missing == "plays":
+        plays = plays[plays["posteam"] != "PHI"]
+    else:
+        now += pd.Timedelta(days=1)
+    with pytest.raises(LiveDataError) as error:
+        keep_finished_games(started, upcoming, plays, SNAPS[SNAPS["team"] != "PHI"], now)
+    assert not isinstance(error.value, NothingToLogYet)
+
+
+def test_late_snap_counts_count_as_a_success_with_a_notice(monkeypatch, capsys):
+    def run(dry_run, auto):
+        raise SnapsNotOut("Last night's snap counts aren't out yet.")
+
+    monkeypatch.setattr(predict_live, "run", run)
+    monkeypatch.setattr(predict_live.sys, "argv", ["predict_live", "--auto"])
+    monkeypatch.setenv("GITHUB_ACTIONS", "true")
+    predict_live.main()  # sys.exit would fail this test
+    assert "::notice::No new picks: Last night's snap counts" in capsys.readouterr().out
 
 
 def test_old_or_undated_data_stops():

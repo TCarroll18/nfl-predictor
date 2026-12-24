@@ -2,7 +2,8 @@
 
 This repo's logs are public, so this only prints counts: never a line, a price or a
 key. A dry run saves nothing. It only asks for lines, which costs credits, if the code
-that saves them changed, and then for at most 2 games. Otherwise it does the free checks.
+that saves them changed on this branch, and then for one game. Otherwise it does the free
+checks. Either way it shows what the budget allows.
 
 GitHub Actions runs it. It needs a copy of the private repo in props-data/:
     python -m scripts.save_prop_lines
@@ -29,12 +30,19 @@ from src.data import clean_games
 from src.live import LiveDataError, add_utc_kickoff, append_to_log, standard_team_codes
 from src.prop_lines import (
     COST,
+    EVENING,
+    KINDS,
     MARKETS,
     MOST_CREDITS,
+    ONE,
+    UPDATE,
     ask,
+    can_afford,
+    credits_to_reserve,
     find_events,
     find_missed,
-    is_due,
+    find_save,
+    has_save,
     last_saves,
     list_names,
     make_rows,
@@ -42,7 +50,7 @@ from src.prop_lines import (
 
 FOLDER = Path("props-data")  # the private repo. Git ignores it here.
 LOG = Path("prop_lines.csv")
-DRY_RUN_GAMES = 2
+DRY_RUN_GAMES = 1
 CODE = ["src/prop_lines.py", "scripts/save_prop_lines.py"]
 NO_COPY = "There is no copy of the private repo in props-data/"
 # Who each market is about, to check that names went to the right player.
@@ -65,10 +73,23 @@ def load_roster(season):
 
 
 def choose_games(games, saved, now, dry_run):
+    """Return the games to save and the kind of save, most important first."""
     if dry_run:
-        return games[games["kickoff_utc"] > now].head(DRY_RUN_GAMES)
-    due = [is_due(game.kickoff_utc, saved.get(game.game_id), now) for game in games.itertuples()]
-    return games[due]
+        return games[games["kickoff_utc"] > now].head(DRY_RUN_GAMES).assign(kind=ONE)
+    kinds = [find_save(game.kickoff_utc, saved.get(game.game_id), now) for game in games.itertuples()]
+    due = games.assign(kind=kinds).dropna(subset=["kind"])
+    # Within a kind, games with nothing saved come first.
+    has_one = [has_save(game.kickoff_utc, saved.get(game.game_id)) for game in due.itertuples()]
+    order = due.assign(place=due["kind"].map(KINDS.index), has_one=has_one)
+    return order.sort_values(["place", "has_one", "kickoff_utc"]).drop(columns=["place", "has_one"])
+
+
+def show_budget(used, games, saved, now):
+    ones = credits_to_reserve(EVENING, games, saved, now)
+    evenings = credits_to_reserve(UPDATE, games, saved, now) - ones
+    spare = max(0, MOST_CREDITS - used - ones - evenings)
+    print(f"Credits used: {used} of at most {MOST_CREDITS} this month. Kept for one save of each "
+          f"game: {ones}. For evening-before saves: {evenings}. Left for updates: {spare}.")  # fmt: skip
 
 
 def check_rows(rows, roster):
@@ -90,18 +111,26 @@ def check_rows(rows, roster):
     return problems
 
 
-def collect(games, key, roster, team_names):
-    """Return (rows, problems). One bad game doesn't stop the others."""
+def collect(games, key, roster, team_names, kickoffs, saved, now):
+    """Return (rows, problems). One bad game doesn't stop the others.
+
+    `kickoffs` maps every game to its kickoff, and `saved` to its last save, so the budget
+    can keep enough for the rest of the month.
+    """
     rows, problems = [], []
+    saved, skipped = dict(saved), {EVENING: 0, UPDATE: 0, ONE: 0}
     events, used = ask("events", key)  # free
     ids = find_events(events, games, team_names)
     for game in games.to_dict("records"):
         if game["game_id"] not in ids:
             problems.append(f"{game['game_id']} isn't listed by The Odds API")
             continue
-        if used + COST > MOST_CREDITS:
-            problems.append(f"Stopped at {used} credits, to stay in this month's budget")
-            break
+        if not can_afford(game["kind"], game["game_id"], kickoffs, saved, used, now):
+            if has_save(game["kickoff_utc"], saved.get(game["game_id"])) or game["kind"] != ONE:
+                skipped[game["kind"]] += 1
+            else:
+                problems.append(f"No credits left for {game['game_id']}, at {used} this month")
+            continue
         try:
             answer, used = ask(
                 f"events/{ids[game['game_id']]}/odds", key,
@@ -115,36 +144,39 @@ def collect(games, key, roster, team_names):
             continue
         if not new:
             problems.append(f"No lines for {game['game_id']} yet")
+        else:
+            saved[game["game_id"]] = now
         rows += new
-    print(f"Credits used this month: {used} of at most {MOST_CREDITS}.")
+    for kind, count in skipped.items():
+        if count:
+            name = "day-of saves of games saved the evening before" if kind == ONE else f"{kind} saves"
+            print(f"Skipped {count} {name}, to keep credits for more important ones.")
+    show_budget(used, kickoffs, saved, now)
     return pd.DataFrame(rows), problems
 
 
 def code_changed(folder="."):
     """Return whether the code that saves lines changed, or None if Git can't tell.
 
-    A branch is compared with main. Main is compared with itself before its last merge.
+    A branch is compared with main. On main the answer is always no, because the branch
+    was already checked before it was merged, so paying again would find nothing new.
     """
     try:
         head = git("rev-parse", "HEAD", folder=folder).strip()
-        if git("merge-base", "HEAD", "origin/main", folder=folder).strip() != head:
-            before = "origin/main...HEAD"
-        else:
-            newest = ["log", "-1", "--merges", "--first-parent", "--format=%H"]
-            merge = git(*newest, folder=folder).strip()
-            if not merge:
-                return None
-            before = f"{merge}^1..HEAD"
-        return bool(git("diff", "--name-only", before, "--", *CODE, folder=folder).strip())
+        if git("merge-base", "HEAD", "origin/main", folder=folder).strip() == head:
+            return False
+        changes = git("diff", "--name-only", "origin/main...HEAD", "--", *CODE, folder=folder)
+        return bool(changes.strip())
     except RuntimeError:
         return None
 
 
-def check_for_free(games, key, team_names):
+def check_for_free(games, key, team_names, kickoffs, saved, now):
     """Check the key and that the games are listed. This costs no credits."""
     events, used = ask("events", key)
     ids = find_events(events, games, team_names)
-    print(f"Paid check skipped. Credits used this month: {used} of at most {MOST_CREDITS}.")
+    print("Paid check skipped.")
+    show_budget(used, kickoffs, saved, now)
     return [f"{game} isn't listed by The Odds API" for game in games["game_id"] if game not in ids]
 
 
@@ -178,6 +210,7 @@ def run(dry_run):
     if not has_copy:
         problems.append(NO_COPY)
 
+    kickoffs = dict(zip(games["game_id"], games["kickoff_utc"]))
     chosen = choose_games(games, saved, now, dry_run)
     print(f"{len(chosen)} games to check.")
     if chosen.empty:
@@ -189,9 +222,9 @@ def run(dry_run):
         if changed is None:
             print("Git couldn't tell whether the prop line code changed.")
         if not changed:
-            return problems + check_for_free(chosen, key, team_names)
+            return problems + check_for_free(chosen, key, team_names, kickoffs, saved, now)
     roster = load_roster(season)
-    rows, more = collect(chosen, key, roster, team_names)
+    rows, more = collect(chosen, key, roster, team_names, kickoffs, saved, now)
     problems += more
     if rows.empty:
         return problems

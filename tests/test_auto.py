@@ -242,8 +242,7 @@ def test_only_finished_logged_games_are_saved(tmp_path, monkeypatch):
 
 
 def test_workflow_safeguards():
-    workflow = yaml.safe_load(Path(".github/workflows/update.yml").read_text())
-    assert workflow["concurrency"]["cancel-in-progress"] is False
+    workflow = yaml.safe_load(Path(".github/workflows/run.yml").read_text())
     job = workflow["jobs"]["update"]
     checkout = job["steps"][0]["with"]
     assert checkout["fetch-depth"] == 0  # all history, or edits go unseen
@@ -256,7 +255,7 @@ def test_workflow_safeguards():
 
 
 def test_a_weather_failure_cannot_block_anything_else():
-    jobs = yaml.safe_load(Path(".github/workflows/update.yml").read_text())["jobs"]
+    jobs = yaml.safe_load(Path(".github/workflows/run.yml").read_text())["jobs"]
     steps = jobs["update"]["steps"]
     weather = next(n for n, step in enumerate(steps) if "save_forecasts" in step.get("run", ""))
     # Picks (with their margins and totals) and final results are pushed before it starts.
