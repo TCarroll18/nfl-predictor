@@ -36,6 +36,8 @@ is free, because the branch was already checked.
 - **When:** kickoffs from 12:30 to 2:00 PM ET are saved the evening before (from 5 PM ET) and
   again on the day (from 11 AM ET). Others are saved from noon ET, within 18 hours of kickoff,
   and again after 2 hours if there is a run, such as night games at 6:07 PM.
+- **7:00 AM run (owner's decision, December 24, 2026):** updates everything except prop lines.
+  The workflow skips that step by the run's own schedule, so a late one never pays either.
 - **Budget (owner's decision, December 24, 2026):** before each save, keep enough credits for
   one save of every game left this month, then for evening-before saves. Updates get what is
   left. If credits run short, updates go first, then evening-before saves, and never a game's

@@ -507,5 +507,25 @@ def test_props_cannot_affect_the_daily_job():
     assert jobs["props"]["timeout-minutes"] <= 15
 
 
+def test_only_the_morning_run_never_asks_for_lines():
+    workflow = yaml.safe_load(Path(".github/workflows/update.yml").read_text())
+    triggers = workflow.get("on", workflow.get(True))  # YAML reads "on" as True
+    crons = [entry["cron"] for entry in triggers["schedule"]]
+    assert crons == ["0 7 * * *", "30 11 * * *", "20 12 * * *", "7 18 * * 0,1,4,5,6"]
+    steps = [step for job in workflow["jobs"].values() for step in job["steps"]]
+    paying = [step for step in steps if "save_prop_lines" in step.get("run", "")]
+    # The schedule's own text must match, or the morning run would start paying.
+    assert len(paying) == 1 and f"github.event.schedule != '{crons[0]}'" in paying[0]["if"]
+    others = [step for step in steps if step is not paying[0]]
+    assert "github.event.schedule" not in str(others)  # it does everything else
+    assert not any("ODDS_API_KEY" in str(step) for step in others)
+
+
+@pytest.mark.parametrize("clock", ["07:00", "07:50", "10:59"])
+def test_nothing_is_due_in_the_morning_either(clock):
+    for kickoff in [SUNDAY_1PM, SUNDAY_4PM, SUNDAY_NIGHT, eastern("2026-12-27 09:30")]:
+        assert find_save(kickoff, None, eastern(f"2026-12-27 {clock}")) is None
+
+
 def test_the_private_copy_is_ignored_by_git():
     assert "props-data/" in Path(".gitignore").read_text().split()

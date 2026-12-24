@@ -11,6 +11,8 @@ on:
   # The injury, roster and depth chart data updates at 2 AM and noon Eastern,
   # and the noon update is finished by about 12:05.
   schedule:
+    - cron: "0 7 * * *" # uses the 2 AM data, and never asks for prop lines (see below)
+      timezone: America/New_York
     - cron: "30 11 * * *"
       timezone: America/New_York
     - cron: "20 12 * * *"
@@ -130,9 +132,10 @@ jobs:
           path: props-data
           fetch-depth: 0 # the full history, to check that no line was edited
 
-      # A dry run still checks the lines if the private repo couldn't be copied.
+      # A dry run still checks the lines if the private repo couldn't be copied. The 7 AM
+      # run is known by its schedule, not the time, so it never pays even if it is late.
       - name: Save prop lines
-        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.install.outcome == 'success' && github.event.schedule != '0 7 * * *' }}
         timeout-minutes: 5
         env:
           ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}

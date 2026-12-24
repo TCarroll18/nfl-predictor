@@ -38,6 +38,9 @@ predictions for this week's games that haven't kicked off, updates the ratings,
 final scores and final lines, and pushes to `main`. Its **Run workflow** button (Actions tab, "Update
 predictions") starts as a dry run, which saves nothing.
 
+It runs at 7:00 AM, 11:30 AM and 12:20 PM Eastern every day, and at 6:07 PM from Thursday
+to Monday. The 7:00 AM run updates everything except prop lines, which it never asks for.
+
 **To correct a quarterback,** add a row to [qb_overrides.csv](qb_overrides.csv) and
 push it to `main`:
 
