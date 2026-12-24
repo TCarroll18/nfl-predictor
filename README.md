@@ -77,10 +77,14 @@ it fails, the picks are still logged. It does two things:
 
 - **Saves prop lines** from [The Odds API](https://the-odds-api.com) in a private repo,
   because its terms ban sharing the data as raw files. It needs two Actions secrets:
-  `ODDS_API_KEY`, and `PROPS_DATA_TOKEN` (which can write to that repo). Games from 12:30 to
-  2:00 PM Eastern are saved by the 11:30 AM run, or by the 12:20 PM run if that one missed
-  them. The rest are saved from noon. A game costs 4 credits, and it stops at 450 a month.
-  A dry run costs up to 8 credits if the code that saves lines changed, and otherwise none.
+  `ODDS_API_KEY`, and `PROPS_DATA_TOKEN` (which can write to that repo). Times are Eastern:
+  - Games from 12:30 to 2:00 PM are saved by the 6:07 PM run the evening before, and again
+    by the 11:30 AM run, or the 12:20 PM run if that one missed them.
+  - Other games are saved from noon, and night games again at 6:07 PM.
+  - A save costs 4 credits, and it stops at 450 a month. It keeps enough for one save of
+    every game left that month, then for the evening-before saves. If credits run short, the
+    6:07 PM updates are skipped first, then the evening-before saves.
+  - A dry run costs 4 credits on a branch where this code changed, and otherwise none.
 - **Logs player projections** in `predictions/props_log.csv`, and a game total built from
   them in `predictions/props_total_log.csv`. A row is added when a projection changes or a
   player drops out. The last row before kickoff counts. What drives each one (usual role,

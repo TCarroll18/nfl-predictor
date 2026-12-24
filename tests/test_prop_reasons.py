@@ -166,7 +166,7 @@ def test_reasons_are_hidden_unless_they_match_the_logged_number():
 def test_filters_put_the_clearest_first():
     players = {"a": ("rushing_yards", 3, 0.05), "b": ("rushing_yards", 7, 0.12),
                "c": ("rushing_yards", -4, -0.06), "d": ("rushing_yards", 0, 0.0)}  # fmt: skip
-    lines = {("g", "a", "rushing_yards"): (59.5, 3), ("g", "c", "rushing_yards"): (70.5, 3)}
+    lines = {("g", "a", "rushing_yards"): (59.5, 3, ""), ("g", "c", "rushing_yards"): (70.5, 3, "")}
     props = {"g": show(*make_props(players), lines=lines)}
     names = {view: [p.player for p in filter_props(props, view)] for view in ["plus", "minus", "gap"]}
     assert names == {"plus": ["b", "a"], "minus": ["c"], "gap": ["c", "a"]}

@@ -116,7 +116,10 @@ st.html(
         "numbers one at a time. No wind effect can mean calm, indoors or no forecast yet.</p>"
         "<p class=\"note\"><strong>Expanded role</strong> means he usually does less, but is "
         "expected to start because someone ahead of him is out. Those projections are less "
-        "certain. Lines are saved on the day of the game, or the evening before a morning "
-        "one, so earlier in the week they say None.</p>",
+        "certain.</p>"
+        "<p class=\"note\"><strong>Lines</strong> are saved from about noon ET on the day of the "
+        "game. Early afternoon games are saved the evening before, when a run happens, and again "
+        "that morning. Before that they say None. The time under each line is when it was saved, "
+        "and it may have moved since.</p>",
     )
 )

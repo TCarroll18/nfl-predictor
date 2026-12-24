@@ -61,7 +61,7 @@ STYLE = """<style>
 .prop .who span { color: var(--soft); font-size: 15px; }
 .prop .tag { display: inline-block; border: 1px solid currentColor; border-radius: 99px;
   padding: 0 9px; margin-left: 4px; white-space: nowrap; }
-.prop .numbers { display: grid; grid-template-columns: repeat(3, 72px); text-align: right;
+.prop .numbers { display: grid; grid-template-columns: 72px 72px 120px; text-align: right;
   font-variant-numeric: tabular-nums; }
 .prop .numbers small { display: block; color: var(--soft); font-size: 14px; }
 .prop .numbers strong { font-size: 20px; }
@@ -97,6 +97,7 @@ class Prop:
     books: int
     is_expanded: bool
     note: str
+    line_saved: str = ""  # such as "Thu 12:24 PM"
     game_id: str = ""
     opponent: str = ""  # the opponent's nickname
     reasons: dict | None = None  # what drives it, or None if not saved
@@ -112,7 +113,7 @@ class Prop:
 
 
 def most_common_lines(lines):
-    """Return {(game, player, market): (line, how many books have it)}.
+    """Return {(game, player, market): (line, how many books have it, when it was saved)}.
 
     Only the last lines saved before kickoff count. If two are equally common, take
     the one nearer the middle of all the books.
@@ -126,7 +127,8 @@ def most_common_lines(lines):
         counts = group.groupby("line")["book"].nunique()
         middle = group["line"].median()
         best = min(counts.index, key=lambda line: (-counts[line], abs(line - middle), line))
-        result[key] = (float(best), int(counts[best]))
+        when = pd.Timestamp(group["saved_at_utc"].iloc[0]).tz_convert("America/New_York")
+        result[key] = (float(best), int(counts[best]), f"{when:%a} {clock(when)}")
     return result
 
 
@@ -168,7 +170,8 @@ def list_props(log, season, week, market, teams, lines, details=None, cutoffs=No
     rows = rows.sort_values(["kickoff_utc", "game_id", "projection"], ascending=[True, True, False])
     result = {}
     for row in rows.to_dict("records"):
-        line, books = lines.get((row["game_id"], row["player_id"], market), (None, 0))
+        nothing = (None, 0, "")
+        line, books, saved = lines.get((row["game_id"], row["player_id"], market), nothing)
         reasons = reasons_for(details or {}, row)
         label = label_matchup(reasons["opponent_share"], cutoffs[market]) if reasons else ""
         nick = teams[row["opponent"]]["nick"]
@@ -176,7 +179,7 @@ def list_props(log, season, week, market, teams, lines, details=None, cutoffs=No
             Prop(
                 row["player"], row["team"], row["position"], market, row["projection"],
                 row["last8_average"], line, books, row["group"] == EXPANDED,
-                make_note(row, nick, label), row["game_id"], nick, reasons, label,
+                make_note(row, nick, label), saved, row["game_id"], nick, reasons, label,
             )
         )  # fmt: skip
     return result
@@ -283,6 +286,7 @@ def draw_prop(prop, where=""):
     tag = '<span class="tag">Expanded role</span>' if prop.is_expanded else ""
     line = "None" if prop.line is None else f"{prop.line:g}"
     books = f'<small>{prop.books} book{"" if prop.books == 1 else "s"}</small>' if prop.books else ""
+    saved = f"<small>Saved<br>{prop.line_saved}</small>" if prop.line_saved else ""
     where = f'<p class="where">{where}</p>' if where else ""
     matchup = f'<p class="matchup">{draw_badge(prop)}</p>' if prop.reasons else ""
     return (
@@ -291,7 +295,7 @@ def draw_prop(prop, where=""):
         f'<div class="numbers"><div><small>Ours</small>'
         f"<strong>{show_number(prop.projection, prop.market)}</strong></div>"
         f"<div><small>Last 8</small><span>{show_number(prop.last8, prop.market)}</span></div>"
-        f"<div><small>Line</small><span>{line}</span>{books}</div></div>"
+        f"<div><small>Line</small><span>{line}</span>{books}{saved}</div></div>"
         f'{matchup}<p class="note">{escape(prop.note)}</p>{draw_reasons(prop)}</div>'
     )
 

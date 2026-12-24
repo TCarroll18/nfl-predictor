@@ -11,7 +11,19 @@ from scripts import save_prop_lines
 from scripts.predict_live import git
 from src import prop_lines
 from src.live import LiveDataError
-from src.prop_lines import find_missed, is_due, list_names, make_rows, match_player, simplify
+from src.prop_lines import (
+    EVENING,
+    ONE,
+    UPDATE,
+    can_afford,
+    credits_to_reserve,
+    find_missed,
+    find_save,
+    list_names,
+    make_rows,
+    match_player,
+    simplify,
+)
 from tests.test_live import repo  # noqa: F401 (a fixture)
 
 KEY = "secret-key-123"
@@ -31,7 +43,7 @@ def saves(kickoff, *runs):
     """Go through the runs in order. Return the times that saved the game."""
     last, times = None, []
     for run in runs:
-        if is_due(kickoff, last, eastern(run)):
+        if find_save(kickoff, last, eastern(run)):
             last = eastern(run)
             times.append(run[-5:])
     return times
@@ -50,12 +62,16 @@ def saves(kickoff, *runs):
         (["2026-12-27 12:50"], ["12:50"]),  # both late, but in time
         (["2026-12-27 12:56"], []),  # too close to kickoff
         (["2026-12-27 13:05"], []),  # after kickoff
-        # A late Saturday evening run must not use up Sunday's one save.
-        (["2026-12-26 19:30", "2026-12-26 23:50", "2026-12-27 11:30"], ["11:30"]),
+        # Saturday evening is an extra save, made once, and Sunday's still happens.
+        (["2026-12-26 18:07", "2026-12-26 23:50", "2026-12-27 11:30"], ["18:07", "11:30"]),
+        (["2026-12-26 18:07", "2026-12-27 11:30", "2026-12-27 12:20"], ["18:07", "11:30"]),
+        (["2026-12-26 18:07", "2026-12-27 12:20"], ["18:07", "12:20"]),  # 11:30 skipped
+        (["2026-12-26 12:20", "2026-12-26 16:59"], []),  # not yet evening
+        (["2026-12-27 00:10", "2026-12-27 11:30"], ["11:30"]),  # evening run past midnight
         (["2026-12-27 07:00", "2026-12-27 11:30"], ["11:30"]),
     ],
 )
-def test_early_games_are_saved_once_on_the_day(runs, expected):
+def test_early_games_are_saved_the_evening_before_and_on_the_day(runs, expected):
     assert saves(SUNDAY_1PM, *runs) == expected
 
 
@@ -66,7 +82,7 @@ def test_early_games_are_saved_once_on_the_day(runs, expected):
 def test_which_games_are_early(kickoff, is_early):
     game = eastern(f"2026-12-27 {kickoff}")
     assert prop_lines.is_early(game) == is_early
-    assert is_due(game, None, eastern("2026-12-27 11:30")) == is_early
+    assert (find_save(game, None, eastern("2026-12-27 11:30")) == ONE) == is_early
 
 
 def test_early_games_follow_eastern_time_in_summer_time_too():
@@ -98,6 +114,134 @@ def test_missed_games_are_reported():
     before = SUNDAY_1PM - pd.Timedelta(hours=1)
     assert find_missed(games, {"saved": before}, now) == ["missed"]
     assert find_missed(games, {}, now) == []  # nothing has ever been saved
+
+
+# --- The budget ---
+
+# The rest of December 2026 and the first week of January.
+SCHEDULE = {
+    f"{day} {number}": eastern(f"{day} {clock}")
+    for day, clocks in {
+        "2026-12-24": ["20:15"], "2026-12-25": ["13:00", "16:30", "20:15"],
+        "2026-12-26": ["16:30", "20:00"], "2026-12-27": ["13:00"] * 6 + ["16:05", "16:25", "20:20"],
+        "2026-12-28": ["20:15"], "2026-12-31": ["20:15"],
+        "2027-01-03": ["13:00"] * 11 + ["16:05", "16:25", "20:20"], "2027-01-04": ["20:15"],
+        "2027-01-10": ["13:00"] * 16,
+    }.items()
+    for number, clock in enumerate(clocks)
+}  # fmt: skip
+DECEMBER = [game for game in SCHEDULE if game.startswith("2026")]
+
+
+def play(used, start="2026-12-24 18:00", end="2027-01-01", resets=False, missed=()):
+    """Go through every scheduled run. Return ({game: the kinds saved}, credits used)."""
+    saved, found = {}, {game: [] for game in SCHEDULE}
+    now, last_month = eastern(start), 12
+    while now < eastern(end):
+        for clock in ["11:30", "12:20", "18:07"]:
+            run = eastern(f"{now.tz_convert(prop_lines.EASTERN):%Y-%m-%d} {clock}")
+            is_off = clock == "18:07" and run.day_of_week in (1, 2)  # no evening run Tue and Wed
+            if run < eastern(start) or is_off or f"{run:%m-%d %H}" in missed:
+                continue
+            if resets and run.month != last_month:
+                used, last_month = 0, run.month
+            due = [(find_save(k, saved.get(g), run), g) for g, k in SCHEDULE.items()]
+            due = [(kind, g) for kind, g in due if kind]
+            for kind, game in sorted(due, key=lambda d: (prop_lines.KINDS.index(d[0]), d[1] in saved)):
+                if can_afford(kind, game, SCHEDULE, saved, used, run):
+                    used += prop_lines.COST
+                    saved[game] = run
+                    found[game].append(kind)
+        now += pd.Timedelta(days=1)
+    return found, used
+
+
+def count(found, kind):
+    return sum(kinds.count(kind) for kinds in found.values())
+
+
+def test_with_plenty_of_credits_everything_is_saved():
+    found, used = play(172)
+    assert all(ONE in found[game] for game in DECEMBER if "12-24" not in game)
+    early = [game for game in DECEMBER if prop_lines.is_early(SCHEDULE[game])]
+    assert len(early) == 7 and all(found[game] == [EVENING, ONE] for game in early)
+    assert found["2026-12-27 8"] == [ONE, UPDATE]  # Sunday night
+    assert used < prop_lines.MOST_CREDITS
+
+
+@pytest.mark.parametrize(
+    "spare, evenings, updates",
+    [
+        (17 * 4, 0, 0),  # exactly one save each
+        (17 * 4 + 3, 0, 0),  # not enough for another
+        (17 * 4 + 4, 1, 0),  # the first extra goes to an evening before
+        (17 * 4 + 7 * 4, 7, 0),
+        (17 * 4 + 7 * 4 + 4, 7, 1),  # only then an update
+    ],
+)
+def test_updates_go_first_then_evenings_and_never_an_only_save(spare, evenings, updates):
+    found, used = play(prop_lines.MOST_CREDITS - spare)
+    assert all(ONE in found[game] for game in DECEMBER)
+    assert (count(found, EVENING), count(found, UPDATE)) == (evenings, updates)
+    assert used <= prop_lines.MOST_CREDITS
+
+
+@pytest.mark.parametrize("left", [0, 3, 4, 11, 40])
+def test_a_nearly_empty_budget_only_buys_only_saves(left):
+    found, used = play(prop_lines.MOST_CREDITS - left)
+    assert sum(len(kinds) for kinds in found.values()) == left // 4
+    assert count(found, ONE) == left // 4 and used <= prop_lines.MOST_CREDITS
+
+
+def test_a_new_month_only_counts_its_own_games():
+    late = eastern("2026-12-31 18:07")
+    done = {game: SCHEDULE[game] - pd.Timedelta(hours=1) for game in DECEMBER}
+    assert credits_to_reserve(UPDATE, SCHEDULE, done, late) == 0  # January isn't kept for
+    first = eastern("2027-01-01 11:30")
+    assert credits_to_reserve(EVENING, SCHEDULE, done, first) == 4 * 31
+    assert credits_to_reserve(UPDATE, SCHEDULE, done, first) == 4 * (31 + 27)
+
+
+def test_a_save_that_falls_in_the_old_month_counts_there():
+    game = {"g": eastern("2027-01-01 13:00")}
+    now = eastern("2026-12-31 12:20")
+    # Its evening-before save is in December, and its own one is in January.
+    assert credits_to_reserve(UPDATE, game, {}, now) == 4
+    assert credits_to_reserve(EVENING, game, {}, now) == 0
+    assert can_afford(EVENING, "g", game, {}, 446, eastern("2026-12-31 18:07"))
+
+
+@pytest.mark.parametrize("resets", [True, False])
+def test_no_january_game_is_lost_whether_or_not_the_count_resets(resets):
+    found, used = play(172, end="2027-01-11", resets=resets)
+    assert all(ONE in kinds for kinds in found.values())
+    assert used <= prop_lines.MOST_CREDITS
+
+
+def test_a_skipped_morning_run_still_leaves_every_game_saved():
+    found, _ = play(prop_lines.MOST_CREDITS - 17 * 4, missed=["12-27 16"])  # 11:30 AM is 16 UTC
+    assert all(ONE in found[game] for game in DECEMBER)
+
+
+def test_a_game_with_nothing_saved_beats_a_second_save():
+    games = {"has one": SUNDAY_1PM, "has none": SUNDAY_4PM}
+    saved = {"has one": eastern("2026-12-26 18:07")}
+    now = eastern("2026-12-27 11:30")
+    assert not can_afford(ONE, "has one", games, saved, 446, now)
+    assert can_afford(ONE, "has one", games, saved, 442, now)
+    assert can_afford(ONE, "has none", games, saved, 446, now)
+
+
+def test_a_moved_game_needs_a_new_save():
+    old = {"g": eastern("2026-12-20 12:20")}
+    assert find_save(SUNDAY_4PM, old["g"], eastern("2026-12-27 12:20")) == ONE
+    assert credits_to_reserve(EVENING, {"g": SUNDAY_4PM}, old, eastern("2026-12-26 12:20")) == 4
+
+
+def test_a_morning_game_is_kept_for_the_day_before():
+    game = {"g": eastern("2026-11-01 09:30")}
+    now = eastern("2026-10-30 12:20")
+    assert credits_to_reserve(EVENING, game, {}, now) == 4  # saved on October 31
 
 
 # --- Names ---
@@ -270,48 +414,34 @@ def test_a_free_dry_run_still_notices_an_unlisted_game(setup, monkeypatch):
     assert "isn't listed" in save_prop_lines.run(dry_run=True)[0]
 
 
-def test_which_changes_count_as_prop_line_code(repo):  # noqa: F811
+def test_only_a_branch_that_changed_this_code_pays(repo):  # noqa: F811
     def commit(path):
         (repo / path).parent.mkdir(exist_ok=True)
-        with (repo / path).open("a") as file:
-            file.write("x\n")
+        (repo / path).write_text("x\n")
         git("add", ".", folder=repo)
         git("commit", "-m", path, folder=repo)
 
-    def merge(branch):
-        git("checkout", "live", folder=repo)
-        git("merge", "--no-ff", "--no-edit", branch, folder=repo)
-        git("push", "origin", "live:main", folder=repo)
-
-    changed = lambda: save_prop_lines.code_changed(repo)  # noqa: E731
-    assert changed() is None  # nothing on GitHub to compare with
+    assert save_prop_lines.code_changed(repo) is None  # nothing on GitHub to compare with
     git("push", "origin", "live:main", folder=repo)
-    assert changed() is None  # main has no merge yet
     git("checkout", "-b", "page", folder=repo)
     commit("src/page.py")
-    assert changed() is False
+    assert save_prop_lines.code_changed(repo) is False
     git("checkout", "-b", "lines", folder=repo)
     commit("src/prop_lines.py")
-    assert changed() is True
-    merge("page")
-    assert changed() is False
-    merge("lines")
-    assert changed() is True
-    commit("predictions.csv")  # the workflow's own commits don't hide the last merge
+    assert save_prop_lines.code_changed(repo) is True
+    git("checkout", "live", folder=repo)
+    git("merge", "--no-ff", "--no-edit", "lines", folder=repo)
     git("push", "origin", "live:main", folder=repo)
-    assert changed() is True
-    git("checkout", "-b", "later", folder=repo)
-    commit("src/page.py")
-    assert changed() is False
+    assert save_prop_lines.code_changed(repo) is False  # already checked on the branch
 
 
-def test_it_stops_before_the_budget(setup):
+def test_it_stops_at_the_cap_even_for_an_only_save(setup):
     folder, state = setup
     state["used"] = 447
     problems = save_prop_lines.run(dry_run=False)
-    assert state["calls"] == 0 and "447 credits" in problems[0]
+    assert state["calls"] == 0 and "No credits left" in problems[0] and "447" in problems[0]
     state["used"] = 446
-    save_prop_lines.run(dry_run=False)
+    assert "No credits" not in str(save_prop_lines.run(dry_run=False))
     assert state["calls"] == 1 and state["used"] == 450
 
 

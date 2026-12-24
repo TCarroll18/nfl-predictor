@@ -14,8 +14,9 @@ from our code, not from an outside website being down. Check the failed step's l
 which, then repeat the dry run. This was first used for pull requests 23 and 24, when the
 weather site refused connections and every other step passed.
 
-**Credits:** a dry run only asks for paid odds if `src/prop_lines.py` or
-`scripts/save_prop_lines.py` changed, on the branch or in the last merge to `main`.
+**Credits:** a dry run only asks for paid odds on a branch where `src/prop_lines.py` or
+`scripts/save_prop_lines.py` changed, and then for one game (4 credits). A dry run of `main`
+is free, because the branch was already checked.
 
 ## Phases
 
@@ -32,8 +33,14 @@ weather site refused connections and every other step passed.
 
 - **Source:** The Odds API, free plan. 4 credits a game. The code stops at 450 a month.
 - **Where lines are:** `prop_lines.csv` in the private repo `nfl-props-data`.
-- **When:** kickoffs from 12:30 to 2:00 PM ET are saved once, on the day, from 11 AM ET.
-  Others are saved from noon ET, within 18 hours of kickoff, and not again within 2 hours.
+- **When:** kickoffs from 12:30 to 2:00 PM ET are saved the evening before (from 5 PM ET) and
+  again on the day (from 11 AM ET). Others are saved from noon ET, within 18 hours of kickoff,
+  and again after 2 hours if there is a run, such as night games at 6:07 PM.
+- **Budget (owner's decision, December 24, 2026):** before each save, keep enough credits for
+  one save of every game left this month, then for evening-before saves. Updates get what is
+  left. If credits run short, updates go first, then evening-before saves, and never a game's
+  only save. The Odds API doesn't say which day its monthly count resets, so the code always
+  uses the count it reports. If it hasn't reset on the 1st, extra saves are skipped.
 - **Baseline:** the average and the median of the player's last 8 games.
 
 ## Phase B results (2018-2022, main group)
