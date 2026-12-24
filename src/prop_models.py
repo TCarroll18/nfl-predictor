@@ -135,7 +135,12 @@ def rate_inputs(rows, market, pull, averages, use_lines=True):
     return inputs.assign(our_total=rows["our_total"]) if use_lines else inputs
 
 
-def fit_market(rows, market, settings, use_lines=True):
+def add_extra(inputs, rows, part, extra):
+    """Add a kept matchup idea's columns to one part of the model."""
+    return inputs.assign(**{column: rows[column] for name, column in extra if name == part})
+
+
+def fit_market(rows, market, settings, use_lines=True, extra=()):
     """Learn a market from past rows, which need their results."""
     gained, volume = RATES[market.rate]
     rows = rows[main_group(rows, market) | expanded_group(rows, market)]
@@ -149,12 +154,21 @@ def fit_market(rows, market, settings, use_lines=True):
         "pull": settings.pull,
         "share_weight": settings.share_weight,
         "use_lines": use_lines,
-        "team": fit_ridge(team_inputs(teams, market, use_lines), teams[f"team_actual_{volume}"]),
-        "share": fit_ridge(share_inputs(rows, market), work / rows[f"team_actual_{volume}"]),
+        "extra": [list(pair) for pair in extra],
     }
+    model["team"] = fit_ridge(
+        add_extra(team_inputs(teams, market, use_lines), teams, "team", extra),
+        teams[f"team_actual_{volume}"],
+    )
+    model["share"] = fit_ridge(
+        add_extra(share_inputs(rows, market), rows, "share", extra),
+        work / rows[f"team_actual_{volume}"],
+    )
     worked = work > 0
     model["rate"] = fit_ridge(
-        rate_inputs(rows[worked], market, settings.pull, averages, use_lines),
+        add_extra(
+            rate_inputs(rows, market, settings.pull, averages, use_lines), rows, "rate", extra
+        )[worked],
         done[worked] / work[worked],
         weights=work[worked],
     )
@@ -168,12 +182,17 @@ def fit_market(rows, market, settings, use_lines=True):
 
 def project_parts(rows, market, model):
     """Return the expected volume and efficiency."""
-    team = apply_ridge(model["team"], team_inputs(rows, market, model["use_lines"]))
-    share = apply_ridge(model["share"], share_inputs(rows, market)).clip(0, 1)
-    rate = apply_ridge(
-        model["rate"],
-        rate_inputs(rows, market, model["pull"], model["averages"], model["use_lines"]),
-    )
+    extra, use_lines = model["extra"], model["use_lines"]
+    inputs = {
+        "team": team_inputs(rows, market, use_lines),
+        "share": share_inputs(rows, market),
+        "rate": rate_inputs(rows, market, model["pull"], model["averages"], use_lines),
+    }
+    team, share, rate = [
+        apply_ridge(model[part], add_extra(table, rows, part, extra))
+        for part, table in inputs.items()
+    ]
+    share = share.clip(0, 1)
     return pd.DataFrame({"volume": team * share, "rate": rate.clip(lower=0)})
 
 
