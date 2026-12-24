@@ -190,6 +190,13 @@ ones, all four beat a player's last 8 games in 5 of 5 seasons:
 Progress and decisions are in [outputs/stage10_progress.md](outputs/stage10_progress.md).
 `python -m scripts.check_live_props` checks that the live code matches the tested code.
 
+## Player-value injuries (stage 11)
+
+We also tested rating each missing player by how good he is. It didn't beat the current
+model on 2018 to 2022, so we don't use it. Its log loss was 0.6251 against 0.6242, and it
+won 1 of 5 seasons. The test is closed, and the results are in
+[outputs/stage11_report.md](outputs/stage11_report.md).
+
 ## Compared with the betting market
 
 The market was the better forecaster in both periods. The gap is clear in
