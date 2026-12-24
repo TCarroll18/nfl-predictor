@@ -13,11 +13,11 @@ fails. Print counts only: never a key, line or price.
 
 | Phase | Status |
 |---|---|
-| A. Save prop lines | In progress |
-| B. Projections | Not started |
-| C. Matchups | Not started |
-| D. Chance of going over | Not started |
-| E. Player-based game total | Not started |
+| A. Save prop lines | Done, merged (pull request 21) |
+| B. Projections | Done: all 4 markets passed |
+| C. Matchups | Done: 0 of 20 tests passed, so nothing was kept |
+| D. Chance of going over | Tuned and frozen. Not shown until tested on real lines |
+| E. Player-based game total | Frozen as a challenger. It ties the stage 8 total |
 | App: Player props page | Not started |
 
 ## Decisions
@@ -27,6 +27,51 @@ fails. Print counts only: never a key, line or price.
 - **When:** kickoffs from 12:30 to 2:00 PM ET are saved once, on the day, from 11 AM ET.
   Others are saved from noon ET, within 18 hours of kickoff, and not again within 2 hours.
 - **Baseline:** the average and the median of the player's last 8 games.
+
+## Phase B results (2018-2022, main group)
+
+Full numbers: `outputs/stage10_results.json`. To repeat: `python -m scripts.compare_props`.
+
+| Market | Our average miss | Last-8 average | Last-8 median | Seasons won |
+|---|---|---|---|---|
+| RB rushing yards | 27.23 | 29.23 | 29.33 | 5 of 5 |
+| WR/TE receiving yards | 26.95 | 28.49 | 28.44 | 5 of 5 |
+| WR/TE receptions | 1.833 | 1.903 | 1.916 | 5 of 5 |
+| QB passing yards | 60.86 | 67.69 | 69.24 | 5 of 5 |
+
+- **A leak was found and fixed before merging, with the owner's approval.** The work a
+  departed teammate left behind used his share after his new team's game that week, which
+  could be at the same time. The fix changed the average miss by under 0.001 yards.
+- **Two bugs were fixed at the same time.** The expanded role group missed players on newer
+  depth charts, which move an injured player down straight away, and counted every tied
+  backup. The missing-teammate number could also be far too large. The rules didn't change.
+- **The QB gain is partly flattering.** A QB's last 8 games include ones where he came in as
+  a backup. Against his last 8 starts, the gain was about 3 yards instead of 7, still in all
+  5 seasons. That was an extra check, not part of the rule.
+- Expected yards (`load_ff_opportunity`) weren't tried, because it isn't confirmed which
+  seasons its own model learned from.
+
+## Phase C results
+
+All five ideas were dropped in all four markets: [stage10_matchups.md](stage10_matchups.md).
+Tests with planted effects show that the code does find real ones. The closest was yards
+allowed to RBs, which won 4 of 5 seasons, but its range included zero.
+
+The projections are frozen in `outputs/stage10_models.json`, trained on 2017-2022.
+
+## Phase D results
+
+Three shapes were compared on 2018-2022, with practice lines (the last-8 median, set to a
+half number). "History", the shape of past misses, was best in all four markets, and is
+frozen in `outputs/stage10_chances.json`. It beat the usual share of overs in 5 of 5 seasons
+in every market. High chances were a little too high: for receiving yards, 71% happened 66%
+of the time. Real lines are harder than practice lines, so expect less from the real test.
+
+## Phase E results
+
+Average miss on 2018-2022: players 10.97, stage 8 10.97, average of all earlier seasons
+11.23, last 267 games 11.21, market 10.60. The gain over stage 8 is -0.001 points (95% range
+-0.153 to +0.158). The stage 8 total stays the default. Frozen in `outputs/stage10_total.json`.
 
 ## Waiting on the owner (not blocking)
 
