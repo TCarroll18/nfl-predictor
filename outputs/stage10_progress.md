@@ -38,6 +38,11 @@ is free, because the branch was already checked.
   and again after 2 hours if there is a run, such as night games at 6:07 PM.
 - **7:00 AM run (owner's decision, December 24, 2026):** updates everything except prop lines.
   The workflow skips that step by the run's own schedule, so a late one never pays either.
+- **New run times (owner's decision, December 24, 2026):** 11:03 AM instead of 11:30, and 12:08 PM
+  instead of 12:20. The second starts at 11:13 and waits, because GitHub can be an hour late.
+  The rules for saving lines didn't change, so neither do the credits. A comment in
+  `src/prop_lines.py` still names the old times, because changing that file makes a dry run cost
+  credits.
 - **Budget (owner's decision, December 24, 2026):** before each save, keep enough credits for
   one save of every game left this month, then for evening-before saves. Updates get what is
   left. If credits run short, updates go first, then evening-before saves, and never a game's

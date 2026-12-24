@@ -28,7 +28,7 @@ FIRST_PLAY_BY_PLAY_STARTERS = 2023
 FIRST_RATING_SEASON = 2015  # as in stages 1-4. Earlier games are QB history.
 MAX_DATA_AGE = pd.Timedelta(hours=36)
 MAX_DAYS_AHEAD = pd.Timedelta(days=7)
-SNAPS_NEEDED_BY = time(12, 15)  # Eastern, just before the 12:20 PM run
+SNAPS_NEEDED_BY = time(12, 5)  # Eastern, just before the 12:08 PM update
 ROSTERS_NEEDED = pd.Timedelta(hours=48)  # before the week's first game
 FINAL_STATUSES = ["Out", "Doubtful", "Questionable"]
 FULL_PRACTICE = "Full Participation in Practice"
@@ -90,7 +90,7 @@ def can_wait_for_snaps(gaps, now):
     """Whether all that is missing is last night's snap counts, and it is still morning.
 
     `gaps` holds (kickoff, what is missing) for each team. Snap counts can come out after
-    the morning runs, so only the 12:20 PM run and later ones need them.
+    the morning runs, so only the 12:08 PM update and later ones need them.
     """
     local = now.tz_convert("America/New_York")
     last_night = local.date() - timedelta(days=1)

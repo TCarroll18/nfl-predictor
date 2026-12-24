@@ -172,15 +172,15 @@ def monday_night(**changes):
     return started.assign(**changes), upcoming
 
 
-@pytest.mark.parametrize("time", ["12:00", "16:30", "17:14"])  # 7:00, 11:30, 12:14 Eastern
+@pytest.mark.parametrize("time", ["12:00", "16:03", "17:04"])  # 7:00, 11:03, 12:04 Eastern
 def test_last_nights_snap_counts_can_be_late_in_the_morning(time):
     now = pd.Timestamp(f"2026-12-22 {time}", tz="UTC")
     with pytest.raises(SnapsNotOut):
         keep_finished_games(*monday_night(), PLAYS, SNAPS[SNAPS["team"] != "PHI"], now)
 
 
-def test_snap_counts_still_missing_at_the_1220_run_fail():
-    now = pd.Timestamp("2026-12-22 17:20", tz="UTC")
+def test_snap_counts_still_missing_at_the_1208_update_fail():
+    now = pd.Timestamp("2026-12-22 17:08", tz="UTC")
     with pytest.raises(LiveDataError) as error:
         keep_finished_games(*monday_night(), PLAYS, SNAPS[SNAPS["team"] != "PHI"], now)
     assert not isinstance(error.value, NothingToLogYet)

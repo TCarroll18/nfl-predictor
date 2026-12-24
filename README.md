@@ -33,15 +33,23 @@ works. It only reads saved files and final scores.
 
 ## Automatic runs
 
-[The workflow](.github/workflows/update.yml) runs on GitHub. It logs win and score
-predictions for this week's games that haven't kicked off, updates the ratings,
+[One workflow](.github/workflows/update.yml) decides when to run on GitHub, and
+[another](.github/workflows/run.yml) does the update. It logs win and score predictions for this week's games that haven't kicked off, updates the ratings,
 final scores and final lines, and pushes to `main`. Its **Run workflow** button (Actions tab, "Update
 predictions") starts as a dry run, which saves nothing.
 
-It runs at 7:00 AM, 11:30 AM and 12:20 PM Eastern every day, and at 6:07 PM from Thursday
-to Monday. The 7:00 AM run updates everything except prop lines, which it never asks for.
+Updates are planned for 7:00 AM, 11:03 AM and 12:08 PM Eastern every day, and 6:07 PM from
+Thursday to Monday. The 7:00 AM run updates everything except prop lines, which it never asks for.
+
+GitHub can start a run up to an hour late. The noon injury data comes out just after 12:00, so
+a run planned for after that could miss the 1:00 PM games. The 12:08 PM update therefore starts
+at 11:13 AM and waits. If the new injury file isn't out by 12:08, it checks again every two
+minutes until 12:20, then uses the latest one and shows a notice. Other runs can go ahead while
+it waits. Two updates never overlap: one that is ready while another is running waits its turn,
+and none is cancelled.
+
 If last night's snap counts aren't out in the morning, nothing is logged and the run still
-counts as a success. It only fails if they are still missing at 12:20 PM.
+counts as a success. It only fails if they are still missing at 12:08 PM.
 
 The website loads its saved files from GitHub's `main` branch, and checks for new ones about
 every 5 minutes, so it doesn't need a restart after a run. Each check is one download from a
@@ -91,7 +99,7 @@ it fails, the picks are still logged. It does two things:
   because its terms ban sharing the data as raw files. It needs two Actions secrets:
   `ODDS_API_KEY`, and `PROPS_DATA_TOKEN` (which can write to that repo). Times are Eastern:
   - Games from 12:30 to 2:00 PM are saved by the 6:07 PM run the evening before, and again
-    by the 11:30 AM run, or the 12:20 PM run if that one missed them.
+    by the 11:03 AM run, or the 12:08 PM update if that one missed them.
   - Other games are saved from noon, and night games again at 6:07 PM.
   - A save costs 4 credits, and it stops at 450 a month. It keeps enough for one save of
     every game left that month, then for the evening-before saves. If credits run short, the
