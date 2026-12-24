@@ -3,3 +3,7 @@
 __pycache__/
 predictions/data_check.json
 props-data/
+
+# Keys and tokens. Never commit these.
+.streamlit/secrets.toml
+.env
