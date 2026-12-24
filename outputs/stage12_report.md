@@ -76,3 +76,7 @@ the stage 8 total, and rain isn't being saved yet.
 - **Next:** the owner looks at the screenshots, then approves the merge. After merging, dry run
   `main`, reboot the site (it needs one when imported files change), and check that the first real
   run adds `predictions/rain_log.csv` and `predictions/total_log.csv`.
+
+A dry run always shows 0.0 rain points until a real run has saved a rain forecast, because it saves
+nothing for the total to read. Checked with a temporary rain log for Texans at Eagles: a 100% chance
+of rain takes 2.6 points off. After merging, check that the first real run shows rain points.

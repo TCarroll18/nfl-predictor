@@ -2,7 +2,7 @@
 
 They go in their own add-only log, after everything else, so a problem here can't affect the
 picks, the wind forecasts or the signals. If the weather site is down this only warns,
-because its archive keeps old forecasts. Nothing uses these yet.
+because its archive keeps old forecasts. The total we show uses these (scripts/log_totals.py).
 
 Run from the project folder:
     python -m scripts.save_rain
