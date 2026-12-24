@@ -132,6 +132,13 @@ jobs:
         timeout-minutes: 5
         run: python -m scripts.predict_props ${{ inputs.dry_run && '--dry-run' || '' }}
 
+      # What projected players really did, from public stats. It runs last and never sees the
+      # lines: the website compares the two when someone opens the page.
+      - name: Save player results
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        timeout-minutes: 5
+        run: python -m scripts.save_prop_results ${{ inputs.dry_run && '--dry-run' || '' }}
+
       - name: Check that the private repo can be changed
         if: ${{ inputs.dry_run }}
         run: git -C props-data push --dry-run origin HEAD:main # pushes nothing

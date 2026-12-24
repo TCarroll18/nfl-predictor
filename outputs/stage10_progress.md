@@ -28,6 +28,7 @@ is free, because the branch was already checked.
 | D. Chance of going over | Tuned and frozen. Not shown until tested on real lines |
 | E. Player-based game total | Frozen as a challenger. It ties the stage 8 total |
 | App: Player props page | Built. Live logging is in the `props` job |
+| App: Player props on the Track record page | Built. Grades games from December 24, 2026 on |
 
 ## Decisions
 
@@ -132,13 +133,27 @@ For showing only: no model, projection or pick changes. The code is `src/prop_re
   `python -m scripts.set_matchup_cutoffs`. A single week can have more or fewer of each.
 - The labels haven't been tested on their own, and the pages say so.
 
+## Live grading (owner's decision, December 24, 2026)
+
+Live projections are graded on the Track record page, for games from December 24, 2026 on. This
+never changes the frozen models. The rules are in CLAUDE.md, and the code is `src/prop_record.py`.
+
+- **Results:** the last step of the `props` job saves public stats in
+  `predictions/prop_results.json`, again on every run, so corrections count. A game waits for its
+  score, stats and snap counts.
+- **Lines:** the website joins them in when the page opens. Nothing that uses a line is saved.
+- **Gap sizes:** set before any result, at about 20% and 40% of each stat's usual miss on
+  2018-2022. That is about the same scale as 2 and 4 points are for the spread.
+- **Not graded:** a player missing from a game's last saved lines has no line. A player who
+  dropped out of our log before kickoff is left out.
+
 ## Next step: the one-time test on 2023-2026
 
 **On hold (owner's decision, December 23, 2026).** The owner is waiting on the $59 plan and
-this test. Until the owner approves the test, all stage 10 models stay frozen and no chance
-of going over is shown.
+this test. It only covers games through December 21, 2026. Until the owner approves the test, all
+stage 10 models stay frozen and no chance of going over is shown.
 
-**Ask the owner first.** Nothing from 2023 on has been scored. The test needs:
+**Ask the owner first.** Nothing from 2023 to December 21, 2026 has been scored. The test needs:
 
 - the $59 Odds API plan for one month, for about 1,080 games of past lines (41 credits each,
   roughly 44,000). `MOST_CREDITS` in `src/prop_lines.py` counts all credits used that month,
@@ -150,7 +165,7 @@ of going over is shown.
 The injury data for 2025 and 2026 doesn't say when it was posted. Nothing is changed because
 of the test.
 
-## Waiting on the owner (not blocking)
+## Done by the owner
 
-- A read-only token for `nfl-props-data` in Streamlit's secrets, as `PROPS_READ_TOKEN`, so
-  the website can show lines.
+- `PROPS_READ_TOKEN` is in Streamlit's secrets and works: on December 24, 2026 the live Player
+  props page showed all 22 lines for HOU at PHI.
