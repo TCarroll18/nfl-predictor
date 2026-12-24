@@ -296,6 +296,12 @@ def test_a_missing_key_or_repo_is_explained(setup, monkeypatch, tmp_path, missin
         save_prop_lines.run(dry_run=False)
 
 
+def test_a_dry_run_still_checks_lines_without_the_private_repo(setup, monkeypatch, tmp_path):
+    monkeypatch.setattr(save_prop_lines, "FOLDER", tmp_path / "nothing")
+    assert save_prop_lines.NO_COPY in save_prop_lines.run(dry_run=True)
+    assert setup[1]["calls"] == 1
+
+
 # --- The workflow ---
 
 

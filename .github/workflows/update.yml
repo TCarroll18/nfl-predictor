@@ -110,6 +110,18 @@ jobs:
           ref: ${{ inputs.dry_run && github.ref || 'main' }}
           fetch-depth: 0
 
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.15"
+          cache: pip
+
+      - name: Install
+        id: install
+        run: |
+          python -m pip install -r requirements.txt
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
       - name: Copy the private repo
         uses: actions/checkout@v7
         with:
@@ -118,23 +130,14 @@ jobs:
           path: props-data
           fetch-depth: 0 # the full history, to check that no line was edited
 
-      - uses: actions/setup-python@v7
-        with:
-          python-version: "3.15"
-          cache: pip
-
-      - name: Install
-        run: |
-          python -m pip install -r requirements.txt
-          git config --global user.name "github-actions[bot]"
-          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
-
+      # A dry run still checks the lines if the private repo couldn't be copied.
       - name: Save prop lines
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         timeout-minutes: 5
         env:
           ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}
         run: python -m scripts.save_prop_lines ${{ inputs.dry_run && '--dry-run' || '' }}
 
       - name: Check that the private repo can be changed
-        if: ${{ !cancelled() && inputs.dry_run }}
+        if: ${{ inputs.dry_run }}
         run: git -C props-data push --dry-run origin HEAD:main # pushes nothing

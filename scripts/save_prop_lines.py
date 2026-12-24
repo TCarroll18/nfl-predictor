@@ -41,6 +41,7 @@ from src.prop_lines import (
 FOLDER = Path("props-data")  # the private repo. Git ignores it here.
 LOG = Path("prop_lines.csv")
 DRY_RUN_GAMES = 2
+NO_COPY = "There is no copy of the private repo in props-data/"
 # Who each market is about, to check that names went to the right player.
 EXPECTED_POSITIONS = {
     "rushing_yards": {"RB", "FB", "QB", "WR", "TE"},
@@ -120,16 +121,20 @@ def run(dry_run):
     key = os.environ.get("ODDS_API_KEY")
     if not key:
         raise LiveDataError("ODDS_API_KEY isn't set")
-    if not (FOLDER / ".git").exists():
-        raise LiveDataError("There is no copy of the private repo in props-data/")
+    has_copy = (FOLDER / ".git").exists()
+    if not has_copy and not dry_run:  # checked first, so no credits are wasted
+        raise LiveDataError(NO_COPY)
     update_config(cache_mode="off")
     now = utc_now()
     season = nfl.get_current_season()
     games = load_games(season)
-    check_log_is_untouched(LOG, FOLDER)
+    if has_copy:
+        check_log_is_untouched(LOG, FOLDER)
     path = FOLDER / LOG
     saved = last_saves(pd.read_csv(path)) if path.exists() else {}
     problems = [f"No lines were saved for {game}" for game in find_missed(games, saved, now)]
+    if not has_copy:
+        problems.append(NO_COPY)
 
     chosen = choose_games(games, saved, now, dry_run)
     print(f"{len(chosen)} games to check.")
