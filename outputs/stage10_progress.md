@@ -13,8 +13,8 @@ fails. Print counts only: never a key, line or price.
 
 | Phase | Status |
 |---|---|
-| A. Save prop lines | In progress |
-| B. Projections | Not started |
+| A. Save prop lines | Done, merged (pull request 21) |
+| B. Projections | Done: all 4 markets passed |
 | C. Matchups | Not started |
 | D. Chance of going over | Not started |
 | E. Player-based game total | Not started |
@@ -27,6 +27,29 @@ fails. Print counts only: never a key, line or price.
 - **When:** kickoffs from 12:30 to 2:00 PM ET are saved once, on the day, from 11 AM ET.
   Others are saved from noon ET, within 18 hours of kickoff, and not again within 2 hours.
 - **Baseline:** the average and the median of the player's last 8 games.
+
+## Phase B results (2018-2022, main group)
+
+Full numbers: `outputs/stage10_results.json`. To repeat: `python -m scripts.compare_props`.
+
+| Market | Our average miss | Last-8 average | Last-8 median | Seasons won |
+|---|---|---|---|---|
+| RB rushing yards | 27.23 | 29.23 | 29.33 | 5 of 5 |
+| WR/TE receiving yards | 26.95 | 28.49 | 28.44 | 5 of 5 |
+| WR/TE receptions | 1.833 | 1.903 | 1.916 | 5 of 5 |
+| QB passing yards | 60.86 | 67.69 | 69.24 | 5 of 5 |
+
+- **A leak was found and fixed before merging, with the owner's approval.** The work a
+  departed teammate left behind used his share after his new team's game that week, which
+  could be at the same time. The fix changed the average miss by under 0.001 yards.
+- **Two bugs were fixed at the same time.** The expanded role group missed players on newer
+  depth charts, which move an injured player down straight away, and counted every tied
+  backup. The missing-teammate number could also be far too large. The rules didn't change.
+- **The QB gain is partly flattering.** A QB's last 8 games include ones where he came in as
+  a backup. Against his last 8 starts, the gain was about 3 yards instead of 7, still in all
+  5 seasons. That was an extra check, not part of the rule.
+- Expected yards (`load_ff_opportunity`) weren't tried, because it isn't confirmed which
+  seasons its own model learned from.
 
 ## Waiting on the owner (not blocking)
 
