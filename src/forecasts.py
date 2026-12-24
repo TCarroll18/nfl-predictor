@@ -23,6 +23,8 @@ ISSUED_BEFORE = pd.Timedelta(hours=8)
 MIDDLE_OF_GAME = pd.Timedelta(minutes=90)
 STEP = pd.Timedelta(hours=3)  # each forecast has a value every 3 hours
 
+WAITS = (5, 15, 30)  # seconds to wait before each new try
+
 # The nearest airport with forecasts for the whole period since 2006, by distance.
 AIRPORTS = {
     "BAL00": "KBWI", "BOS00": "KOWD", "BUF00": "KBUF", "CAR00": "KCLT",
@@ -52,17 +54,20 @@ def issue_time(kickoff):
     return (kickoff - ISSUED_BEFORE).floor(ISSUED_EVERY)
 
 
-def download_forecast(airport, issued, waits=(5, 15, 30)):
+def download_forecast(airport, issued, waits=None):
     """Return the forecast's rows, or an empty list if the archive doesn't have it.
 
-    If the archive can't be reached, wait and try again, up to three times.
+    If the archive can't be reached, wait and try again, up to three times. Each wait is
+    taken off the `waits` list, so games that share a list also share its three tries.
     """
-    for wait in waits:
+    waits = list(WAITS) if waits is None else waits
+    while True:
         try:
             return try_download(airport, issued)
         except requests.RequestException:
-            time.sleep(wait)
-    return try_download(airport, issued)
+            if not waits:
+                raise
+            time.sleep(waits.pop(0))
 
 
 def try_download(airport, issued):
