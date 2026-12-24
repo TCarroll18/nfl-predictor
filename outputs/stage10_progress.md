@@ -105,6 +105,19 @@ Average miss on 2018-2022: players 10.97, stage 8 10.97, average of all earlier 
 11.23, last 267 games 11.21, market 10.60. The gain over stage 8 is -0.001 points (95% range
 -0.153 to +0.158). The stage 8 total stays the default. Frozen in `outputs/stage10_total.json`.
 
+## Matchup labels and reasons
+
+For showing only: no model, projection or pick changes. The code is `src/prop_reasons.py`.
+
+- **Reasons:** start with everything ordinary except the player's role, then put back
+  injuries, game script, opponent and wind, in that order, with the frozen model. They add up
+  to the projection for all 24,576 projections in 2018-2022, before and after rounding.
+- **Labels:** the opponent's step as a share of the projection before it. For each market,
+  the top 10% of the main group in 2018-2022 are Strong plus and the next 15% Plus. Minus is
+  the same. Cutoffs: `outputs/stage10_matchup_cutoffs.json`, set once by
+  `python -m scripts.set_matchup_cutoffs`. A single week can have more or fewer of each.
+- The labels haven't been tested on their own, and the pages say so.
+
 ## Next step: the one-time test on 2023-2026
 
 **On hold (owner's decision, December 23, 2026).** The owner is waiting on the $59 plan and

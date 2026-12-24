@@ -14,6 +14,7 @@ from src.picks import (
 )
 from views.common import (
     load_forecasts,
+    load_key_matchups,
     load_log,
     load_scores_or_warn,
     read_json,
@@ -44,6 +45,7 @@ scores = load_scores_or_warn(season)
 picks = picks_for_week(
     log, season, week, teams, details, scores, pd.Timestamp.now(tz="UTC"), load_forecasts()
 )
+matchups = load_key_matchups(picks, season, week, teams)
 upcoming = [pick for pick in picks if pick.status == "upcoming"]
 next_id = upcoming[0].game_id if upcoming else None
 
@@ -54,7 +56,7 @@ if upcoming and not all(pick.final_injuries for pick in upcoming):
 def show_list(games):
     """Show filtered games in one list, with the day on each card."""
     if games:
-        st.html(draw_cards(games, next_id, show_day=True))
+        st.html(draw_cards(games, next_id, show_day=True, matchups=matchups))
     else:
         st.write("None this week.")
 
@@ -62,7 +64,7 @@ def show_list(games):
 if view == ALL:
     for day, games in group_by_day(picks):
         st.subheader(day)
-        st.html(draw_cards(games, next_id))
+        st.html(draw_cards(games, next_id, matchups=matchups))
 elif view == DISAGREE:
     st.write(
         "The model and the betting market pick different winners, or their "

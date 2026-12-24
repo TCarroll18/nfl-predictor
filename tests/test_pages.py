@@ -289,6 +289,44 @@ def test_player_props_work_without_lines(props_folder, monkeypatch):
     assert ">71<" in page_text(app) and "68.5" not in page_text(app)
 
 
+def save_reasons(folder, projection=71.4):
+    game = common.load_log().iloc[0]["game_id"]
+    row = {"projection": projection, "role": 64.1, "injuries": 0.0, "script": 1.0, "opponent": 6.3,
+           "wind": 0.0, "total": 71.4, "opponent_share": 0.0968}  # fmt: skip
+    path = folder / "predictions/props_details.json"
+    path.write_text(json.dumps({game: {"rushing_yards": {"p1": row}}}))
+
+
+def test_player_props_show_the_matchup_and_what_drives_it(props_folder, monkeypatch):
+    save_reasons(props_folder)
+    app = open_page("player_props", monkeypatch)
+    text = page_text(app)
+    for words in ["Strong plus, +6.3 yards", "more rushing than average", "Usual role</td><td>64.1",
+                  "Our projection</td><td>71.4 yards"]:  # fmt: skip
+        assert words in text, words
+    views = app.segmented_control[1]
+    assert "Strong plus, +6.3" in page_text(views.set_value("plus").run())
+    assert "No players here for this choice" in page_text(app.segmented_control[1].set_value("minus").run())
+    assert "68.5" in page_text(app.segmented_control[1].set_value("gap").run())
+    assert not app.exception
+
+
+def test_reasons_for_another_projection_are_not_shown(props_folder, monkeypatch):
+    save_reasons(props_folder, projection=70.0)
+    text = page_text(open_page("player_props", monkeypatch))
+    assert "Strong plus, +6.3" not in text and "wasn’t saved" in text
+
+
+def test_picks_show_key_matchups_only_when_saved(props_folder, monkeypatch):
+    before = page_text(open_page("picks", monkeypatch))
+    assert "Key matchups" not in before
+    save_reasons(props_folder)
+    after = page_text(open_page("picks", monkeypatch))
+    assert "Key matchups" in after and "These don’t change the pick" in after
+    (props_folder / "predictions/props_details.json").write_text("damaged")
+    assert page_text(open_page("picks", monkeypatch)) == before
+
+
 def test_player_props_work_before_the_first_run(props_folder, monkeypatch):
     (props_folder / "predictions/props_log.csv").unlink()
     assert "No projections yet" in page_text(open_page("player_props", monkeypatch))

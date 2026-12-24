@@ -1,7 +1,8 @@
 """Project this week's players, and log it on GitHub before kickoff.
 
 It runs after the win predictions, and uses their QBs, margins and totals. It can't
-change them. Nothing is scored, and no prop line is used.
+change them. Nothing is scored, and no prop line is used. The reasons behind the
+projections are saved last, so a problem with them can't affect the log.
 
 Run from the project folder:
     python -m scripts.predict_props
@@ -22,12 +23,14 @@ from scripts.predict_live import (
     AUTO_MARGIN,
     LOG,
     check_code_is_committed,
+    commit_and_push,
     git,
     load_schedule,
     show_on_github,
     updated_at,
     utc_now,
 )
+from scripts.save_forecasts import show_warning
 from src.forecasts import FORECAST_LOG
 from src.live import (
     LiveDataError,
@@ -51,11 +54,13 @@ from src.live_props import (
 from src.live_scores import SCORE_LOG, scores_that_count
 from src.live_signals import latest_winds, pick_games
 from src.players import combine_statuses
+from src.prop_reasons import DETAILS, add_games, explain_players, ordinary_values
 from src.props import (
     FIRST_HISTORY_SEASON,
     FIRST_SNAP_SEASON,
     clean_player_games,
     pick_dated_charts,
+    summarize_teams,
 )
 
 
@@ -79,6 +84,25 @@ def load_statuses(season, week, upcoming, now):
     roster = roster[roster["week"] == week]
     check_rosters_are_out(upcoming, upcoming, roster, now)
     return combine_statuses(roster, injuries[injuries["week"] == week], upcoming)
+
+
+def save_reasons(tables, models, player_games, finished, upcoming, dry_run):
+    """Save what drives each projection, for the pages. A problem only shows a warning."""
+    try:
+        season, week = int(upcoming["season"].iloc[0]), int(upcoming["week"].iloc[0])
+        ordinary = ordinary_values(summarize_teams(player_games), finished, season)
+        found = explain_players(tables, models, ordinary)
+        found = {game: found[game] for game in upcoming["game_id"] if game in found}
+        before = DETAILS.read_text() if DETAILS.exists() else "{}"
+        after = add_games(json.loads(before), found)
+        count = sum(len(players) for game in found.values() for players in game.values())
+        print(f"Reasons found for {count} projections.")
+        if dry_run or after == before:
+            return
+        DETAILS.write_text(after)
+        commit_and_push(f"Save what drives the week {week} projections", log=DETAILS)
+    except Exception as error:  # whatever went wrong, the projections are already logged
+        show_warning(f"What drives the projections wasn't saved: {type(error).__name__}: {error}")
 
 
 def run(dry_run):
@@ -151,6 +175,7 @@ def run(dry_run):
     print(f"{len(rows)} projections and {len(total_rows)} totals are new or changed.")
     save(PROPS_LOG, rows, f"Log player projections for week {week} ({len(rows)} rows)", dry_run)
     save(TOTAL_LOG, total_rows, f"Log player-based totals for week {week}", dry_run)
+    save_reasons(tables, models["with_lines"], player_games, finished, upcoming, dry_run)
     return problems
 
 

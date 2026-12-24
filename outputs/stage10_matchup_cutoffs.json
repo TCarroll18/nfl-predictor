@@ -1,0 +1,26 @@
+{
+ "rushing_yards": {
+  "Strong minus": -0.0878,
+  "Minus": -0.0402,
+  "Plus": 0.0471,
+  "Strong plus": 0.0919
+ },
+ "receiving_yards": {
+  "Strong minus": -0.0537,
+  "Minus": -0.0308,
+  "Plus": 0.0243,
+  "Strong plus": 0.0445
+ },
+ "receptions": {
+  "Strong minus": -0.0305,
+  "Minus": -0.0177,
+  "Plus": 0.0114,
+  "Strong plus": 0.0256
+ },
+ "passing_yards": {
+  "Strong minus": -0.0489,
+  "Minus": -0.0276,
+  "Plus": 0.023,
+  "Strong plus": 0.0417
+ }
+}

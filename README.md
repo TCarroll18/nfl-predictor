@@ -83,7 +83,10 @@ it fails, the picks are still logged. It does two things:
   A dry run costs up to 8 credits if the code that saves lines changed, and otherwise none.
 - **Logs player projections** in `predictions/props_log.csv`, and a game total built from
   them in `predictions/props_total_log.csv`. A row is added when a projection changes or a
-  player drops out. The last row before kickoff counts.
+  player drops out. The last row before kickoff counts. What drives each one (usual role,
+  injuries, game script, opponent and wind) is saved after that, in
+  `predictions/props_details.json`, for the matchup labels. The labels don't change a
+  projection or a pick.
 
 For the website to show lines, Streamlit's secrets need `PROPS_READ_TOKEN`, a token that can
 only read the private repo. Without it, the page shows projections only.

@@ -10,7 +10,10 @@ import requests
 import streamlit as st
 
 from src.lines import find_finished
+from src.live_props import PROPS_LOG
 from src.live_scores import SCORE_LOG, scores_that_count
+from src.prop_cards import draw_key_matchups, key_matchups
+from src.prop_reasons import CUTOFFS, DETAILS
 from src.status import draw_status, long_time, read_schedule
 
 FOLDER = Path(__file__).parent.parent
@@ -93,3 +96,15 @@ def show_status():
     schedule = read_schedule(workflow.read_text()) if workflow.exists() else []
     last_run = read_json("predictions/last_run.json")
     st.html(draw_status(last_run, schedule, pd.Timestamp.now(tz="UTC")))
+
+
+def load_key_matchups(picks, season, week, teams):
+    """Return {game: its key matchups as HTML}. A problem here only leaves them out."""
+    try:
+        log = pd.read_csv(FOLDER / PROPS_LOG)
+        found = key_matchups(log, season, week, teams, read_json(DETAILS), read_json(CUTOFFS))
+        return {
+            pick.game_id: draw_key_matchups(pick, found.get(pick.game_id)) for pick in picks
+        }
+    except Exception:  # nothing saved yet, or a damaged file. The picks still show.
+        return {}

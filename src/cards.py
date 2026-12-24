@@ -102,7 +102,7 @@ def draw_missing(side):
     return f"<li><strong>{escape(side.nick)}</strong><ul>{players}</ul></li>"
 
 
-def draw_details(pick):
+def draw_details(pick, matchups=""):
     models = "".join(
         f"<tr><td>{escape(name)}</td><td>{escape(team)} {chance}%</td></tr>"
         for name, team, chance in pick.models
@@ -132,14 +132,14 @@ def draw_details(pick):
         "<details><summary>Why this pick, injuries and more</summary>"
         f"<h4>Main reasons for the {escape(pick.pick.nick)}</h4>{why}"
         f"{draw_likely_range(pick)}"
-        f"<h4>Key missing players</h4>{missing}"
+        f"{matchups}<h4>Key missing players</h4>{missing}"
         f"<h4>All three models</h4><table>{models}</table>"
         f'<p class="note" style="margin-top:12px">Logged {logged}</p></details>'
     )
 
 
-def draw_card(pick, is_next=False, show_day=False):
-    """Return the HTML for one game."""
+def draw_card(pick, is_next=False, show_day=False, matchups=""):
+    """Return the HTML for one game. `matchups` is already HTML."""
     when = clock(pick.kickoff)
     if show_day:
         when = f"{pick.kickoff:%a, %b} {pick.kickoff.day}, {when}"
@@ -165,13 +165,16 @@ def draw_card(pick, is_next=False, show_day=False):
         f"{draw_market(pick)}"
         f"{draw_lines(pick)}"
         f'<div class="qbs">{draw_qb(pick.away)}{draw_qb(pick.home)}</div>'
-        f"{draw_details(pick)}</article>"
+        f"{draw_details(pick, matchups)}</article>"
     )
 
 
-def draw_cards(picks, next_id=None, show_day=False):
+def draw_cards(picks, next_id=None, show_day=False, matchups=None):
+    """Draw the games. `matchups` maps a game to its key matchups, as HTML."""
     cards = "".join(
-        draw_card(pick, is_next=pick.game_id == next_id, show_day=show_day)
+        draw_card(
+            pick, pick.game_id == next_id, show_day, (matchups or {}).get(pick.game_id, "")
+        )
         for pick in picks
     )
     return f'{CSS}<div class="picks">{cards}</div>'
