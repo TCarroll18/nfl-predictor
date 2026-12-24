@@ -66,4 +66,13 @@ To repeat: `python -m scripts.compare_stage12` and `python -m scripts.compare_pr
   (`src/live_totals.py`). If the log is missing, it shows the stage 8 total.
 - The changeover date on the Track record page is the first row's date, so nobody has to set it.
 
-STOPPED_HERE
+## Where this stopped, December 24, 2026
+
+Everything is on the branch `stage-12-weather-total`. **Nothing is merged,** so the site still shows
+the stage 8 total, and rain isn't being saved yet.
+
+- **Done:** the frozen total (`outputs/stage12_total.json`), its log, the cards, the breakdown, the
+  Track record and How it works pages, tests, and screenshots with made-up examples.
+- **Next:** the owner looks at the screenshots, then approves the merge. After merging, dry run
+  `main`, reboot the site (it needs one when imported files change), and check that the first real
+  run adds `predictions/rain_log.csv` and `predictions/total_log.csv`.
