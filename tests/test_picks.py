@@ -9,7 +9,7 @@ import pytest
 from src.cards import draw_card
 from src.picks import (
     biggest_disagreements,
-    biggest_total_gaps,
+    biggest_line_gaps,
     choose_colors,
     color_distance,
     confidence_label,
@@ -228,7 +228,16 @@ def test_total_gaps_are_over_4_points_and_widest_first():
     ]
     no_score = pick_with_score(home_points=10)
     picks = [over, exactly_4, no_line, no_score, under]
-    assert biggest_total_gaps(picks) == [under, over]
+    assert biggest_line_gaps(picks, "total") == [under, over]
+
+
+def test_spread_gaps_are_over_4_points_and_widest_first():
+    small, wide, exactly_4, no_line = [
+        pick_with_score(home_margin=6.5, market_spread_line=line) for line in [2.0, -3.0, 2.5, None]
+    ]
+    no_score = pick_with_score(home_points=10)
+    picks = [small, exactly_4, no_line, no_score, wide]
+    assert biggest_line_gaps(picks, "spread") == [wide, small]
 
 
 def test_nothing_on_a_card_recommends_a_bet():

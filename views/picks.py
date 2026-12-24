@@ -6,7 +6,7 @@ import streamlit as st
 from src.cards import draw_cards
 from src.picks import (
     biggest_disagreements,
-    biggest_total_gaps,
+    biggest_line_gaps,
     group_by_day,
     list_weeks,
     most_confident,
@@ -21,7 +21,8 @@ from views.common import (
 )
 
 ALL, DISAGREE = "All games", "Biggest disagreements"
-TOTALS, CONFIDENT = "Biggest total gaps", "Most confident"
+SPREADS, TOTALS = "Biggest spread gaps", "Biggest total gaps"
+CONFIDENT = "Most confident"
 
 log = load_log()
 teams = read_json("outputs/teams.json")
@@ -34,7 +35,7 @@ season, week = week_column.selectbox(
     "Week", list_weeks(log), format_func=lambda choice: f"Week {choice[1]}, {choice[0]}"
 )
 view = view_column.segmented_control(
-    "Show", [ALL, DISAGREE, TOTALS, CONFIDENT], default=ALL, required=True, wrap=True
+    "Show", [ALL, DISAGREE, SPREADS, TOTALS, CONFIDENT], default=ALL, required=True, wrap=True
 )
 title.title(f"Week {week} picks")
 
@@ -68,12 +69,13 @@ elif view == DISAGREE:
         "chances are at least 10 points apart. Widest gaps first."
     )
     show_list(biggest_disagreements(picks))
-elif view == TOTALS:
+elif view in (SPREADS, TOTALS):
+    what = "spread" if view == SPREADS else "total"
     st.write(
-        "Our predicted total is more than 4 points from the betting market's. "
+        f"Our predicted {what} is more than 4 points from the betting market's. "
         "Widest gaps first. In past games, wider gaps weren't right more often."
     )
-    show_list(biggest_total_gaps(picks))
+    show_list(biggest_line_gaps(picks, what))
 else:
     st.write("Picks with a chance of 65% or more, highest first.")
     show_list(most_confident(picks))
