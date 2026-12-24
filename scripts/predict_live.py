@@ -31,6 +31,7 @@ from src.live import (
     FINAL_STATUSES,
     LiveDataError,
     NothingToLogYet,
+    SnapsNotOut,
     add_utc_kickoff,
     append_to_log,
     change_qb,
@@ -348,7 +349,7 @@ def run(dry_run, auto=False):
         for year in range(FIRST_PLAYER_SEASON, season)
     ]
 
-    finished = keep_finished_games(started, upcoming, plays, snaps)
+    finished = keep_finished_games(started, upcoming, plays, snaps, now)
     starters = first_dropback_starters(plays, qb_ids)
     finished = use_play_by_play_starters(finished, starters, names)
     print(f"Ratings use every game through {finished['game_id'].iloc[-1]}.")
@@ -454,6 +455,12 @@ def show_on_github(message):
         print(f"::error::{text}")
 
 
+def show_notice(message):
+    """On GitHub Actions, put a note on the run's page. The run still counts as a success."""
+    if os.environ.get("GITHUB_ACTIONS"):
+        print(f"::notice::{message}")
+
+
 def main():
     options = sys.argv[1:]
     unknown = set(options) - {"--dry-run", "--auto"}
@@ -465,6 +472,8 @@ def main():
     except (LiveDataError, ConnectionError, RuntimeError) as error:
         if auto and isinstance(error, NothingToLogYet):
             print(f"\nNothing to log yet: {error}")
+            if isinstance(error, SnapsNotOut):
+                show_notice(f"No new picks: {error}")
             return
         show_on_github(f"Nothing was logged: {error}")
         sys.exit(f"\nSTOPPED, nothing was saved: {error}")

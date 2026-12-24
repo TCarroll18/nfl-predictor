@@ -26,11 +26,16 @@ MOST_CREDITS = 450  # stop here each month. The free plan allows 500.
 
 EASTERN = "America/New_York"
 WINDOW = pd.Timedelta(hours=18)
+SAVES_COUNT_FOR = pd.Timedelta(hours=36)
 MARGIN = pd.Timedelta(minutes=5)  # leaves time to save before kickoff
 RECENTLY = pd.Timedelta(hours=2)
-# Early games are saved by the 11:30 AM run, because the 12:20 PM one could be late.
+# Early games are saved by the 11:30 AM run, because the 12:20 PM one could be late, and
+# by the 6:07 PM run the evening before.
 EARLY_GAMES = (time(12, 30), time(14, 0))
-EARLY_FROM, OTHERS_FROM = time(11, 0), time(12, 0)
+EARLY_FROM, OTHERS_FROM, EVENING_FROM = time(11, 0), time(12, 0), time(17, 0)
+
+# The kinds of save, most important first. If credits run short, the last goes first.
+ONE, EVENING, UPDATE = KINDS = ["one save", "evening before", "update"]
 
 SUFFIXES = {"jr", "sr", "ii", "iii", "iv", "v"}
 
@@ -43,23 +48,90 @@ def is_early(kickoff):
     return first <= kickoff.tz_convert(EASTERN).time() <= last
 
 
-def is_due(kickoff, last_saved, now):
-    """Return whether to save this game's lines now.
+def find_save(kickoff, last_saved, now):
+    """Return which kind of save this game needs now, or None.
 
-    This looks at the time and at what is already saved, not at which run it is, so
-    a late or skipped run can't leave out a game or pay for one twice.
+    ONE is the save every game should get. For early games that is the one on the day.
+    EVENING is an extra one the evening before an early game, and UPDATE a later one the
+    same day for the others. This looks at the time and at what is already saved, not at
+    which run it is, so a late or skipped run can't leave out a game or pay twice.
     """
-    if not now + MARGIN < kickoff <= now + WINDOW:
-        return False
+    if not now + MARGIN < kickoff:
+        return None
     local = now.tz_convert(EASTERN)
     if is_early(kickoff):
-        today = local.date()
-        if kickoff.tz_convert(EASTERN).date() != today or local.time() < EARLY_FROM:
-            return False
-        return last_saved is None or last_saved.tz_convert(EASTERN).date() != today
-    if local.time() < OTHERS_FROM:
+        days = (kickoff.tz_convert(EASTERN).date() - local.date()).days
+        if days == 1 and local.time() >= EVENING_FROM and not has_save(kickoff, last_saved):
+            return EVENING
+        if days != 0 or local.time() < EARLY_FROM or saved_on_the_day(kickoff, last_saved):
+            return None
+        return ONE
+    if kickoff > now + WINDOW or local.time() < OTHERS_FROM:
+        return None
+    if not has_save(kickoff, last_saved):
+        return ONE
+    return UPDATE if now - last_saved >= RECENTLY else None
+
+
+def has_save(kickoff, last_saved):
+    """Whether any save counts for this kickoff. An old one is from before it was moved."""
+    return last_saved is not None and kickoff - last_saved < SAVES_COUNT_FOR
+
+
+def saved_on_the_day(kickoff, last_saved):
+    if last_saved is None:
         return False
-    return last_saved is None or now - last_saved >= RECENTLY
+    return last_saved.tz_convert(EASTERN).date() == kickoff.tz_convert(EASTERN).date()
+
+
+# --- The budget -------------------------------------------------------------
+
+
+def planned_time(kickoff, kind):
+    """When a game's ONE save, or its EVENING one, can first happen."""
+    local = kickoff.tz_convert(EASTERN)
+    before = local - pd.Timedelta(days=1)
+    if kind == EVENING:
+        return at(before, EVENING_FROM)
+    if is_early(kickoff):
+        return at(local, EARLY_FROM)
+    noon = at(local, OTHERS_FROM)
+    # A morning game's only chance is the afternoon or evening before.
+    return noon if noon + MARGIN < kickoff else max(at(before, OTHERS_FROM), kickoff - WINDOW)
+
+
+def at(day, clock):
+    return pd.Timestamp.combine(day.date(), clock).tz_localize(EASTERN).tz_convert("UTC")
+
+
+def credits_to_reserve(kind, kickoffs, saved, now):
+    """Return the credits to leave for more important saves later this month.
+
+    `kickoffs` maps every game to its kickoff. The order is: a game's only save, then
+    evening-before saves, then updates. A game's own later save counts too.
+    """
+    month_end = (now.normalize() + pd.offsets.MonthBegin(1)).normalize()
+    count = 0
+    for game, kickoff in kickoffs.items():
+        last = saved.get(game)
+        if kickoff <= now + MARGIN:
+            continue
+        needs_one = not has_save(kickoff, last)
+        if is_early(kickoff) and kind != ONE:
+            needs_one = not saved_on_the_day(kickoff, last)
+        count += needs_one and planned_time(kickoff, ONE) < month_end
+        if kind == UPDATE and is_early(kickoff) and not has_save(kickoff, last):
+            start = planned_time(kickoff, EVENING)
+            still_to_come = now.tz_convert(EASTERN).date() < kickoff.tz_convert(EASTERN).date()
+            count += still_to_come and start < month_end
+    return COST * count
+
+
+def can_afford(kind, game, kickoffs, saved, used, now):
+    """Whether to pay for this save. A game's only save never waits for anything."""
+    if kind == ONE and not has_save(kickoffs[game], saved.get(game)):
+        return used + COST <= MOST_CREDITS
+    return used + COST + credits_to_reserve(kind, kickoffs, saved, now) <= MOST_CREDITS
 
 
 def last_saves(log):

@@ -12,6 +12,7 @@ from src.status import describe_next, draw_status, next_update, read_cron, read_
 
 WORKFLOW = Path(".github/workflows/update.yml").read_text()
 SCHEDULE = [
+    read_cron("0 7 * * *", "America/New_York"),
     read_cron("30 11 * * *", "America/New_York"),
     read_cron("20 12 * * *", "America/New_York"),
     read_cron("7 18 * * 0,1,4,5,6", "America/New_York"),
@@ -28,6 +29,7 @@ def eastern(text):
 def test_the_real_workflow_can_be_read():
     for hour, minute, days, zone in read_schedule(WORKFLOW):
         assert zone == "America/New_York" and 0 <= hour < 24 and 0 <= minute < 60 and days
+    assert read_schedule(WORKFLOW) == SCHEDULE
 
 
 def test_changing_the_workflow_changes_the_website():
@@ -57,13 +59,15 @@ def test_weekdays_and_unsupported_times():
 @pytest.mark.parametrize(
     "after, expected",
     [
+        ("2026-12-23 06:59", "2026-12-23 07:00"),
+        ("2026-12-23 07:04", "2026-12-23 11:30"),
         ("2026-12-23 11:29", "2026-12-23 11:30"),
         ("2026-12-23 11:33", "2026-12-23 12:20"),
-        ("2026-12-23 12:23", "2026-12-24 11:30"),  # no evening run on Wednesday
+        ("2026-12-23 12:23", "2026-12-24 07:00"),  # no evening run on Wednesday
         ("2026-12-24 12:23", "2026-12-24 18:07"),  # Thursday
         ("2026-12-28 12:23", "2026-12-28 18:07"),  # Monday
-        ("2026-12-29 12:23", "2026-12-30 11:30"),  # Tuesday
-        ("2026-12-31 23:59", "2027-01-01 11:30"),
+        ("2026-12-29 12:23", "2026-12-30 07:00"),  # Tuesday
+        ("2026-12-31 23:59", "2027-01-01 07:00"),
     ],
 )
 def test_next_update(after, expected):
@@ -77,16 +81,19 @@ def test_next_update(after, expected):
     "after, expected_utc",
     [
         ("2026-10-31 12:30", "2026-10-31 22:07"),  # the evening before clocks go back
-        ("2026-10-31 18:15", "2026-11-01 16:30"),  # 11:30 AM is now 16:30 UTC
-        ("2027-03-13 18:15", "2027-03-14 15:30"),  # and in March, 15:30 UTC again
-        ("2027-03-12 18:15", "2027-03-13 16:30"),
+        ("2026-10-31 06:00", "2026-10-31 11:00"),  # 7 AM in summer time
+        ("2026-10-31 18:15", "2026-11-01 12:00"),  # 7 AM the next day, an hour later in UTC
+        ("2026-11-01 07:05", "2026-11-01 16:30"),  # 11:30 AM is now 16:30 UTC
+        ("2027-03-12 18:15", "2027-03-13 12:00"),
+        ("2027-03-13 18:15", "2027-03-14 11:00"),  # and in March, back to 11:00 UTC
+        ("2027-03-14 07:05", "2027-03-14 15:30"),
     ],
 )
 def test_clock_changes(after, expected_utc):
     due = next_update(SCHEDULE, eastern(after))
     assert due == pd.Timestamp(expected_utc, tz="UTC")
     text = describe_next(SCHEDULE, eastern(after), eastern(after))
-    assert "11:30 AM ET" in text or "6:07 PM ET" in text
+    assert any(time in text for time in ["7:00 AM ET", "11:30 AM ET", "6:07 PM ET"])
 
 
 def test_lateness_is_real_time_when_the_clocks_change():
@@ -104,9 +111,15 @@ def test_lateness_is_real_time_when_the_clocks_change():
 @pytest.mark.parametrize(
     "last_run, now, expected",
     [
-        ("2026-12-23 18:00", "2026-12-24 11:29", "Next update: around Thu 11:30 AM ET"),
-        ("2026-12-23 18:00", "2026-12-24 12:15", "Next update: around Thu 11:30 AM ET"),
-        ("2026-12-23 18:00", "2026-12-24 12:16", "Update running late"),
+        ("2026-12-23 18:00", "2026-12-24 06:59", "Next update: around Thu 7:00 AM ET"),
+        ("2026-12-23 18:00", "2026-12-24 07:45", "Next update: around Thu 7:00 AM ET"),
+        ("2026-12-23 18:00", "2026-12-24 07:46", "Update running late"),  # late or skipped
+        ("2026-12-24 09:10", "2026-12-24 09:11", "Next update: around Thu 11:30 AM ET"),
+        ("2026-12-24 07:06", "2026-12-24 11:29", "Next update: around Thu 11:30 AM ET"),
+        ("2026-12-24 07:06", "2026-12-24 12:15", "Next update: around Thu 11:30 AM ET"),
+        ("2026-12-24 07:06", "2026-12-24 12:16", "Update running late"),
+        # A skipped 7 AM run is cleared by the 11:30 one.
+        ("2026-12-24 11:34", "2026-12-24 11:35", "Next update: around Thu 12:20 PM ET"),
         # Still late at 12:21: the next scheduled time doesn't hide the missed one.
         ("2026-12-23 18:00", "2026-12-24 12:21", "Update running late"),
         ("2026-12-23 18:00", "2026-12-26 09:00", "Update running late"),
@@ -131,7 +144,7 @@ def test_status_text():
     html = draw_status(RUN, SCHEDULE, eastern("2026-12-23 17:00"))
     summary, details = html.split("</summary>")
     assert "Injuries and QBs last checked: Wed 4:15 PM ET<br>" in summary
-    assert "Next update: around Thu 11:30 AM ET" in summary
+    assert "Next update: around Thu 7:00 AM ET" in summary
     assert "nflverse, on Wednesday, December 23 at 12:01 PM ET" in details
 
 

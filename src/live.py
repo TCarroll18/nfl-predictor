@@ -5,6 +5,7 @@ This never fits a model and never compares a prediction with a result.
 
 import json
 from dataclasses import dataclass, field
+from datetime import time, timedelta
 from pathlib import Path
 
 import numpy as np
@@ -27,6 +28,7 @@ FIRST_PLAY_BY_PLAY_STARTERS = 2023
 FIRST_RATING_SEASON = 2015  # as in stages 1-4. Earlier games are QB history.
 MAX_DATA_AGE = pd.Timedelta(hours=36)
 MAX_DAYS_AHEAD = pd.Timedelta(days=7)
+SNAPS_NEEDED_BY = time(12, 15)  # Eastern, just before the 12:20 PM run
 ROSTERS_NEEDED = pd.Timedelta(hours=48)  # before the week's first game
 FINAL_STATUSES = ["Out", "Doubtful", "Questionable"]
 FULL_PRACTICE = "Full Participation in Practice"
@@ -42,6 +44,10 @@ class LiveDataError(Exception):
 
 class NothingToLogYet(LiveDataError):
     """Nothing is wrong, but there is nothing to log now. A later run will."""
+
+
+class SnapsNotOut(NothingToLogYet):
+    """Last night's snap counts aren't out yet, which is normal in the morning."""
 
 
 def load_settings(folder=Path("outputs")):
@@ -80,12 +86,28 @@ def split_games(games, now):
     return games[has_started], upcoming
 
 
-def keep_finished_games(started, upcoming, plays, snaps):
+def can_wait_for_snaps(gaps, now):
+    """Whether all that is missing is last night's snap counts, and it is still morning.
+
+    `gaps` holds (kickoff, what is missing) for each team. Snap counts can come out after
+    the morning runs, so only the 12:20 PM run and later ones need them.
+    """
+    local = now.tz_convert("America/New_York")
+    last_night = local.date() - timedelta(days=1)
+    return local.time() < SNAPS_NEEDED_BY and all(
+        missing == ["snap counts"]
+        and kickoff.tz_convert("America/New_York").date() == last_night
+        for kickoff, missing in gaps
+    )
+
+
+def keep_finished_games(started, upcoming, plays, snaps, now=None):
     """Return the finished games, after checking that none we need is missing.
 
     A team we are predicting must have a score, plays and snap counts for every
     game it has started this season. Other teams' newest games may be left out,
-    because they can't affect this week's predictions.
+    because they can't affect this week's predictions. With `now`, it waits for last
+    night's snap counts until noon instead of stopping.
     """
     season = upcoming["season"].iloc[0]
     has_plays = set(zip(plays["game_id"], plays["posteam"]))
@@ -93,6 +115,7 @@ def keep_finished_games(started, upcoming, plays, snaps):
     teams = set(upcoming["home_team"]) | set(upcoming["away_team"])
 
     problems = []
+    gaps = []
     incomplete = []
     for game in started[started["season"] == season].itertuples():
         for team in [game.home_team, game.away_team]:
@@ -107,6 +130,9 @@ def keep_finished_games(started, upcoming, plays, snaps):
                 incomplete.append(game.game_id)
                 if team in teams:
                     problems.append(f"{game.game_id} ({team}): no {', '.join(missing)}")
+                    gaps.append((game.kickoff_utc, missing))
+    if problems and now is not None and can_wait_for_snaps(gaps, now):
+        raise SnapsNotOut("Last night's snap counts aren't out yet. A later run tries again.")
     if problems:
         raise LiveDataError("Earlier games are missing data:\n  " + "\n  ".join(problems))
 

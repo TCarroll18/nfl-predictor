@@ -13,6 +13,7 @@ import yaml
 
 EASTERN = "America/New_York"
 LATE_AFTER = pd.Timedelta(minutes=45)
+LONGEST_RUN = pd.Timedelta(minutes=30)  # after this, a part that is missing has failed
 STYLE = """<style>
 .status { font-size: 15px; line-height: 1.45; opacity: .85; }
 .status summary { cursor: pointer; }
@@ -68,6 +69,28 @@ def describe_next(schedule, last_run, now):
     if now - due > LATE_AFTER:
         return "Update running late"
     return f"Next update: around {short_time(due, now)}"
+
+
+def describe_update(last_run, props_run, newest_pick, now):
+    """Say if a run has saved only some of its files, or return "".
+
+    A run saves picks first, then last_run.json, then the projections, then
+    props_run.json, which says which picks its projections go with.
+    """
+
+    def read(times, name):
+        return pd.Timestamp(times[name]) if times.get(name) else None
+
+    finished = read(last_run, "finished_at_utc")
+    if finished is None or newest_pick > finished:
+        since = newest_pick
+    elif props_run and read(props_run, "picks_finished_at_utc") != finished:
+        since = finished
+    else:
+        return ""
+    if now - since < LONGEST_RUN:
+        return "Update in progress. Some numbers are newer than others for a few minutes."
+    return "The last update didn’t finish, so some numbers are older than others."
 
 
 def short_time(moment, now):

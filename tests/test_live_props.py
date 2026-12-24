@@ -141,9 +141,9 @@ def test_the_most_common_line_from_the_last_save_is_used():
     late = [line(b, 99.5, saved_at_utc="2026-12-27T18:01:00Z") for b in "abcdef"]
     new = [line("a", 61.5), line("b", 61.5), line("c", 64.5)]
     key = ("g", "p1", "rushing_yards")
-    assert most_common_lines(pd.DataFrame(old + late + new)) == {key: (61.5, 2)}
+    assert most_common_lines(pd.DataFrame(old + late + new)) == {key: (61.5, 2, "Sun 11:30 AM ET")}
     tied = [line("a", 60.5), line("b", 61.5), line("c", 70.5)]
-    assert most_common_lines(pd.DataFrame(tied))[key] == (61.5, 1)
+    assert most_common_lines(pd.DataFrame(tied))[key][:2] == (61.5, 1)
 
 
 def test_unmatched_names_are_never_shown():
@@ -176,11 +176,12 @@ def test_wind_is_not_mentioned_for_runs():
 
 def test_props_show_the_line_and_the_group():
     log = log_rows([player(), player("p2", 30.0, group=EXPANDED)])
-    found = {("g", "p1", "rushing_yards"): (61.5, 3)}
+    found = {("g", "p1", "rushing_yards"): (61.5, 3, "Sat 6:11 PM ET")}
     first, second = list_props(log, 2026, 16, "rushing_yards", TEAMS, found)["g"]
     assert "61.5" in draw_prop(first) and "3 books" in draw_prop(first)
     assert "Expanded role" not in draw_prop(first) and "Expanded role" in draw_prop(second)
-    assert "None" in draw_prop(second)
+    assert "Saved<br>Sat 6:11 PM ET" in draw_prop(first)
+    assert "None" in draw_prop(second) and "Saved" not in draw_prop(second)
     assert list_props(log, 2026, 16, "receptions", TEAMS, found) == {}
 
 

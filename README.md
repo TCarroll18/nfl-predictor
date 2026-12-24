@@ -38,6 +38,18 @@ predictions for this week's games that haven't kicked off, updates the ratings,
 final scores and final lines, and pushes to `main`. Its **Run workflow** button (Actions tab, "Update
 predictions") starts as a dry run, which saves nothing.
 
+It runs at 7:00 AM, 11:30 AM and 12:20 PM Eastern every day, and at 6:07 PM from Thursday
+to Monday. The 7:00 AM run updates everything except prop lines, which it never asks for.
+If last night's snap counts aren't out in the morning, nothing is logged and the run still
+counts as a success. It only fails if they are still missing at 12:20 PM.
+
+The website loads its saved files from GitHub's `main` branch, and checks for new ones about
+every 5 minutes, so it doesn't need a restart after a run. Each check is one download from a
+single commit, using no key. If GitHub can't be reached, it uses the last download or the
+copies that came with the app, and says so. If a run has saved only some of its files, every
+page says "Update in progress". To use the files on your own computer instead, start it with
+`SITE_DATA=local streamlit run app.py`.
+
 **To correct a quarterback,** add a row to [qb_overrides.csv](qb_overrides.csv) and
 push it to `main`:
 
@@ -77,10 +89,14 @@ it fails, the picks are still logged. It does two things:
 
 - **Saves prop lines** from [The Odds API](https://the-odds-api.com) in a private repo,
   because its terms ban sharing the data as raw files. It needs two Actions secrets:
-  `ODDS_API_KEY`, and `PROPS_DATA_TOKEN` (which can write to that repo). Games from 12:30 to
-  2:00 PM Eastern are saved by the 11:30 AM run, or by the 12:20 PM run if that one missed
-  them. The rest are saved from noon. A game costs 4 credits, and it stops at 450 a month.
-  A dry run costs up to 8 credits if the code that saves lines changed, and otherwise none.
+  `ODDS_API_KEY`, and `PROPS_DATA_TOKEN` (which can write to that repo). Times are Eastern:
+  - Games from 12:30 to 2:00 PM are saved by the 6:07 PM run the evening before, and again
+    by the 11:30 AM run, or the 12:20 PM run if that one missed them.
+  - Other games are saved from noon, and night games again at 6:07 PM.
+  - A save costs 4 credits, and it stops at 450 a month. It keeps enough for one save of
+    every game left that month, then for the evening-before saves. If credits run short, the
+    6:07 PM updates are skipped first, then the evening-before saves.
+  - A dry run costs 4 credits on a branch where this code changed, and otherwise none.
 - **Logs player projections** in `predictions/props_log.csv`, and a game total built from
   them in `predictions/props_total_log.csv`. A row is added when a projection changes or a
   player drops out. The last row before kickoff counts. What drives each one (usual role,
