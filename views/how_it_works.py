@@ -50,7 +50,9 @@ st.html(
         "run defense.</li>"
         "<li><strong>Rest:</strong> days since each team last played.</li></ul>"
         "<p>A logistic regression weighs these seven inputs (offense and defense count "
-        "separately). It was compared with three XGBoost models, which did worse.</p>",
+        "separately). It was compared with three XGBoost models, which did worse.</p>"
+        "<p>We also tested rating each missing player by how good he is. It didn’t beat the "
+        "current model on 2018 to 2022, so we don’t use it.</p>",
     )
 )
 

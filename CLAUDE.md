@@ -106,6 +106,23 @@ learn and to show employers, so I need to be able to explain every part of it.
 - Don't show a chance of going over a prop line until it has been tested on real lines.
 - Prop lines, their prices and the API key never go in this repo or a workflow's output.
   The workflow may commit the public props files.
+- Stage 11 is a challenger: a copy of the chosen model with a player-value injury input in
+  place of missing regulars. The chosen model, its margin and the total never change
+  because of it.
+- Stage 11 may be shown and logged only if, on 2018–2022, it beats the chosen model on
+  average log loss, wins at least 4 of 5 seasons on log loss, and its average spread miss is
+  no worse. It is then labeled a challenger that is "not proven". Its 95% bootstrap range is
+  always reported, but this rule doesn't need it to exclude zero.
+- Passing that rule never replaces the chosen model. That would still need the stage 5 rule,
+  including a 95% range that excludes zero.
+- Stage 11 was tested on 2018–2022, failed and is closed. Don't try more settings.
+- If stage 11 fails, it isn't logged or shown, and the How it works page says so.
+- Stage 11 settings are picked for each season from earlier seasons only. The frozen setting
+  is then picked on 2018–2022. It never uses 2023 or later, its live predictions aren't
+  scored, and they stay off the Track record page. Any later test needs approval first.
+- In stage 11, a player's usual snap share is the median of his recent games, so a game he
+  left early doesn't lower it. The chosen model keeps its average. Past weekly depth charts
+  have no dates, so stage 11 uses the previous week's chart.
 - Don't score 2023–2026 again until the final model is chosen, after the model
   comparison stage (stage 5).
 
@@ -126,3 +143,4 @@ learn and to show employers, so I need to be able to explain every part of it.
 8. Predicted margin, total and score, compared with the betting lines
 9. Tracked signals: four ideas about where the betting market might be off
 10. Player props: projections compared with lines saved before kickoff
+11. Player-value injuries, as a challenger to the chosen model (failed and closed)
