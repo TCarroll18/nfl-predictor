@@ -11,8 +11,8 @@ import nflreadpy as nfl
 import pandas as pd
 from nflreadpy.config import update_config
 
-from scripts.predict_live import LOG, load_schedule
-from src.details import build_details, save_details
+from scripts.predict_live import LOG, load_schedule, source_times, updated_at
+from src.details import build_details, read_details, save_details
 from src.inputs import load_plays
 from src.live import (
     first_dropback_starters,
@@ -39,8 +39,11 @@ def main():
     plays = load_plays(range(FIRST_HISTORY_SEASON, season + 1))
     snaps = load_snaps(range(2015, season + 1))
     seasons = range(FIRST_PLAYER_SEASON, season + 1)
-    rosters = [nfl.load_rosters_weekly([year]).to_pandas() for year in seasons]
-    injuries = standard_team_codes(nfl.load_injuries(list(seasons)).to_pandas())
+    rosters = [nfl.load_rosters_weekly([year]) for year in seasons]
+    injuries = nfl.load_injuries(list(seasons))
+    sources = source_times(updated_at(injuries), updated_at(rosters[-1]))
+    rosters = [roster.to_pandas() for roster in rosters]
+    injuries = standard_team_codes(injuries.to_pandas())
     players = nfl.load_players().to_pandas().dropna(subset=["gsis_id"])
 
     names = dict(zip(players["gsis_id"], players["display_name"]))
@@ -64,8 +67,9 @@ def main():
     )
     predicted = predict(finished, upcoming, plays, snaps, statuses, settings)
     details, left_out = build_details(
-        predicted, log, finished, snaps, statuses, injuries, roster, settings
-    )
+        predicted, log, finished, snaps, statuses, injuries, roster, settings,
+        sources, earlier=read_details(),
+    )  # fmt: skip
     save_details(details)
     print(f"Saved the reasons for {len(details)} of {len(log)} predictions.")
     if left_out:

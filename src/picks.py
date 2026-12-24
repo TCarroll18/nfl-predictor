@@ -12,7 +12,9 @@ import pandas as pd
 from src.evaluate import betting_baseline
 from src.lines import GAP_LABELS, find_gap
 from src.live import NO_FINAL_STATUS, predictions_that_count
+from src.status import EASTERN, clock
 
+NEW_FOR = pd.Timedelta(hours=24)  # how long a player who is newly out is marked "New"
 BIG_GAP = 10  # points between the model and the betting market
 BIG_LINE_GAP = 4  # points of spread or total, as in the widest group on the Track record page
 
@@ -39,6 +41,9 @@ class Side:
     qb_uncertain: bool
     missing: list = field(default_factory=list)
     color: str = "#666666"
+    # How far its missing regulars move its own spread, or None if it wasn't saved.
+    missing_points: float = None
+    change: str = ""  # how its chance and spread moved since the last logged prediction
 
 
 @dataclass
@@ -80,6 +85,7 @@ class Pick:
     score: tuple  # (away, home), or None
     result: str  # "right", "wrong", "tie" or ""
     forecast: Forecast = None  # None if no score was logged for this prediction
+    injury_times: str = ""  # when the injury reports and rosters were updated
 
     @property
     def disagrees(self):
@@ -171,20 +177,77 @@ def explain_pick(parts, home, away, home_is_pick):
     return reasons, worst if worst[0] <= -1 else None
 
 
-def describe_missing(players, season):
-    """Put each missing player into words."""
+def describe_counted(player):
+    """Say whether the main model counts him as missing."""
+    # Entries saved before the injury report only listed players who counted.
+    default = 0.3 if player["status"] == "Questionable" else 1.0
+    counted = player.get("counted", default)
+    if counted == 0:
+        return "Not counted: he plays under half the snaps"
+    return "Counted" if counted == 1 else f"Counted at {counted:.0%}"
+
+
+def describe_times(saved):
+    """Say when the injury reports and rosters behind a prediction were updated."""
+    if not saved or "injury_updated_at_utc" not in saved:
+        return ""
+    injuries, rosters = [
+        pd.Timestamp(saved[f"{name}_updated_at_utc"]).tz_convert(EASTERN)
+        for name in ["injury", "roster"]
+    ]
+    return (
+        f"Injury reports updated {injuries:%a, %b} {injuries.day} at {clock(injuries)}. "
+        f"Rosters updated {rosters:%a, %b} {rosters.day} at {clock(rosters)}."
+    )
+
+
+def write_margin(margin):
+    """A team's own spread, such as "−2.3" if we favor it by 2.3 points."""
+    spread = round(-margin, 1)
+    return "even" if spread == 0 else f"{spread:+.1f}".replace("-", "−")
+
+
+def describe_change(row, before, side, scores):
+    """Say how a team's chance and spread moved since the last logged prediction.
+
+    This covers everything that changed, not only injuries. `scores` maps (game,
+    time of the win prediction) to the home margin logged for it.
+    """
+    if before is None:
+        return ""
+    old, new = [100 * p["chosen_home_prob"] for p in (before, row)]
+    if side == "away":
+        old, new = 100 - old, 100 - new
+    since = pd.Timestamp(before["logged_at_utc"]).tz_convert(EASTERN)
+    since = f"Since the last update ({since:%a} {clock(since)}): "
+    if abs(new - old) < 0.05:
+        return f"{since}no change."
+    text = f"{since}win chance {old:.1f}% → {new:.1f}%"
+    margins = [scores.get((p["game_id"], p["logged_at_utc"])) for p in (before, row)]
+    if None not in margins:
+        sign = 1 if side == "home" else -1
+        text += ", spread " + " → ".join(write_margin(sign * margin) for margin in margins)
+    return f"{text}."
+
+
+def describe_missing(players, season, now):
+    """Put each missing player into words, with anyone newly out first."""
     lines = []
     for player in players:
         position = POSITIONS.get(player["position"], player["position"])
         this_season = player["last_season"] == season
+        first_out = player.get("first_out_at_utc")
         when = f"week {player['last_week']}" if this_season else "last season"
         lines.append(
             {
                 "name": player["name"],
                 "note": f"{position}, {player['status'].lower()}, last played {when}",
+                "counted": describe_counted(player),
+                "counts": not describe_counted(player).startswith("Not"),
+                "is_new": bool(first_out) and now - pd.Timestamp(first_out) < NEW_FOR,
             }
         )
-    return lines
+    return sorted(lines, key=lambda line: not line["is_new"])
 
 
 def color_distance(first, second):
@@ -265,7 +328,7 @@ def grade(row, scores, now, home_is_pick):
     return ("started" if started else "upcoming"), None, ""
 
 
-def make_pick(row, teams, details, scores, now, forecasts):
+def make_pick(row, teams, details, scores, now, forecasts, before=None, margins=None):
     """Build everything one card shows."""
     home_prob = row["chosen_home_prob"]
     home_is_pick = home_prob >= 0.5
@@ -288,7 +351,9 @@ def make_pick(row, teams, details, scores, now, forecasts):
         missing = saved["missing"].get(code, []) if saved else []
         sides[side] = Side(
             code, info[side]["name"], info[side]["nick"], chance, row[f"{side}_qb"],
-            note, uncertain, describe_missing(missing, row["season"]), colors[side],
+            note, uncertain, describe_missing(missing, row["season"], now), colors[side],
+            (saved or {}).get("missing_points", {}).get(code),
+            describe_change(row, before, side, margins or {}),
         )  # fmt: skip
     home, away = sides["home"], sides["away"]
     pick, other = (home, away) if home_is_pick else (away, home)
@@ -333,6 +398,7 @@ def make_pick(row, teams, details, scores, now, forecasts):
         forecast=make_forecast(
             row, forecasts.get(row["game_id"]), home, away, home_is_pick
         ),
+        injury_times=describe_times(saved),
     )  # fmt: skip
 
 
@@ -342,19 +408,34 @@ def list_weeks(log):
     return sorted(weeks.itertuples(index=False, name=None), reverse=True)
 
 
-def picks_for_week(log, season, week, teams, details, scores, now, forecasts=None):
+def previous_predictions(log):
+    """Return {game: the prediction logged just before the one that counts}."""
+    logged = pd.to_datetime(log["logged_at_utc"], utc=True)
+    log = log[logged < pd.to_datetime(log["kickoff_utc"], utc=True)]
+    groups = log.groupby("game_id", sort=False)
+    return {game: rows.iloc[-2].to_dict() for game, rows in groups if len(rows) > 1}
+
+
+def picks_for_week(log, season, week, teams, details, scores, now, forecasts=None, score_log=None):
     """Return one Pick per game, in kickoff order.
 
     Only the last prediction logged before kickoff counts. `forecasts` maps each
-    game to its row in the score log.
+    game to its row in the score log. `score_log` is all of it, to show what changed.
     """
+    before = previous_predictions(log)
+    margins = {}
+    if score_log is not None:
+        keys = zip(score_log["game_id"], score_log["win_logged_at_utc"])
+        margins = dict(zip(keys, score_log["home_margin"]))
     log = predictions_that_count(log)
     log = log[(log["season"] == season) & (log["week"] == week)]
     log = log.sort_values(["kickoff_utc", "game_id"])
     # Empty notes are read as missing values, so make them empty text.
     log = log.fillna({"home_qb_flags": "", "away_qb_flags": ""})
     return [
-        make_pick(row, teams, details, scores, now, forecasts or {})
+        make_pick(
+            row, teams, details, scores, now, forecasts or {}, before.get(row["game_id"]), margins
+        )
         for row in log.to_dict("records")
     ]
 

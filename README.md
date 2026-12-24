@@ -118,7 +118,8 @@ Run it after the final injury reports are in. The injury, roster and depth chart
 data updates at about 2 AM and noon Eastern each day.
 
 Once the predictions are on GitHub, it saves the reasons and missing players
-behind them in `predictions/live_details.json`, for the dashboard. If that fails, the
+behind them in `predictions/live_details.json`, for the injury report and reasons on each
+card. If that fails, the
 predictions stand, but the run is reported as failed. To try again, run
 `python -m scripts.save_live_details`.
 

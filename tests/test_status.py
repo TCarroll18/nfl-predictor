@@ -7,7 +7,7 @@ import pandas as pd
 import pytest
 
 from scripts import save_last_run
-from scripts.predict_live import save_data_check
+from scripts.predict_live import save_data_check, source_times
 from src.status import describe_next, draw_status, next_update, read_cron, read_schedule
 
 WORKFLOW = Path(".github/workflows/update.yml").read_text()
@@ -132,6 +132,7 @@ def test_status_text():
     summary, details = html.split("</summary>")
     assert "Injuries and QBs last checked: Wed 4:15 PM ET<br>" in summary
     assert "Next update: around Thu 11:30 AM ET" in summary
+    assert "Injury reports updated: Wed 12:01 PM ET" in summary
     assert "nflverse, on Wednesday, December 23 at 12:01 PM ET" in details
 
 
@@ -153,8 +154,10 @@ def test_only_a_run_that_downloads_the_data_changes_the_checked_time(tmp_path, m
     saved = json.loads(last_run.read_text())
     assert saved == RUN | {"finished_at_utc": "2027-03-01T16:33:00Z"}
 
-    save_data_check(eastern("2027-03-01 11:31"), eastern("2027-03-01 02:01"), check)
+    times = source_times(eastern("2027-03-01 02:01"), eastern("2027-03-01 02:04"))
+    save_data_check(eastern("2027-03-01 11:31"), times, check)
     save_last_run.main()
     saved = json.loads(last_run.read_text())
     assert saved["data_checked_at_utc"] == "2027-03-01T16:31:00Z"
     assert saved["injury_updated_at_utc"] == "2027-03-01T07:01:00Z"
+    assert saved["roster_updated_at_utc"] == "2027-03-01T07:04:00Z"

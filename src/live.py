@@ -49,6 +49,8 @@ def load_settings(folder=Path("outputs")):
     settings = json.loads((folder / "live_settings.json").read_text())
     settings["chosen"] = json.loads((folder / "final_model.json").read_text())
     settings["epa"] = json.loads((folder / "epa_settings.json").read_text())
+    scores = json.loads((folder / "stage8_settings.json").read_text())
+    settings["points_per_log_odds"] = scores["margin"]["points_per_log_odds"]
     return settings
 
 
@@ -368,6 +370,9 @@ def predict(finished, upcoming, plays, snaps, statuses, settings):
         qb_change=qb_change[:, 0],
         missing_regulars=inputs["missing_total_total"].to_numpy(),
         run_matchup=inputs["matchup_run_success"].to_numpy(),
+        # Only for the injury report on the dashboard. No model uses these two.
+        home_missing_change=inputs["home_missing_change"].to_numpy(),
+        away_missing_change=inputs["away_missing_change"].to_numpy(),
         **{
             name: games_rated[name].tail(count).to_numpy()
             for name in ["off_epa_gap", "def_epa_gap", "rest_gap"]

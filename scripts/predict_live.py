@@ -25,7 +25,7 @@ import pandas as pd
 from nflreadpy.config import update_config
 
 from src.data import clean_games
-from src.details import DETAILS, build_details, save_details
+from src.details import DETAILS, build_details, read_details, save_details
 from src.inputs import load_plays
 from src.live import (
     FINAL_STATUSES,
@@ -98,11 +98,16 @@ def load_schedule():
     return games.assign(spread_line=games["game_id"].map(spreads)), updated
 
 
-def save_data_check(checked, injury_updated, path=DATA_CHECK):
-    times = {
-        "data_checked_at_utc": format_utc(checked),
+def source_times(injury_updated, roster_updated):
+    """When nflverse last updated the two files that say who is out."""
+    return {
         "injury_updated_at_utc": format_utc(injury_updated),
+        "roster_updated_at_utc": format_utc(roster_updated),
     }
+
+
+def save_data_check(checked, sources, path=DATA_CHECK):
+    times = {"data_checked_at_utc": format_utc(checked), **sources}
     path.write_text(json.dumps(times) + "\n")
 
 
@@ -189,7 +194,7 @@ def save_reasons(week, predictions, rows, *data):
     everything was saved.
     """
     try:
-        details, left_out = build_details(predictions, rows, *data)
+        details, left_out = build_details(predictions, rows, *data, earlier=read_details())
         save_details(details)
         commit_and_push(f"Save the reasons for week {week}", log=DETAILS)
         print(f"Reasons saved for {len(details)} of {len(rows)} predictions.")
@@ -328,10 +333,12 @@ def run(dry_run, auto=False):
     depth = standard_team_codes(depth.to_pandas())
     check_age("depth chart", pd.Timestamp(depth["dt"].max()), now)
     roster = nfl.load_rosters_weekly([season])
-    check_age("roster", updated_at(roster), now)
+    roster_updated = updated_at(roster)
+    check_age("roster", roster_updated, now)
+    sources = source_times(injury_updated, roster_updated)
     roster = standard_team_codes(roster.to_pandas())
     if not dry_run:
-        save_data_check(utc_now(), injury_updated)
+        save_data_check(utc_now(), sources)
     week_roster = roster[roster["week"] == week]
     check_rosters_are_out(week_games, upcoming, week_roster, now)
 
@@ -409,11 +416,13 @@ def run(dry_run, auto=False):
     )
     print(f"\nHome win probabilities, week {week}:")
     print(shown.to_string(index=False))
-    reason_data = (finished, snaps, statuses, injuries, roster, settings)
+    reason_data = (finished, snaps, statuses, injuries, roster, settings, sources)
     if dry_run:
         rows = predictions.assign(logged_at_utc=format_utc(utc_now()))
         try:
-            found, _ = build_details(predictions, rows, *reason_data)
+            found, _ = build_details(
+                predictions, rows, *reason_data, earlier=read_details()
+            )
             print(f"\nReasons worked out for {len(found)} of {len(rows)} games.")
         except Exception as error:  # the predictions don't depend on these
             problems.append(f"The reasons failed ({type(error).__name__}: {error}).")
