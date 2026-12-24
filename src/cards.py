@@ -21,8 +21,9 @@ MOST_NAMES = 2  # newly out players named per team on the closed card
 LIGHT, DARK = "#ffffff", "#1b1e25"  # the card's background in each mode
 
 
-def points(count):
-    return f"{count} point" if count == 1 else f"{count} points"
+def percentage_points(count):
+    """Never just "points", which could be read as points in the game."""
+    return f"{count} percentage point{'' if count == 1 else 's'}"
 
 
 def draw_market(pick):
@@ -112,7 +113,7 @@ def draw_lean(gaps, backtest):
         return section(
             "Strongest lean", '<p class="headline">No clear lean</p>',
             '<p class="note">Our numbers are close to the market’s: under 2 points on the '
-            "spread and total, and under 5 points of win chance.</p>",
+            "spread and total, and under 5 percentage points of win chance.</p>",
         )  # fmt: skip
     record = find_record(lean, backtest)
     proven = beats_break_even(record)
@@ -154,7 +155,8 @@ def draw_gaps(gaps):
 def draw_why(pick):
     if pick.reasons:
         reasons = "".join(
-            f"<li>{escape(text)} (adds about {points(size)})</li>" for size, text in pick.reasons
+            f"<li>{escape(text)} (adds about {percentage_points(size)} to the win chance)</li>"
+            for size, text in pick.reasons
         )
         reasons = f"<ul>{reasons}</ul>"
     else:
@@ -168,7 +170,9 @@ def draw_caution(pick, extra):
     lines = []
     if pick.against:
         size, text = pick.against
-        lines.append(f"{escape(text)} (takes away about {points(-size)}).")
+        lines.append(
+            f"{escape(text)} (takes about {percentage_points(-size)} off the win chance)."
+        )
     if pick.disagrees:
         lines.append(f"The betting market favors the {escape(pick.favorite.nick)}.")
     for side in [pick.away, pick.home]:

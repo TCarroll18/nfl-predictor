@@ -1,5 +1,7 @@
 """Tests for the game breakdown. They use made-up games."""
 
+import re
+
 import pandas as pd
 import pytest
 
@@ -72,6 +74,14 @@ def test_missing_numbers_are_left_out():
     assert "Total" not in [g.what for g in find_gaps(borrowed)]
     nothing = make_picks(make_row(home_moneyline=None, away_moneyline=None))[0]
     assert find_gaps(nothing) == [] and "no market line to compare" in draw_card(nothing)
+
+
+def test_effects_on_the_win_chance_are_never_just_points():
+    saved = {"logged_at_utc": BEFORE, "log_odds_parts": PARTS, "missing": {}}
+    card = draw_card(make_picks(make_row(), details={"g1": saved})[0])
+    assert re.search(r"\(adds about \d+ percentage points? to the win chance\)", card)
+    assert re.search(r"\(takes about \d+ percentage points? off the win chance\)", card)
+    assert not re.search(r"about \d+ points", card)
 
 
 # --- Whether it is proven ---

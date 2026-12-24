@@ -89,7 +89,7 @@ def find_gaps(pick):
         higher = pick.pick if ours > market else pick.other
         gaps.append(
             Gap("Win chance", f"{ours:.1%}", f"{market:.1%}", size,
-                f"we give the {higher.nick} {size:.1f} points more than the market does")
+                f"we give the {higher.nick} {size:.1f} percentage points more than the market does")
         )  # fmt: skip
     lines = pick.forecast
     if lines is None:
