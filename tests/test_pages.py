@@ -1,6 +1,7 @@
 """Tests for the dashboard pages. Live results use made-up scores."""
 
 import json
+import shutil
 
 import nflreadpy as nfl
 import pandas as pd
@@ -17,7 +18,7 @@ from src.style import Html, draw_table
 from tests.test_picks import make_picks, make_row
 from views import common
 
-PAGES = ["picks", "track_record", "ratings", "how_it_works"]
+PAGES = ["picks", "player_props", "track_record", "ratings", "how_it_works"]
 NO_SCORES = pl.DataFrame(
     {"game_id": ["x"], "home_score": [None], "away_score": [None],
      "spread_line": [None], "total_line": [None]},
@@ -244,3 +245,60 @@ def test_picks_page_shows_one_status_instead_of_last_updated(monkeypatch):
     text = page_text(app)
     assert text.count("Injuries and QBs last checked") == 1
     assert "Last updated" not in text and not app.caption
+
+
+# --- Player props ---
+
+
+@pytest.fixture
+def props_folder(tmp_path, monkeypatch):
+    """A copy of the saved files, with made-up projections for one logged game."""
+    for name in ["outputs", "predictions", ".github"]:
+        shutil.copytree(common.FOLDER / name, tmp_path / name)
+    game = common.load_log().iloc[0]
+    row = {
+        "logged_at_utc": "2026-12-23T20:00:00Z", "kickoff_utc": game["kickoff_utc"],
+        "season": game["season"], "week": game["week"], "game_id": game["game_id"],
+        "team": game["home_team"], "opponent": game["away_team"], "player_id": "p1",
+        "player": "Al <Run>", "position": "RB", "market": "rushing_yards", "group": "main",
+        "status": "active", "projection": 71.4, "last8_average": 64.2, "opponent_gap": -0.08,
+        "teammates_out": False, "questionable": False, "wind_knots": 0.0,
+    }  # fmt: skip
+    pd.DataFrame([row]).to_csv(tmp_path / "predictions/props_log.csv", index=False)
+    line = {"saved_at_utc": "2026-12-23T21:00:00Z", "kickoff_utc": game["kickoff_utc"],
+            "game_id": game["game_id"], "player_id": "p1", "market": "rushing_yards",
+            "book": "a", "line": 68.5, "matched": True}  # fmt: skip
+    monkeypatch.setattr(common, "FOLDER", tmp_path)
+    monkeypatch.setattr(common, "load_prop_lines", lambda: pd.DataFrame([line]))
+    return tmp_path
+
+
+def test_player_props_show_our_number_and_the_line(props_folder, monkeypatch):
+    text = page_text(open_page("player_props", monkeypatch))
+    for words in ["Al &lt;Run&gt;", ">71<", ">64<", "68.5", "allow fewer yards per run"]:
+        assert words in text, words
+    for words in ["recommend", "over 68.5", "% chance"]:
+        assert words not in text.lower()
+    assert "show a chance of going over yet" in text
+
+
+def test_player_props_work_without_lines(props_folder, monkeypatch):
+    monkeypatch.setattr(common, "load_prop_lines", lambda: None)
+    app = open_page("player_props", monkeypatch)
+    assert "aren’t available right now" in app.info[0].value
+    assert ">71<" in page_text(app) and "68.5" not in page_text(app)
+
+
+def test_player_props_work_before_the_first_run(props_folder, monkeypatch):
+    (props_folder / "predictions/props_log.csv").unlink()
+    assert "No projections yet" in page_text(open_page("player_props", monkeypatch))
+
+
+def test_failed_markets_are_left_off_and_named(props_folder, monkeypatch):
+    path = props_folder / "outputs/stage10_models.json"
+    models = json.loads(path.read_text())
+    del models["with_lines"]["passing_yards"]
+    path.write_text(json.dumps(models | {"failed": ["passing_yards"]}))
+    app = open_page("player_props", monkeypatch)
+    assert "<strong>Left out:</strong> QB passing yards" in page_text(app)
+    assert "QB passing yards" not in app.segmented_control[0].options

@@ -9,6 +9,11 @@ a leak, a fix would change a rule or an existing model, or a test on 2023–2026
 GitHub dry run of the branch pass. Dry run `main` after merging, and revert the merge if it
 fails. Print counts only: never a key, line or price.
 
+**Exception (owner's decision, December 23, 2026):** revert a merge only if the failure comes
+from our code, not from an outside website being down. Check the failed step's log to tell
+which, then repeat the dry run. This was first used for pull requests 23 and 24, when the
+weather site refused connections and every other step passed.
+
 ## Phases
 
 | Phase | Status |
@@ -18,7 +23,7 @@ fails. Print counts only: never a key, line or price.
 | C. Matchups | Done: 0 of 20 tests passed, so nothing was kept |
 | D. Chance of going over | Tuned and frozen. Not shown until tested on real lines |
 | E. Player-based game total | Frozen as a challenger. It ties the stage 8 total |
-| App: Player props page | Not started |
+| App: Player props page | Built. Live logging is in the `props` job |
 
 ## Decisions
 
@@ -96,6 +101,20 @@ of the time. Real lines are harder than practice lines, so expect less from the 
 Average miss on 2018-2022: players 10.97, stage 8 10.97, average of all earlier seasons
 11.23, last 267 games 11.21, market 10.60. The gain over stage 8 is -0.001 points (95% range
 -0.153 to +0.158). The stage 8 total stays the default. Frozen in `outputs/stage10_total.json`.
+
+## Next step: the one-time test on 2023-2026
+
+**Ask the owner first.** Nothing from 2023 on has been scored. The test needs:
+
+- the $59 Odds API plan for one month, for about 1,080 games of past lines (41 credits each,
+  roughly 44,000). `MOST_CREDITS` in `src/prop_lines.py` counts all credits used that month,
+  so live saves would stop unless the cap is handled first.
+- each past line taken at the time the live run would have saved it
+- to compare projections with the last-8 figures and the line, check the chances, compare our
+  side with the break-even rate at the saved prices, and test the player-based total
+
+The injury data for 2025 and 2026 doesn't say when it was posted. Nothing is changed because
+of the test.
 
 ## Waiting on the owner (not blocking)
 
