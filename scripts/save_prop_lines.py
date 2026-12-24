@@ -20,6 +20,7 @@ from nflreadpy.config import update_config
 from scripts.predict_live import (
     check_log_is_untouched,
     commit_and_push,
+    git,
     show_on_github,
     utc_now,
 )
@@ -117,11 +118,22 @@ def collect(games, key, roster, team_names):
     return pd.DataFrame(rows), problems
 
 
+def has_private_repo():
+    """A refused download leaves an empty repo behind, so look for a commit."""
+    if not (FOLDER / ".git").exists():
+        return False
+    try:
+        git("rev-parse", "--verify", "HEAD", folder=FOLDER)
+    except RuntimeError:
+        return False
+    return True
+
+
 def run(dry_run):
     key = os.environ.get("ODDS_API_KEY")
     if not key:
         raise LiveDataError("ODDS_API_KEY isn't set")
-    has_copy = (FOLDER / ".git").exists()
+    has_copy = has_private_repo()
     if not has_copy and not dry_run:  # checked first, so no credits are wasted
         raise LiveDataError(NO_COPY)
     update_config(cache_mode="off")
