@@ -115,18 +115,22 @@ class Prop:
 # --- Lines ------------------------------------------------------------------
 
 
+def last_saved_lines(lines):
+    """Keep each game's last lines saved before kickoff, for players we could match."""
+    saved = pd.to_datetime(lines["saved_at_utc"], utc=True)
+    lines = lines[(saved < pd.to_datetime(lines["kickoff_utc"], utc=True)) & lines["matched"]]
+    newest = lines.groupby("game_id")["saved_at_utc"].transform("max")
+    return lines[lines["saved_at_utc"] == newest]
+
+
 def most_common_lines(lines):
     """Return {(game, player, market): (line, how many books have it, when it was saved)}.
 
     Only the last lines saved before kickoff count. If two are equally common, take
     the one nearer the middle of all the books.
     """
-    saved = pd.to_datetime(lines["saved_at_utc"], utc=True)
-    lines = lines[(saved < pd.to_datetime(lines["kickoff_utc"], utc=True)) & lines["matched"]]
-    newest = lines.groupby("game_id")["saved_at_utc"].transform("max")
-    lines = lines[lines["saved_at_utc"] == newest]
     result = {}
-    for key, group in lines.groupby(["game_id", "player_id", "market"]):
+    for key, group in last_saved_lines(lines).groupby(["game_id", "player_id", "market"]):
         counts = group.groupby("line")["book"].nunique()
         middle = group["line"].median()
         best = min(counts.index, key=lambda line: (-counts[line], abs(line - middle), line))

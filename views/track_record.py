@@ -4,6 +4,11 @@ import pandas as pd
 import streamlit as st
 
 from src.lines import TOO_FEW, find_share, list_live_games, summarize
+from src.live_props import PROPS_LOG
+from src.prop_cards import MARKET_NAMES
+from src.prop_reasons import CUTOFFS, DETAILS
+from src.prop_record import RESULTS, grade_props, summarize_props
+from src.prop_record_cards import draw_expanded, draw_games, draw_summary
 from src.record import (
     count_by_label,
     count_live,
@@ -24,10 +29,44 @@ from views.common import (
     FOLDER,
     load_finished_or_warn,
     load_log,
+    load_prop_lines,
     load_score_log,
+    read_csv,
     read_json,
     show_last_updated,
 )
+
+
+def show_player_props():
+    """Grade the player projections of finished games, one stat at a time."""
+    results = read_json(RESULTS)
+    lines = load_prop_lines() if results else None
+    rows = None
+    if results:
+        rows = grade_props(read_csv(PROPS_LOG), results, lines, read_json(DETAILS), read_json(CUTOFFS))
+    if rows is None or rows.empty:
+        st.html(
+            draw_panel(
+                '<p class="big">No player results yet</p><p>Games from December 24, 2026 on '
+                "are graded once their stats and snap counts are out, usually the next day.</p>"
+            )
+        )
+        return
+    market = st.segmented_control(
+        "Player stat", list(read_json("outputs/stage10_models.json")["with_lines"]),
+        default="rushing_yards", format_func=MARKET_NAMES.get, required=True, wrap=True,
+    )  # fmt: skip
+    if lines is None:
+        st.info(
+            "Sportsbook lines aren’t available right now, so only projections and results are shown."
+        )
+        st.html(draw_games(rows, market, teams, has_lines=False))
+        return
+    summary = summarize_props(rows, market)
+    for part in [draw_summary(summary, market), draw_expanded(summary, market),
+                 draw_games(rows, market, teams)]:  # fmt: skip
+        st.html(part)
+
 
 log = load_log()
 teams = read_json("outputs/teams.json")
@@ -66,6 +105,14 @@ else:
     st.html(draw_against_market(total))
     st.subheader("Every finished game")
     st.html(draw_finished(finished, games))
+
+# --- Live player props ---
+
+st.subheader("Live: player props")
+try:
+    show_player_props()
+except Exception:  # whatever went wrong, the other results still show
+    st.info("Player results aren’t available right now.")
 
 # --- Backtest on past seasons ---
 

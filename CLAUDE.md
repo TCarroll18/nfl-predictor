@@ -10,7 +10,7 @@ learn and to show employers, so I need to be able to explain every part of it.
 - After each change, explain what it does and why in plain language.
 - Prefer simple, readable code over clever code.
 - Don't commit or push unless I ask. The GitHub workflow may commit and push its own
-  prediction, reason, rating, score, last-run, forecast and signal files.
+  prediction, reason, rating, score, last-run, forecast, signal and player result files.
 
 ## Setup
 - macOS, Python virtual environment in `.venv`
@@ -86,9 +86,21 @@ learn and to show employers, so I need to be able to explain every part of it.
   which never use it. It may use our saved wind forecasts and our own spread and total,
   an exception to the rule that forecasts aren't used in models. Prop lines and prices
   are a benchmark, never an input.
-- Every stage 10 choice uses seasons before 2023. Its test on 2023 and later runs once,
-  after everything is frozen, committed and approved. Until then no projection for 2023
-  or later is scored, including live ones.
+- Every stage 10 choice uses seasons before 2023. Its one-time test on 2023–2026 stays on
+  hold and only covers games through December 21, 2026. It runs once, after everything is
+  frozen, committed and approved.
+- Live player projections are graded for games from December 24, 2026 on, Eastern time. Never
+  use live results to change the frozen models.
+- Grading uses the last projection logged and the last line saved before kickoff. It covers
+  our average miss beside the last-8 average and the line, on the same players, and how often
+  the result landed on our side. Players who didn't play and players with no line are left
+  out, pushes are counted separately, and the expanded role group is shown separately.
+- Player prop gaps are Small, Medium or Large, before rounding, and Medium includes both ends:
+  5 to 10 yards for rushing and receiving, 0.4 to 0.8 for receptions, 12 to 24 for passing
+  yards. Strong plus counts as Plus, and Strong minus as Minus.
+- Break-even for props is the average over the books with that line, at the saved prices.
+  Ranges draw whole games and are never narrower than the usual one. Under 100 decided results
+  is "Too early to judge".
 - A stage 10 market passes only if, on 2018–2022, its average miss is lower than both the
   average and the median of the player's last 8 games. Against each, it must win at least
   4 of 5 seasons, with a 95% bootstrap range for its gain that excludes zero. The bootstrap

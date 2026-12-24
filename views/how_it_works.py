@@ -237,7 +237,8 @@ st.html(
         "game script and wind, in a fixed order, so the numbers add up to the projection. "
         "Neither changes a projection or a pick, and the labels haven’t been tested on their "
         "own.</p>"
-        "<p>None of this has been tested on 2023 to 2026, or against real prop lines. For past "
+        "<p>None of this has been tested on 2023 to 2026. Live projections are graded against real "
+        "prop lines on the Track record page, from December 24, 2026 on. For past "
         "quarterbacks, the test used the one who really started, so live results may be a little "
         "worse.</p>",
     )

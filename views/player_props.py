@@ -28,7 +28,8 @@ HOW_TO_READ = """<details class="guide"><summary>How to read this</summary>
 <strong>Last 8</strong> is his average over his last 8 games. <strong>Line</strong> is the most
 common sportsbook line, saved before kickoff.</p>
 <p>On 2018 to 2022 these projections were closer than a player’s recent average. They haven’t been
-tested on 2023 to 2026 or against real lines, so we don’t show a chance of going over yet.</p>
+tested on 2023 to 2026, so we don’t show a chance of going over yet. The Track record page grades
+them against real lines, from December 24, 2026 on.</p>
 <p><strong>The matchup label</strong> shows how much the opponent moves a projection, next to an
 average defense. On 2018 to 2022, the top 10% were Strong plus and the next 15% Plus. Minus works
 the same way. These effects are small: a rushing projection usually misses by about 27 yards. The
@@ -48,7 +49,7 @@ markets = {name: MARKET_NAMES[name] for name in models["with_lines"]}
 
 st.title("Player props")
 show_last_updated()
-st.write("Our projections, not yet tested on real sportsbook lines. This isn’t betting advice.")
+st.write("Our projections, not yet proven against real sportsbook lines. This isn’t betting advice.")
 st.html(draw_panel(HOW_TO_READ))
 if models["failed"]:
     names = ", ".join(MARKET_NAMES[name] for name in models["failed"])

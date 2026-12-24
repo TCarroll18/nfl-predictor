@@ -93,7 +93,7 @@ moves, so the first row has the early line. The last row before kickoff counts. 
 each game, the final lines are saved in `predictions/signal_final_lines.csv`.
 
 **Player props** come after all of that, in a second job that can't affect the first. If
-it fails, the picks are still logged. It does two things:
+it fails, the picks are still logged. It does three things:
 
 - **Saves prop lines** from [The Odds API](https://the-odds-api.com) in a private repo,
   because its terms ban sharing the data as raw files. It needs two Actions secrets:
@@ -111,9 +111,12 @@ it fails, the picks are still logged. It does two things:
   injuries, game script, opponent and wind) is saved after that, in
   `predictions/props_details.json`, for the matchup labels. The labels don't change a
   projection or a pick.
+- **Saves player results,** from public stats, in `predictions/prop_results.json`. They are
+  saved again on every run, so late stat corrections count. The Track record page compares them
+  with the projections and lines when someone opens it, so no line is ever saved here.
 
 For the website to show lines, Streamlit's secrets need `PROPS_READ_TOKEN`, a token that can
-only read the private repo. Without it, the page shows projections only.
+only read the private repo. Without it, the pages show projections and results only.
 
 **The picks page shows the next update time,** read from the workflow file. To change
 the times, edit only that file. "Update running late" means no run has finished
@@ -184,8 +187,8 @@ ones, all four beat a player's last 8 games in 5 of 5 seasons:
 - **No matchup idea helped.** Five ideas were tested in four markets, and
   [none of the 20 tests passed](outputs/stage10_matchups.md).
 - **The game total built from players ties the main one:** both miss by 10.97 points.
-- **Not tested yet on 2023–2026 or against real prop lines,** so no chance of going over a
-  line is shown.
+- **Not tested yet on 2023–2026,** so no chance of going over a line is shown. Games from
+  December 24, 2026 on are graded against real prop lines on the Track record page.
 
 Progress and decisions are in [outputs/stage10_progress.md](outputs/stage10_progress.md).
 `python -m scripts.check_live_props` checks that the live code matches the tested code.
