@@ -62,6 +62,30 @@ All five ideas were dropped in all four markets: [stage10_matchups.md](stage10_m
 Tests with planted effects show that the code does find real ones. The closest was yards
 allowed to RBs, which won 4 of 5 seasons, but its range included zero.
 
+**Two leaks were found after merging, and fixed.** Both were in inputs to ideas that had
+been dropped, so nothing live used them.
+
+- **Coaches:** a coach we hadn't seen started from an average that could include games on the
+  same day. It now uses the average from the start of the day.
+- **Styles:** a game with no close plays got the average passing rate of every season through
+  2022. It now uses earlier days only.
+
+| Gain in average miss | Before | After |
+|---|---|---|
+| Coaches, RB rushing yards | -0.0849 | -0.0850 |
+| Coaches, WR/TE receiving yards | +0.0055 | +0.0055 |
+| Coaches, WR/TE receptions | +0.0005 | +0.0005 |
+| Coaches, QB passing yards | -0.1749 | -0.1706 |
+| Styles, RB rushing yards | -0.0463 | -0.0442 |
+| Styles, WR/TE receiving yards | -0.0667 | -0.0680 |
+| Styles, WR/TE receptions | -0.0039 | -0.0039 |
+| Styles, QB passing yards | -0.1787 | -0.1787 |
+
+The other three ideas didn't change, and all 20 decisions are the same: dropped. The frozen
+projections use neither input, and refitting them gave the same numbers, apart from rounding
+in the 14th digit. Every other running average was checked by scrambling all results from a
+given day on, for 4 days: no player row or team rating from that day or before changed.
+
 The projections are frozen in `outputs/stage10_models.json`, trained on 2017-2022.
 
 ## Phase D results

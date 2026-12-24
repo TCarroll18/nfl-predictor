@@ -11,6 +11,7 @@ from src.prop_matchups import (
     add_inputs_for_market,
     apply_corrections,
     describe_coaches,
+    fill_blanks,
     find_corrections,
     find_style_groups,
     fit_style_groups,
@@ -100,6 +101,7 @@ def coach_games():
             "season": [2018, 2018, 2019],
             "home_team": ["A", "A", "B"],
             "away_team": ["B", "B", "A"],
+            "kickoff": pd.to_datetime(["2018-09-09 13:00", "2018-09-16 13:00", "2019-09-08 13:00"]),
         }
     )
 
@@ -117,6 +119,40 @@ def test_habits_follow_a_coach_and_a_new_coach_is_noticed():
     assert found["g3", "B"]["coach_pass_rate"] > found["g2", "A"]["coach_pass_rate"]
     assert found["g3", "B"]["new_coach"] == 1 and found["g3", "A"]["new_coach"] == 1
     assert found["g2", "A"]["new_coach"] == 0  # the first season seen can't tell
+
+
+def one_day(kickoffs):
+    """Games between different teams, each with its own new coaches."""
+    count = len(kickoffs)
+    games = pd.DataFrame(
+        {"game_id": [f"g{n}" for n in range(count)], "season": 2018,
+         "home_team": [f"H{n}" for n in range(count)], "away_team": [f"A{n}" for n in range(count)],
+         "kickoff": pd.to_datetime(kickoffs)}
+    )  # fmt: skip
+    keys = [(g.game_id, t) for g in games.itertuples() for t in (g.home_team, g.away_team)]
+    summary = pd.DataFrame(keys, columns=["game_id", "team"]).assign(
+        off_pass_rate=0.5, off_throw_depth=8.0, off_pressure=0.2, off_plays=60.0
+    )
+    return games, {key: f"Coach {key}" for key in keys}, summary
+
+
+SAME_DAY = ["2018-09-09 13:00", "2018-09-09 13:00", "2018-09-09 16:25", "2018-09-10 20:15"]
+
+
+@pytest.mark.parametrize("changed", [0, 1, 2])
+def test_a_new_coach_starts_the_same_whatever_happens_that_day(changed):
+    games, who, summary = one_day(SAME_DAY)
+    other = summary.copy()
+    other.loc[other["game_id"] == f"g{changed}", ["off_pass_rate", "off_plays"]] = [0.9, 90.0]
+    backs = {(f"g{changed}", f"H{changed}"): 1.0}
+    before = describe_coaches(games, who, summary, {})
+    after = describe_coaches(games, who, other, backs)
+    for key in before:
+        if key[0] != "g3":  # every game that day
+            assert before[key] == after[key]
+        else:  # the next day may use it
+            assert all(before[key][k] != after[key][k] for k in ["coach_pass_rate", "coach_plays"])
+            assert before[key]["coach_lead_share"] != after[key]["coach_lead_share"]
 
 
 def test_coaches_use_one_code_per_franchise():
@@ -159,6 +195,25 @@ def test_style_only_counts_choices_in_close_games():
     game = summarize_style(plays).iloc[0]
     assert game["off_pass_rate"] == 0.5 and game["off_throw_depth"] == 15
     assert game["off_pressure"] == pytest.approx(2 / 3) and game["off_plays"] == 4
+
+
+def test_a_game_without_close_plays_stays_blank_until_filled():
+    play = {"game_id": "g", "posteam": "A", "defteam": "B", "two_point_attempt": 0, "down": 1,
+            "qtr": 1, "wp": 0.01, "air_yards": 5.0, "sack": 0, "qb_hit": 0, "pass": 1, "rush": 0}  # fmt: skip
+    assert np.isnan(summarize_style(pd.DataFrame([play])).iloc[0]["off_pass_rate"])
+
+
+def test_a_blank_is_filled_from_earlier_days_only():
+    games, _, summary = one_day(["2018-09-02 13:00", *SAME_DAY])
+    rate = summary.set_index("game_id")["off_pass_rate"]
+    rate["g0"], rate["g1"], rate["g3"], rate["g4"] = 0.7, 0.1, 0.2, 0.3
+    rate["g2"] = np.nan  # g1 is at the same time, g3 later that day, and g4 the next day
+    summary["off_pass_rate"] = rate.to_numpy()
+    filled = fill_blanks(summary, games).set_index("game_id")["off_pass_rate"]
+    assert filled["g2"].tolist() == pytest.approx([0.7, 0.7])
+    assert filled.drop("g2").equals(rate.drop("g2"))
+    summary.loc[summary["game_id"] == "g0", "off_pass_rate"] = np.nan  # the very first day
+    assert fill_blanks(summary, games)["off_pass_rate"].iloc[0] == 0.5
 
 
 def test_style_groups_separate_different_defenses():

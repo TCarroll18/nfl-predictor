@@ -253,3 +253,20 @@ def test_workflow_safeguards():
     assert [name for name in names if name in order] == order
     commands = " ".join(step.get("run", "") for step in job["steps"])
     assert "--force" not in commands and "|| true" not in commands
+
+
+def test_a_weather_failure_cannot_block_anything_else():
+    jobs = yaml.safe_load(Path(".github/workflows/update.yml").read_text())["jobs"]
+    steps = jobs["update"]["steps"]
+    weather = next(n for n, step in enumerate(steps) if "save_forecasts" in step.get("run", ""))
+    # Picks (with their margins and totals) and final results are pushed before it starts.
+    earlier = " ".join(step.get("run", "") for step in steps[:weather])
+    for command in ["predict_live", "save_final_scores", "save_last_run", "git push origin HEAD:main"]:
+        assert command in earlier
+    # Whatever comes after it runs even if it fails, and it can't use up the job's time.
+    assert all("!cancelled()" in step["if"] for step in steps[weather + 1 :])
+    assert steps[weather]["timeout-minutes"] <= 5 < jobs["update"]["timeout-minutes"]
+    # Prop lines are in a second job that starts even if the first one failed.
+    assert "!cancelled()" in jobs["props"]["if"]
+    lines = next(s for s in jobs["props"]["steps"] if "save_prop_lines" in s.get("run", ""))
+    assert "!cancelled()" in lines["if"]

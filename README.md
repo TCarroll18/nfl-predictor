@@ -60,8 +60,10 @@ website only change after a run with no problems.
 
 **Wind forecasts** for outdoor games in the next 36 hours are saved last, in
 `predictions/forecast_log.csv`. They come from Iowa State University's free archive of
-National Weather Service forecasts. No model uses them. If this step fails, the run
-shows as failed, but the picks and the website aren't affected.
+National Weather Service forecasts. The win, margin and total models don't use them. If
+the weather site is down, the run tries again three times, then leaves the forecast out and
+shows a warning. It only shows as failed once a game has gone 24 hours without a forecast.
+Either way, the picks, scores, final results and prop lines aren't affected.
 
 **Tracked signals** are logged after that, in `predictions/signal_log.csv`: four ideas
 about where the betting market might be off, defined in
