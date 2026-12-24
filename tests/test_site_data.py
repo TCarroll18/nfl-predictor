@@ -117,6 +117,26 @@ def test_a_broken_download_counts_as_down(github, monkeypatch):
     assert Store().get(NOW) == (None, True)
 
 
+@pytest.mark.parametrize("status", [403, 429, 500])
+def test_a_refusal_keeps_the_last_download_or_the_local_copies(status, github, monkeypatch):
+    refusal = requests.Response()
+    refusal.status_code = status
+    store = Store()
+    first, _ = store.get(NOW)
+    monkeypatch.setattr(site_data.requests, "get", lambda *a, **k: refusal)
+    assert store.get(NOW + REFRESH) == (first, True)  # True shows the warning
+    assert Store().get(NOW) == (None, True)  # no download yet: the local copies
+
+
+def test_the_check_never_uses_githubs_api(github):
+    """The API allows only 60 requests an hour, shared by every app at the same address."""
+    store = Store()
+    store.get(NOW)
+    store.get(NOW + REFRESH)
+    assert len(github.requests) == 2
+    assert all(url.startswith("https://codeload.github.com/") for url, _, _ in github.requests)
+
+
 # --- Is an update in progress? ---
 
 RUN = {"finished_at_utc": "2026-12-24T15:00:00Z"}
