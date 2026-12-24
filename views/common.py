@@ -14,6 +14,7 @@ from src.breakdown import collect_extras
 from src.lines import find_finished
 from src.live_props import PROPS_LOG
 from src.live_scores import SCORE_LOG, scores_that_count
+from src.live_totals import TOTAL_LOG, use_totals
 from src.prop_cards import draw_key_matchups, key_matchups
 from src.prop_reasons import CUTOFFS, DETAILS
 from src.site_data import DATA, Store
@@ -74,7 +75,15 @@ def load_score_log():
 
 def load_forecasts():
     """The margin, total and score that count for each game."""
-    return scores_that_count(load_score_log())
+    return use_totals(scores_that_count(load_score_log()), load_total_log())
+
+
+def load_total_log():
+    """The newer totals, or None if there are none yet or the file is damaged."""
+    try:
+        return read_csv(TOTAL_LOG)
+    except ValueError:
+        return None
 
 
 @st.cache_data(ttl="10m", show_spinner="Checking for final scores...")

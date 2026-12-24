@@ -80,12 +80,18 @@ website only change after a run with no problems.
 
 **Wind forecasts** for outdoor games in the next 36 hours are saved last, in
 `predictions/forecast_log.csv`. They come from Iowa State University's free archive of
-National Weather Service forecasts. The win, margin and total models don't use them. If
+National Weather Service forecasts. The win and margin models don't use them. If
 the weather site is down, the run tries again three times, then leaves the forecast out and
 shows a warning. It only shows as failed once a game has gone 24 hours without a forecast.
 Either way, the picks, scores, final results and prop lines aren't affected.
 
-**Tracked signals** are logged after that, in `predictions/signal_log.csv`: four ideas
+**The total we show** is logged after the signals, in `predictions/total_log.csv`. It is the
+stage 8 total from `predictions/score_log.csv`, adjusted for forecast wind, forecast rain
+(`predictions/rain_log.csv`) and QB changes. On 2018–2022 it cut the average miss from 10.97 to
+10.83 points: [outputs/stage12_report.md](outputs/stage12_report.md). If this step fails, the
+picks aren't affected, and the site keeps the last total.
+
+**Tracked signals** are logged after the wind forecasts, in `predictions/signal_log.csv`: four ideas
 about where the betting market might be off, defined in
 [outputs/stage9_definitions.md](outputs/stage9_definitions.md). They are separate from
 the models and aren't advice. A row is added when a signal turns on or off, or its line

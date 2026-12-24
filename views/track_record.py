@@ -5,6 +5,7 @@ import streamlit as st
 
 from src.lines import TOO_FEW, find_share, list_live_games, summarize
 from src.live_props import PROPS_LOG
+from src.live_totals import started_on
 from src.prop_cards import MARKET_NAMES
 from src.prop_reasons import CUTOFFS, DETAILS
 from src.prop_record import RESULTS, grade_props, summarize_props
@@ -31,6 +32,7 @@ from views.common import (
     load_log,
     load_prop_lines,
     load_score_log,
+    load_total_log,
     read_csv,
     read_json,
     show_last_updated,
@@ -93,7 +95,8 @@ if not finished:
         )
     )
 else:
-    games = list_live_games(log, load_score_log(), scores, final_lines)
+    total_log = load_total_log()
+    games = list_live_games(log, load_score_log(), scores, final_lines, total_log)
     spread, total = [summarize(games[games["what"] == what]) for what in ["spread", "total"]]
     live = count_live(finished)
     st.html(draw_summaries(live["right"], live["games"] - live["right"], spread, total))
@@ -102,6 +105,12 @@ else:
     st.subheader("Live: spread")
     st.html(draw_against_market(spread))
     st.subheader("Live: total")
+    since = started_on(total_log)
+    if since is not None:
+        st.caption(
+            f"Since {since:%B} {since.day}, {since.year}, our total accounts for forecast wind, "
+            "forecast rain and quarterback changes. Earlier games count with the total we showed then."
+        )
     st.html(draw_against_market(total))
     st.subheader("Every finished game")
     st.html(draw_finished(finished, games))
@@ -155,6 +164,7 @@ if backtest:
     st.subheader("Backtest: spread")
     st.html(draw_against_market(backtest["spread"], is_live=False))
     st.subheader("Backtest: total")
+    st.caption("This tested our earlier total, which didn’t account for weather or QB changes.")
     st.html(draw_against_market(backtest["total"], is_live=False))
 
 st.subheader("Does more confident mean more often right?")

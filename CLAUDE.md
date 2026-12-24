@@ -149,8 +149,12 @@ learn and to show employers, so I need to be able to explain every part of it.
   rainy or windy games. Show one total, never two. The winner and spread never change because
   of it, and the player projections keep using the stage 8 total.
 - The Track record page keeps one live total record, with the date any new total took over.
-- Rain is added to a stage 10 stat only if it passes stage 10's rule for a new idea. That
-  frozen projection may then be updated, with the date noted on the Track record page.
+- Stage 12's total passed on 2018–2022 and is frozen in `outputs/stage12_total.json`. The Track
+  record page counts the last total logged before kickoff, with the line saved with it.
+- A card says what moved the total in one short line: weather when it lowers the total by a
+  point or more, and a QB change of a point or more only when a team has a new starter.
+- Rain isn't used in any player projection. It passed only for receiving yards, where the
+  owner left it out: the gain was too small to justify changing a frozen projection.
 - Don't score 2023–2026 again until the final model is chosen, after the model
   comparison stage (stage 5).
 

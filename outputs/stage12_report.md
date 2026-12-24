@@ -34,7 +34,7 @@ Weights are the ones learned on 2006-2022. Moves are the ones each season would 
 | Stat | Gain (95% range) | Seasons won | Result |
 |---|---|---|---|
 | RB rushing yards | -0.006 (-0.030 to +0.020) | 2 of 5 | Dropped |
-| WR/TE receiving yards | +0.033 (+0.010 to +0.057) | 5 of 5 | **Kept** |
+| WR/TE receiving yards | +0.033 (+0.010 to +0.057) | 5 of 5 | Passed, but not used |
 | WR/TE receptions | +0.001 (-0.001 to +0.002) | 3 of 5 | Dropped |
 | QB passing yards | +0.017 (-0.140 to +0.168) | 2 of 5 | Dropped |
 
@@ -49,10 +49,21 @@ The receiving gain is tiny: the average miss goes from 26.95 to 26.92 yards. In 
 
 To repeat: `python -m scripts.compare_stage12` and `python -m scripts.compare_prop_rain`.
 
-## Where this stopped
+## Owner's decisions, December 24, 2026
 
-- **Done:** step 1 (rules, and a workflow step that saves rain forecasts) and step 2 (this test), on
-  the branch `stage-12-weather-total`. Nothing is merged, so rain isn't being saved yet.
-- **Next, once the owner has seen these results:** step 3. Freeze the adjustment on 2006-2022, add
-  rain to the receiving yards projection, log the new total after the picks, and change the app,
-  with screenshots before merging.
+- **Use the new total,** with step 3 on this branch.
+- **Leave rain out of receiving yards,** although it passed. The gain, 0.03 yards on an average miss
+  of 27, is too small to justify changing a frozen projection. No player projection uses rain.
+- **The QB part of the "what moved it" line only shows for a new starter.** Otherwise the line would
+  show on almost half of games. The total itself always counts the QB change.
+
+## How it works live
+
+- `scripts/save_rain.py`, then `scripts/log_totals.py`, run after the picks, forecasts and signals.
+- `predictions/total_log.csv` holds the total we show. `predictions/score_log.csv` still has the
+  stage 8 total, which the player projections keep using.
+- The site puts the new total over the old one and works out the score from it
+  (`src/live_totals.py`). If the log is missing, it shows the stage 8 total.
+- The changeover date on the Track record page is the first row's date, so nobody has to set it.
+
+STOPPED_HERE

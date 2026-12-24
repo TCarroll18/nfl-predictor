@@ -11,6 +11,7 @@ from src.breakdown import (
     find_record,
     strongest_lean,
 )
+from src.live_totals import NOT_OUT, SNOW
 from src.picks import stand_out
 from src.signals import BREAK_EVEN, UNDER
 from src.status import clock
@@ -60,7 +61,8 @@ def draw_lines(pick):
         parts.append(
             f"<span>{name}: <strong>{escape(ours)}</strong> ({escape(beside)})</span>"
         )
-    return f'<p class="ours">{"".join(parts)}</p>'
+    moves = f'<p class="moves">{escape(lines.total_moves)}</p>' if lines.total_moves else ""
+    return f'<p class="ours">{"".join(parts)}</p>{moves}'
 
 
 def newly_out(side):
@@ -167,6 +169,7 @@ def draw_why(pick):
 def draw_caution(pick, extra):
     """Reasons to trust the numbers less. Each line only shows if it applies."""
     has_total = pick.forecast is not None and pick.forecast.total_used == "model"
+    knows_weather = has_total and pick.forecast.weather != ""  # the newer total
     lines = []
     if pick.against:
         size, text = pick.against
@@ -180,13 +183,21 @@ def draw_caution(pick, extra):
             lines.append(f"<strong>QB unconfirmed</strong> for the {escape(side.nick)}.")
         elif side.qb_note:
             total = " Our total doesn’t account for that. Our win chance does." if has_total else ""
+            if knows_weather:
+                total = " Our win chance and total account for that."
             lines.append(
                 f"<strong>Quarterback change:</strong> {escape(side.qb)} is expected to start "
                 f"for the {escape(side.nick)}.{total}"
             )
     if extra.windy_mph:
         total = " Our numbers don’t account for weather."
+        if knows_weather:
+            total = " Our total accounts for that. Our win chance and spread don’t."
         lines.append(f"<strong>Wind</strong> of about {extra.windy_mph} mph is forecast.{total}")
+    if knows_weather and pick.forecast.weather == SNOW:
+        lines.append("<strong>Snow</strong> is forecast. Our total doesn’t account for snow.")
+    if knows_weather and pick.forecast.weather == NOT_OUT:
+        lines.append("Our total assumes average weather until the forecast is out.")
     for side in [pick.away, pick.home]:
         for player in newly_out(side):
             lines.append(
@@ -219,7 +230,8 @@ def draw_track_record(gaps, backtest):
     return section(
         "Track record for gaps this size", f"<table>{''.join(rows)}</table>",
         '<p class="note">Win-loss-push in our 2023 to 2026 backtest. Break-even is '
-        f"{BREAK_EVEN:.1%}. Strong gaps weren’t right more often than small ones. Results of "
+        f"{BREAK_EVEN:.1%}. It used our earlier total, which didn’t account for weather or QB "
+        "changes. Strong gaps weren’t right more often than small ones. Results of "
         "live picks are on the Track record page.</p>",
     )  # fmt: skip
 
