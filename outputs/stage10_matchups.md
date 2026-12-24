@@ -16,9 +16,9 @@ Average miss 27.227 before, 27.227 after.
 
 | Idea | Gain (95% range) | Seasons won | Result |
 |---|---|---|---|
-| Defensive style groups | -0.046 (-0.191 to +0.103) | 3 of 5 | Dropped |
+| Defensive style groups | -0.044 (-0.188 to +0.104) | 3 of 5 | Dropped |
 | Yards allowed by position | +0.059 (-0.026 to +0.147) | 4 of 5 | Dropped |
-| Head coach tendencies | -0.085 (-0.166 to -0.003) | 1 of 5 | Dropped |
+| Head coach tendencies | -0.085 (-0.167 to -0.003) | 1 of 5 | Dropped |
 | New coaches | -0.007 (-0.039 to +0.026) | 2 of 5 | Dropped |
 | Head-to-head history | +0.018 (-0.060 to +0.096) | 2 of 5 | Dropped |
 
@@ -28,9 +28,9 @@ Average miss 26.949 before, 26.949 after.
 
 | Idea | Gain (95% range) | Seasons won | Result |
 |---|---|---|---|
-| Defensive style groups | -0.067 (-0.164 to +0.030) | 1 of 5 | Dropped |
+| Defensive style groups | -0.068 (-0.167 to +0.029) | 1 of 5 | Dropped |
 | Yards allowed by position | -0.023 (-0.078 to +0.032) | 2 of 5 | Dropped |
-| Head coach tendencies | +0.005 (-0.021 to +0.031) | 3 of 5 | Dropped |
+| Head coach tendencies | +0.006 (-0.021 to +0.031) | 3 of 5 | Dropped |
 | New coaches | +0.003 (-0.020 to +0.026) | 3 of 5 | Dropped |
 | Head-to-head history | -0.042 (-0.088 to +0.003) | 2 of 5 | Dropped |
 
@@ -54,6 +54,6 @@ Average miss 60.855 before, 60.855 after.
 |---|---|---|---|
 | Defensive style groups | -0.179 (-0.543 to +0.191) | 1 of 5 | Dropped |
 | Yards allowed by position | +0.024 (-0.176 to +0.227) | 3 of 5 | Dropped |
-| Head coach tendencies | -0.175 (-0.410 to +0.059) | 1 of 5 | Dropped |
+| Head coach tendencies | -0.171 (-0.406 to +0.067) | 1 of 5 | Dropped |
 | New coaches | -0.043 (-0.180 to +0.094) | 1 of 5 | Dropped |
 | Head-to-head history | -0.067 (-0.213 to +0.079) | 1 of 5 | Dropped |

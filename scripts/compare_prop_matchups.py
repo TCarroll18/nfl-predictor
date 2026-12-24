@@ -30,6 +30,7 @@ from src.prop_matchups import (
     apply_corrections,
     describe_coaches,
     extra_inputs,
+    fill_blanks,
     find_style_groups,
     fit_style_groups,
     lead_back_share,
@@ -57,7 +58,7 @@ def build_matchup_tables():
     """Return phase B's tables with the matchup columns added."""
     data = load_everything()
     seasons = range(FIRST_HISTORY_SEASON, LAST_SEASON + 1)
-    summary = summarize_style(load_style_plays(seasons))
+    summary = fill_blanks(summarize_style(load_style_plays(seasons)), data["games"])
     coaches = describe_coaches(
         data["games"],
         list_coaches(nfl.load_schedules(list(seasons)).to_pandas()),
