@@ -180,7 +180,7 @@ def test_props_show_the_line_and_the_group():
     first, second = list_props(log, 2026, 16, "rushing_yards", TEAMS, found)["g"]
     assert "61.5" in draw_prop(first) and "3 books" in draw_prop(first)
     assert "Expanded role" not in draw_prop(first) and "Expanded role" in draw_prop(second)
-    assert "Saved<br>Sat 6:11 PM ET" in draw_prop(first)
+    assert "Saved Sat 6:11 PM ET" in draw_prop(first)
     assert "None" in draw_prop(second) and "Saved" not in draw_prop(second)
     assert list_props(log, 2026, 16, "receptions", TEAMS, found) == {}
 

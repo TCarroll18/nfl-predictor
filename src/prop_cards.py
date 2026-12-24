@@ -3,6 +3,8 @@
 Nothing here is a chance of going over, because that hasn't been tested on real lines.
 """
 
+import re
+import unicodedata
 from dataclasses import dataclass
 from html import escape
 
@@ -55,33 +57,34 @@ WINDY = 13  # knots, or 15 mph, as in the tracked signals
 MPH_PER_KNOT = 1.151
 
 STYLE = """<style>
-.prop { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 16px;
-  align-items: center; padding: 11px 0; border-bottom: 1px solid var(--line); }
+.prop, .props-head { border-bottom: 1px solid var(--line); }
+.card .prop { margin: 0; border-top: 0; }
 .prop:last-child { border-bottom: 0; }
-.prop .who span { color: var(--soft); font-size: 15px; }
-.prop .tag { display: inline-block; border: 1px solid currentColor; border-radius: 99px;
-  padding: 0 9px; margin-left: 4px; white-space: nowrap; }
-.prop .numbers { display: grid; grid-template-columns: 72px 72px 120px; text-align: right;
-  font-variant-numeric: tabular-nums; }
-.prop .numbers small { display: block; color: var(--soft); font-size: 14px; }
-.prop .numbers strong { font-size: 20px; }
-.prop .numbers span { font-size: 18px; }
-.prop .note, .prop details, .prop .matchup, .prop .where { grid-column: 1 / -1; }
-.prop .where { color: var(--soft); font-size: 15px; }
-.prop details { margin-top: 0; border-top: 0; }
-.prop summary { padding: 6px 0; font-size: 15px; }
-.prop details td { text-align: left; }
-.prop details td:last-child { text-align: right; }
-.prop details tr:last-child td { font-weight: 700; }
+.prop > summary, .props-head { display: grid; align-items: center; gap: 4px;
+  grid-template-columns: minmax(0, 1fr) 48px 52px 48px; padding: 9px 0; font-weight: 400; }
+.card .prop > summary { list-style: none; padding: 9px 0; font-size: 16px; }
+.prop > summary::-webkit-details-marker { display: none; }
+.props-head { color: var(--soft); font-size: 14px; }
+.prop .number, .props-head span + span { text-align: right; font-variant-numeric: tabular-nums; }
+.prop strong.number { font-size: 19px; }
+.prop .who small, .prop .where { color: var(--soft); font-size: 14px; }
+.prop .where, .prop .who .badge { display: block; width: fit-content; }
+.prop .who > strong::before { content: "▸ "; color: light-dark(#1f5fbf, #8dbbff); }
+.prop[open] .who > strong::before { content: "▾ "; }
+.prop .role { display: inline-block; margin-left: 5px; font-weight: 600; }
+.prop .inside { padding: 0 0 12px 16px; }
+.prop .inside td { text-align: left; }
+.prop .inside td:last-child { text-align: right; }
+.prop .inside tr:last-child td { font-weight: 700; }
 .badge { display: inline-block; border: 1.5px solid currentColor; border-radius: 99px;
-  padding: 0 9px; font-size: 15px; font-weight: 650; }
+  padding: 0 9px; font-size: 14px; font-weight: 650; }
 .badge.plus { color: light-dark(#0b5c3b, #7fdcae); }
 .badge.minus { color: light-dark(#8a3b00, #ffc38a); }
 .badge.strong { border-width: 2.5px; font-weight: 750; }
-.wide .prop p { margin: 0; }
-@media (max-width: 560px) {
-  .prop { grid-template-columns: 1fr; }
-  .prop .numbers { grid-template-columns: repeat(3, 1fr); text-align: left; } }
+.wide .prop p { margin: 0 0 4px; }
+@media (min-width: 700px) {
+  .prop > summary, .props-head { grid-template-columns: minmax(0, 1fr) 90px 90px 90px; }
+  .prop .inside table { max-width: 420px; } }
 </style>"""
 
 
@@ -195,6 +198,24 @@ def filter_props(props, view):
     return sorted(chosen, key=lambda prop: -abs(prop.reasons["opponent_share"]))
 
 
+def simplify(text):
+    """Ignore capitals, accents and punctuation: "TJ" finds "T.J."."""
+    plain = unicodedata.normalize("NFKD", text).encode("ascii", "ignore").decode().lower()
+    return re.sub(r"[^a-z0-9]", "", plain)
+
+
+def search_props(by_market, name):
+    """Return the matching players' projections. `by_market` is {market: {game: props}}."""
+    wanted = simplify(name)
+    return [
+        prop
+        for games in by_market.values()
+        for props in games.values()
+        for prop in props
+        if wanted and wanted in simplify(prop.player)
+    ]
+
+
 # --- Key matchups on the game cards -----------------------------------------
 
 
@@ -271,9 +292,9 @@ def draw_reasons(prop):
     )  # fmt: skip
     unit = "catches" if prop.market == "receptions" else "yards"
     return (
-        f"<details><summary>What drives it</summary><table>{rows}"
+        f"<h4>What drives it</h4><table>{rows}"
         f"<tr><td>Our projection</td><td>{prop.reasons['total']:.{places}f} {unit}</td></tr>"
-        "</table></details>"
+        "</table>"
     )
 
 
@@ -281,22 +302,30 @@ def show_number(value, market):
     return f"{value:.1f}" if market == "receptions" else f"{value:.0f}"
 
 
+HEAD = (
+    '<div class="props-head"><span>Tap a player for the details</span><span>Ours</span>'
+    "<span>Last 8</span><span>Line</span></div>"
+)
+
+
 def draw_prop(prop, where=""):
-    """One player. `where` names his game, in a list that isn't grouped by game."""
-    tag = '<span class="tag">Expanded role</span>' if prop.is_expanded else ""
+    """One row, which opens to explain it. `where` names his game, in a list of many."""
     line = "None" if prop.line is None else f"{prop.line:g}"
-    books = f'<small>{prop.books} book{"" if prop.books == 1 else "s"}</small>' if prop.books else ""
-    saved = f"<small>Saved<br>{prop.line_saved}</small>" if prop.line_saved else ""
-    where = f'<p class="where">{where}</p>' if where else ""
-    matchup = f'<p class="matchup">{draw_badge(prop)}</p>' if prop.reasons else ""
+    source = "No line has been saved yet."
+    if prop.line is not None:
+        books = f"{prop.books} book{'' if prop.books == 1 else 's'}"
+        source = f"Line: {line}, at {books}. Saved {prop.line_saved}."
+    role = '<span class="role">Expanded role</span>' if prop.is_expanded else ""
+    where = f'<span class="where">{where}</span>' if where else ""
+    badge = draw_badge(prop) if prop.reasons else ""
     return (
-        f'<div class="prop">{where}<p class="who"><strong>{escape(prop.player)}</strong> '
-        f"<span>{escape(prop.team)} {escape(prop.position)}</span> {tag}</p>"
-        f'<div class="numbers"><div><small>Ours</small>'
-        f"<strong>{show_number(prop.projection, prop.market)}</strong></div>"
-        f"<div><small>Last 8</small><span>{show_number(prop.last8, prop.market)}</span></div>"
-        f"<div><small>Line</small><span>{line}</span>{books}{saved}</div></div>"
-        f'{matchup}<p class="note">{escape(prop.note)}</p>{draw_reasons(prop)}</div>'
+        f'<details class="prop"><summary><span class="who"><strong>{escape(prop.player)}</strong> '
+        f"<small>{escape(prop.team)} {escape(prop.position)}{role}</small>{where}{badge}</span>"
+        f'<strong class="number">{show_number(prop.projection, prop.market)}</strong>'
+        f'<span class="number">{show_number(prop.last8, prop.market)}</span>'
+        f'<span class="number">{line}</span></summary>'
+        f'<div class="inside"><p>{escape(prop.note)}</p><p class="note">{source}</p>'
+        f"{draw_reasons(prop)}</div></details>"
     )
 
 
@@ -306,16 +335,21 @@ def unconfirmed(pick):
     return f"? QB unconfirmed: {escape(' and '.join(unsure))}" if unsure else ""
 
 
-def draw_list(props, picks):
-    """Players from any game, each with his game's teams, day and any doubt about a QB."""
+def draw_list(props, picks, name_market=False):
+    """Players from any game, each with his game's teams, day and any doubt about a QB.
+
+    `name_market` adds which number it is, for a list that mixes them.
+    """
     rows = []
     for prop in props:
         pick = picks[prop.game_id]
         where = f"{pick.kickoff:%a}: {escape(pick.away.nick)} at {escape(pick.home.nick)}"
         doubt = unconfirmed(pick)
         where += f' <span class="unsure">{doubt}</span>' if doubt else ""
+        if name_market:
+            where = f"<strong>{MARKET_NAMES[prop.market]}</strong><br>{where}"
         rows.append(draw_prop(prop, where))
-    return "".join(rows)
+    return HEAD + "".join(rows)
 
 
 def draw_key_matchups(pick, matchups):
@@ -348,5 +382,6 @@ def draw_game(pick, props):
     return (
         f'<div class="top"><span>{when}</span></div>'
         f'<p class="teams">{escape(pick.away.name)} at {escape(pick.home.name)}</p>{warning}'
+        + HEAD
         + "".join(draw_prop(prop) for prop in props)
     )

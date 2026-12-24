@@ -13,6 +13,7 @@ from src.prop_cards import (
     filter_props,
     list_props,
     most_common_lines,
+    search_props,
 )
 from src.prop_reasons import CUTOFFS, DETAILS
 from src.style import draw_panel
@@ -22,6 +23,24 @@ ALL_GAMES = "All games"
 VIEWS = {"all": "All players", "plus": "Plus matchups", "minus": "Minus matchups",
          "gap": "Biggest gap from the line"}  # fmt: skip
 MOST_GAPS = 15
+HOW_TO_READ = """<details class="guide"><summary>How to read this</summary>
+<p><strong>Ours</strong> is our middle estimate: he should land above it about as often as below.
+<strong>Last 8</strong> is his average over his last 8 games. <strong>Line</strong> is the most
+common sportsbook line, saved before kickoff.</p>
+<p>On 2018 to 2022 these projections were closer than a player’s recent average. They haven’t been
+tested on 2023 to 2026 or against real lines, so we don’t show a chance of going over yet.</p>
+<p><strong>The matchup label</strong> shows how much the opponent moves a projection, next to an
+average defense. On 2018 to 2022, the top 10% were Strong plus and the next 15% Plus. Minus works
+the same way. These effects are small: a rushing projection usually misses by about 27 yards. The
+labels haven’t been tested on their own.</p>
+<p><strong>What drives it</strong> starts with his usual role against an average defense, in an
+even game with no wind and nobody out. Then it adds the real numbers one at a time. No wind effect
+can mean calm, indoors or no forecast yet.</p>
+<p><strong>Expanded role</strong> means he usually does less, but is expected to start because
+someone ahead of him is out. Those projections are less certain.</p>
+<p><strong>Lines</strong> are saved from about noon ET on the day of the game. Early afternoon games
+are saved the evening before, when a run happens, and again that morning. Before that they say
+None. Tap a player to see when his line was saved. It may have moved since.</p></details>"""
 
 teams = read_json("outputs/teams.json")
 models = read_json("outputs/stage10_models.json")
@@ -29,16 +48,8 @@ markets = {name: MARKET_NAMES[name] for name in models["with_lines"]}
 
 st.title("Player props")
 show_last_updated()
-st.html(
-    draw_panel(
-        "<p><strong>Ours</strong> is our middle estimate: he should land above it about as "
-        "often as below. <strong>Last 8</strong> is his average over his last 8 games. "
-        "<strong>Line</strong> is the most common sportsbook line, saved before kickoff.</p>"
-        '<p class="note">On 2018 to 2022 these projections were closer than a player’s recent '
-        "average. They haven’t been tested on 2023 to 2026 or against real lines, so we don’t "
-        "show a chance of going over yet. This isn’t betting advice.</p>",
-    )
-)
+st.write("Our projections, not yet tested on real sportsbook lines. This isn’t betting advice.")
+st.html(draw_panel(HOW_TO_READ))
 if models["failed"]:
     names = ", ".join(MARKET_NAMES[name] for name in models["failed"])
     st.html(
@@ -53,6 +64,7 @@ if log is None:
     st.html(draw_panel('<p class="big">No projections yet</p><p>They appear after the next update.</p>'))
     st.stop()
 
+search = st.text_input("Search for a player", placeholder="Such as Barkley")
 game_column, week_column = st.columns([3, 1], vertical_alignment="bottom")
 season, week = week_column.selectbox(
     "Week", list_weeks(log), format_func=lambda choice: f"Week {choice[1]}, {choice[0]}"
@@ -80,9 +92,20 @@ lines = load_prop_lines()
 if lines is None:
     st.info("Sportsbook lines aren’t available right now, so only our projections are shown.")
 found = {} if lines is None else most_common_lines(lines)
-props = list_props(
-    log, season, week, market, teams, found, read_json(DETAILS), read_json(CUTOFFS)
-)
+saved, cutoffs = read_json(DETAILS), read_json(CUTOFFS)
+if search.strip():  # look through every game and every kind of projection
+    by_market = {
+        name: list_props(log, season, week, name, teams, found, saved, cutoffs) for name in markets
+    }
+    matches = [prop for prop in search_props(by_market, search) if prop.game_id in picks]
+    st.write("Searching every game and stat this week. Clear the search to use the filters.")
+    if matches:
+        st.html(draw_panel(STYLE, draw_list(matches, picks, name_market=True)))
+    else:
+        st.html(draw_panel("<p>No player with a projection this week matches that name.</p>"))
+    st.stop()
+
+props = list_props(log, season, week, market, teams, found, saved, cutoffs)
 shown = [game for game in games if game in props and chosen in (ALL_GAMES, game)]
 if view == "all":
     for game in shown:
@@ -102,23 +125,3 @@ else:
         st.html(draw_panel(STYLE, draw_list(chosen_props, picks)))
 if not shown:
     st.html(draw_panel("<p>No players here for this choice.</p>"))
-
-st.html(
-    draw_panel(
-        "<p class=\"note\"><strong>The matchup label</strong> shows how much the opponent moves "
-        "a projection, next to an average defense. On 2018 to 2022, the top 10% were Strong plus "
-        "and the next 15% Plus. Minus works the same way. These effects are small: a rushing "
-        "projection usually misses by about 27 yards. The labels haven’t been tested on their "
-        "own.</p>"
-        "<p class=\"note\"><strong>What drives it</strong> starts with his usual role against an "
-        "average defense, in an even game with no wind and nobody out. Then it adds the real "
-        "numbers one at a time. No wind effect can mean calm, indoors or no forecast yet.</p>"
-        "<p class=\"note\"><strong>Expanded role</strong> means he usually does less, but is "
-        "expected to start because someone ahead of him is out. Those projections are less "
-        "certain.</p>"
-        "<p class=\"note\"><strong>Lines</strong> are saved from about noon ET on the day of the "
-        "game. Early afternoon games are saved the evening before, when a run happens, and again "
-        "that morning. Before that they say None. The time under each line is when it was saved, "
-        "and it may have moved since.</p>",
-    )
-)

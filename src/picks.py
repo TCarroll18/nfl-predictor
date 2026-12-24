@@ -62,6 +62,12 @@ class Forecast:
     total_gap: float
     spread_label: str  # such as "Strong", from the gap to the market, or "" if no line
     total_label: str
+    # The same numbers before rounding. Margins are the home team's. None if no line.
+    margin: float
+    market_margin: float
+    exact_total: float
+    exact_market_total: float
+    total_used: str  # "model", or "market" if the total was borrowed
 
 
 @dataclass
@@ -87,6 +93,8 @@ class Pick:
     result: str  # "right", "wrong", "tie" or ""
     forecast: Forecast = None  # None if no score was logged for this prediction
     injury_times: str = ""  # when the injury reports and rosters were updated
+    home_prob: float = 0.5  # before rounding
+    market_prob: float = None  # the market's chance for the home team, or None
 
     @property
     def disagrees(self):
@@ -264,6 +272,24 @@ def color_distance(first, second):
     )
 
 
+def brightness(color):
+    """How bright a color looks, from 0 for black to 1 for white (the WCAG formula)."""
+    parts = [int(color[i : i + 2], 16) / 255 for i in (1, 3, 5)]
+    parts = [p / 12.92 if p <= 0.03928 else ((p + 0.055) / 1.055) ** 2.4 for p in parts]
+    return 0.2126 * parts[0] + 0.7152 * parts[1] + 0.0722 * parts[2]
+
+
+def stand_out(color, background):
+    """Darken or lighten a color until it has 3 to 1 contrast with the background."""
+    target = 0 if brightness(background) > 0.5 else 255
+    for step in range(0, 101, 4):
+        parts = [int(color[i : i + 2], 16) for i in (1, 3, 5)]
+        mixed = "#" + "".join(f"{round(p + (target - p) * step / 100):02x}" for p in parts)
+        light, dark = sorted([brightness(mixed), brightness(background)], reverse=True)
+        if (light + 0.05) / (dark + 0.05) >= 3:
+            return mixed
+
+
 def choose_colors(away, home):
     """Use both main colors, unless they are too alike to tell apart."""
     if color_distance(away["color"], home["color"]) >= 200:
@@ -317,6 +343,11 @@ def make_forecast(row, saved, home, away, home_is_pick):
         total_gap=None if pd.isna(market_total) else round(abs(total - market_total), 6),
         spread_label=GAP_LABELS.get(find_gap(saved["home_margin"], line), ""),
         total_label=GAP_LABELS.get(find_gap(total, market_total), ""),
+        margin=saved["home_margin"],
+        market_margin=None if pd.isna(line) else line,
+        exact_total=total,
+        exact_market_total=None if pd.isna(market_total) else market_total,
+        total_used=saved.get("total_used", "model"),
     )
 
 
@@ -363,7 +394,7 @@ def make_pick(row, teams, details, scores, now, forecasts, before=None, margins=
     pick, other = (home, away) if home_is_pick else (away, home)
 
     has_line = not (pd.isna(row["home_moneyline"]) or pd.isna(row["away_moneyline"]))
-    favorite, favorite_chance, gap = None, 50, 0
+    favorite, favorite_chance, gap, market = None, 50, 0, None
     if has_line:
         market = float(betting_baseline(row))
         gap = round(100 * abs(market - home_prob))
@@ -403,6 +434,7 @@ def make_pick(row, teams, details, scores, now, forecasts, before=None, margins=
             row, forecasts.get(row["game_id"]), home, away, home_is_pick
         ),
         injury_times=describe_times(saved),
+        home_prob=home_prob, market_prob=market,
     )  # fmt: skip
 
 
@@ -475,10 +507,11 @@ def most_confident(picks):
 
 
 def group_by_day(picks):
-    """Return (heading, picks) pairs: days still to play first, then finished."""
+    """Return (heading, picks) pairs: games to play first, then started, then finished."""
+    order = ["upcoming", "started", "final"]
+    names = {"upcoming": "", "started": "Started: ", "final": "Finished: "}
     groups = {}
-    for pick in sorted(picks, key=lambda pick: pick.status == "final"):
-        day = f"{pick.kickoff:%A, %B} {pick.kickoff.day}"
-        heading = f"Finished: {day}" if pick.status == "final" else day
+    for pick in sorted(picks, key=lambda pick: order.index(pick.status)):
+        heading = f"{names[pick.status]}{pick.kickoff:%A, %B} {pick.kickoff.day}"
         groups.setdefault(heading, []).append(pick)
     return list(groups.items())

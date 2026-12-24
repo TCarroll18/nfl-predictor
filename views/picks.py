@@ -13,6 +13,7 @@ from src.picks import (
     picks_for_week,
 )
 from views.common import (
+    load_extras,
     load_forecasts,
     load_key_matchups,
     load_log,
@@ -48,6 +49,7 @@ picks = picks_for_week(
     load_score_log(),
 )
 matchups = load_key_matchups(picks, season, week, teams)
+extras = load_extras(picks)
 upcoming = [pick for pick in picks if pick.status == "upcoming"]
 next_id = upcoming[0].game_id if upcoming else None
 
@@ -58,15 +60,21 @@ if upcoming and not all(pick.final_injuries for pick in upcoming):
 def show_list(games):
     """Show filtered games in one list, with the day on each card."""
     if games:
-        st.html(draw_cards(games, next_id, show_day=True, matchups=matchups))
+        st.html(draw_cards(games, next_id, show_day=True, matchups=matchups, extras=extras))
     else:
         st.write("None this week.")
 
 
 if view == ALL:
-    for day, games in group_by_day(picks):
+    for day, games in group_by_day([pick for pick in picks if pick.status != "final"]):
         st.subheader(day)
-        st.html(draw_cards(games, next_id, matchups=matchups))
+        st.html(draw_cards(games, next_id, matchups=matchups, extras=extras))
+    finished = [pick for pick in picks if pick.status == "final"]
+    if finished:
+        with st.expander(f"Finished games ({len(finished)})"):
+            for day, games in group_by_day(finished):
+                st.subheader(day.removeprefix("Finished: "))
+                st.html(draw_cards(games, matchups=matchups, extras=extras))
 elif view == DISAGREE:
     st.write(
         "The model and the betting market pick different winners, or their "

@@ -22,28 +22,56 @@ CSS = """
   color: var(--soft); font-size: 15px; }
 .card .next { color: light-dark(#16181c, #f4f5f7); font-weight: 700; }
 .card .teams { font-weight: 600; margin-top: 4px; }
-.card .pick { font-size: 40px; font-weight: 750; line-height: 1.15; margin: 6px 0 8px;
+.card .pick { font-size: 30px; font-weight: 750; line-height: 1.15; margin: 3px 0;
   display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 .card .label { display: inline-block; border: 1.5px solid currentColor;
   border-radius: 99px; padding: 1px 11px; font-size: 15px; font-weight: 650; }
-.card .score { font-weight: 600; margin: 0 0 10px; }
-.card table.lines { margin: 8px 0 2px; table-layout: fixed; }
-.card .lines tr > * { padding: 4px 0; text-align: left !important; border: 0;
-  border-bottom: 1px solid var(--line); font-weight: 600; }
-.card .lines th { color: var(--soft); font-weight: 500; }
-.card .lines tr > :first-child { width: 22%; }
-.card .names { display: flex; justify-content: space-between; margin-top: 12px;
-  font-size: 15px; }
-.card .bar { display: flex; gap: 3px; height: 18px; margin: 4px 0 12px; }
+.card .score { font-weight: 600; font-size: 15px; }
+/* A game card. All of the closed card opens it. */
+.card.game { margin: 0; padding: 0; }
+.card.game > summary { display: block; list-style: none; padding: 13px 16px 11px; font-weight: 400; }
+.card.game > summary::-webkit-details-marker { display: none; }
+.card.game > summary:focus-visible { outline-offset: -3px; border-radius: 10px; }
+.game .under { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.game .under .label { white-space: nowrap; font-size: 14px; margin-left: auto; }
+.game .market { margin-top: 7px; }
+.game .ours { display: flex; flex-wrap: wrap; gap: 0 14px; }
+.game .ours span { white-space: nowrap; }
+.game .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.game .tags span { border: 1px solid var(--soft); border-radius: 6px; padding: 1px 8px;
+  font-size: 14px; }
+.game .tags .unsure { border-color: currentColor; }
+.game .open { display: block; margin-top: 8px; font-weight: 600;
+  color: light-dark(#1f5fbf, #8dbbff); }
+.game .open::before { content: "▸ "; }
+.game[open] .open::before { content: "▾ "; }
+.breakdown { padding: 0 16px 14px; border-top: 1px solid var(--line); }
+.breakdown section { padding: 2px 0 12px; border-bottom: 1px solid var(--line); }
+.card .headline { font-size: 20px; font-weight: 700; line-height: 1.25; }
+.card .verdict { display: inline-block; border: 1.5px solid currentColor; border-radius: 99px;
+  color: var(--alert); padding: 0 10px; font-size: 15px; font-weight: 650; margin: 6px 0 2px; }
+.breakdown .note { margin-top: 6px; }
+.breakdown small { display: block; color: var(--soft); font-size: 14px; font-weight: 400; }
+.breakdown td { vertical-align: top; }
+.breakdown .gaps tr > * { padding: 4px 0 4px 6px; border: 0; text-align: right; font-weight: 500;
+  border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+.breakdown .gaps tr > :first-child { text-align: left; padding-left: 0; }
+.breakdown .gaps th { color: var(--soft); }
+.breakdown details:first-child { margin-top: 0; border-top: 0; }
+@media (min-width: 800px) {
+  .picks .game[open] { grid-column: 1 / -1; }
+  .breakdown { columns: 2; column-gap: 36px; }
+  .breakdown section { break-inside: avoid; }
+  .breakdown .full { column-span: all; } }
+.card .names { display: flex; justify-content: space-between; font-size: 14px;
+  color: var(--soft); }
+.card .bar { display: flex; gap: 3px; height: 11px; margin: 9px 0 2px; }
 .card .bar span { border: 1.5px solid light-dark(#3a3d42, #d3d7dd); min-width: 6px; }
 .card .bar span:first-child { border-radius: 6px 0 0 6px; }
 .card .bar span:last-child { border-radius: 0 6px 6px 0; }
 .card .bar .other { background-image: repeating-linear-gradient(135deg,
   transparent 0 5px, rgba(255,255,255,.6) 5px 7px); }
-.card .market { padding: 7px 10px; font-size: 15px; border-radius: 8px; border: 1px solid var(--line); }
-.card .market.no { color: var(--alert); background: var(--alert-bg);
-  border: 2px solid currentColor; font-weight: 650; }
-.card .qbs { margin-top: 10px; }
+.card .market.no { color: var(--alert); font-weight: 650; }
 .card .note { color: var(--soft); font-size: 15px; }
 .card .unsure { color: var(--alert); font-weight: 600; font-size: 15px; }
 .card details > p { font-size: 15px; }
@@ -61,6 +89,7 @@ CSS = """
 .card td { padding: 4px 0; border: 0; border-bottom: 1px solid var(--line); }
 .card td:last-child { text-align: right; font-weight: 600; }
 .wide p { margin: 8px 0; }
+.card .guide { margin: 0; border: 0; }
 .wide .table { overflow-x: auto; }
 .wide th { text-align: right; padding: 8px 6px; border: 0; vertical-align: bottom;
   border-bottom: 2px solid var(--line); color: var(--soft); font-weight: 600; }

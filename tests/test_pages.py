@@ -237,7 +237,7 @@ def test_line_gap_filters_open(what, monkeypatch):
     assert not app.exception
     text = page_text(app)
     assert f"Our predicted {what} is more than 4 points from the betting market" in text
-    assert 'class="card"' in text or "None this week." in text
+    assert 'class="card game"' in text or "None this week." in text
 
 
 def test_picks_page_shows_one_status_instead_of_last_updated(monkeypatch):
@@ -280,6 +280,30 @@ def test_player_props_show_our_number_and_the_line(props_folder, monkeypatch):
     for words in ["recommend", "over 68.5", "% chance"]:
         assert words not in text.lower()
     assert "show a chance of going over yet" in text
+
+
+def test_search_looks_through_every_game_and_ignores_the_filters(props_folder, monkeypatch):
+    app = open_page("player_props", monkeypatch)
+    app.segmented_control[1].set_value("minus").run()
+    text = page_text(app.text_input[0].set_value("AL ru").run())
+    assert "Al &lt;Run&gt;" in text and "RB rushing yards" in text and "68.5" in text
+    assert "No player with a projection" in page_text(app.text_input[0].set_value("zz").run())
+    assert "No player with a projection" in page_text(app.text_input[0].set_value("...").run())
+    assert not app.exception
+
+
+def test_finished_games_are_collapsed_and_breakdowns_survive_damaged_files(props_folder, monkeypatch):
+    schedule = pl.DataFrame(
+        {"game_id": ["2026_16_HOU_PHI"], "home_score": [10.0], "away_score": [20.0],
+         "spread_line": [-7.5], "total_line": [36.0]}
+    )  # fmt: skip
+    for name in ["predictions/forecast_log.csv", "predictions/signal_log.csv"]:
+        (props_folder / name).write_text("")
+    (props_folder / "outputs/line_backtest.json").write_text("damaged")
+    app = open_page("picks", monkeypatch, schedule)
+    assert [e.label for e in app.expander] == ["Finished games (1)"]
+    assert "Final: Texans 20, Eagles 10" in app.expander[0].children[1].proto.body
+    assert "Strongest lean" in page_text(app)
 
 
 def test_player_props_work_without_lines(props_folder, monkeypatch):

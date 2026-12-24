@@ -190,7 +190,7 @@ def test_card_shows_the_score_spread_and_total():
     assert forecast.margin_range == "Bees by 22 to Ants by 10"
     assert forecast.total_range == "27 to 62 points"
     card = draw_card(pick_with_score())
-    assert card.index('class="pick"') < card.index("Predicted score: Bees 25, Ants 19")
+    assert card.index('class="pick"') < card.index("Predicted: Bees 25, Ants 19")
     assert "About 8 in 10 games" in card
 
 
@@ -204,7 +204,7 @@ def test_scores_that_do_not_fit_the_pick_are_hidden():
     log = pd.DataFrame([make_row(home_prob=0.7)])
     earlier = {"g1": make_score(0.71)}
     pick = picks_for_week(log, 2026, 16, TEAMS, {}, {}, NOW, earlier)[0]
-    assert pick.forecast is None and "Predicted score" not in draw_card(pick)
+    assert pick.forecast is None and "Predicted:" not in draw_card(pick)
 
 
 def test_missing_or_even_market_lines():
@@ -217,7 +217,7 @@ def test_spread_and_total_labels_follow_the_gap():
     forecast = pick_with_score(home_margin=5.0, market_spread_line=3.0).forecast
     assert (forecast.spread_label, forecast.total_label) == ("Lean", "Toss-up")
     pick = pick_with_score(home_margin=7.5, market_spread_line=3.0, market_total_line=None)
-    assert "Gap from the market: spread Strong</p>" in draw_card(pick)
+    assert "4.5 Strong</td>" in draw_card(pick)
     assert "weren’t right more often" in draw_card(pick)
 
 
@@ -242,6 +242,8 @@ def test_spread_gaps_are_over_4_points_and_widest_first():
 
 def test_nothing_on_a_card_recommends_a_bet():
     card = draw_card(pick_with_score(0.3)).lower()
+    assert "no proven edge" in card
+    card = card.replace("no proven edge", "")  # the one place the word belongs
     for word in ["wager", "value", "edge", "lock", "best bet", "bet on", "take the", "cover"]:
         assert word not in card
 

@@ -10,6 +10,7 @@ import pandas as pd
 import requests
 import streamlit as st
 
+from src.breakdown import collect_extras
 from src.lines import find_finished
 from src.live_props import PROPS_LOG
 from src.live_scores import SCORE_LOG, scores_that_count
@@ -149,6 +150,27 @@ def show_status():
     schedule = read_schedule(workflow) if workflow else []
     last_run = read_json("predictions/last_run.json")
     st.html(draw_status(last_run, schedule, pd.Timestamp.now(tz="UTC")))
+
+
+def load_extras(picks):
+    """Return {game: its saved wind, signals and past results}, for the breakdowns.
+
+    A missing or damaged file only leaves its own part out.
+    """
+
+    def try_reading(read, name):
+        try:
+            return read(name)
+        except ValueError:  # a damaged file
+            return None
+
+    files = {
+        "forecasts": try_reading(read_csv, "predictions/forecast_log.csv"),
+        "signals": try_reading(read_csv, "predictions/signal_log.csv"),
+        "backtest": try_reading(read_json, "outputs/line_backtest.json"),
+        "signal_tests": (try_reading(read_json, "outputs/stage9_test_results.json") or {}).get("signals"),
+    }
+    return collect_extras([pick.game_id for pick in picks], **files)
 
 
 def load_key_matchups(picks, season, week, teams):
