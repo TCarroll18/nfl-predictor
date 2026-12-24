@@ -1,7 +1,8 @@
 """Save prop lines before kickoff, in a private repo.
 
 This repo's logs are public, so this only prints counts: never a line, a price or a
-key. A dry run checks at most 2 games, saves nothing, and still costs credits.
+key. A dry run saves nothing. It only asks for lines, which costs credits, if the code
+that saves them changed, and then for at most 2 games. Otherwise it does the free checks.
 
 GitHub Actions runs it. It needs a copy of the private repo in props-data/:
     python -m scripts.save_prop_lines
@@ -42,6 +43,7 @@ from src.prop_lines import (
 FOLDER = Path("props-data")  # the private repo. Git ignores it here.
 LOG = Path("prop_lines.csv")
 DRY_RUN_GAMES = 2
+CODE = ["src/prop_lines.py", "scripts/save_prop_lines.py"]
 NO_COPY = "There is no copy of the private repo in props-data/"
 # Who each market is about, to check that names went to the right player.
 EXPECTED_POSITIONS = {
@@ -118,6 +120,34 @@ def collect(games, key, roster, team_names):
     return pd.DataFrame(rows), problems
 
 
+def code_changed(folder="."):
+    """Return whether the code that saves lines changed, or None if Git can't tell.
+
+    A branch is compared with main. Main is compared with itself before its last merge.
+    """
+    try:
+        head = git("rev-parse", "HEAD", folder=folder).strip()
+        if git("merge-base", "HEAD", "origin/main", folder=folder).strip() != head:
+            before = "origin/main...HEAD"
+        else:
+            newest = ["log", "-1", "--merges", "--first-parent", "--format=%H"]
+            merge = git(*newest, folder=folder).strip()
+            if not merge:
+                return None
+            before = f"{merge}^1..HEAD"
+        return bool(git("diff", "--name-only", before, "--", *CODE, folder=folder).strip())
+    except RuntimeError:
+        return None
+
+
+def check_for_free(games, key, team_names):
+    """Check the key and that the games are listed. This costs no credits."""
+    events, used = ask("events", key)
+    ids = find_events(events, games, team_names)
+    print(f"Paid check skipped. Credits used this month: {used} of at most {MOST_CREDITS}.")
+    return [f"{game} isn't listed by The Odds API" for game in games["game_id"] if game not in ids]
+
+
 def has_private_repo():
     """A refused download leaves an empty repo behind, so look for a commit."""
     if not (FOLDER / ".git").exists():
@@ -152,9 +182,15 @@ def run(dry_run):
     print(f"{len(chosen)} games to check.")
     if chosen.empty:
         return problems
-    roster = load_roster(season)
     teams = json.loads(Path("outputs/teams.json").read_text())
     team_names = {code: team["name"] for code, team in teams.items()}
+    if dry_run:
+        changed = code_changed()
+        if changed is None:
+            print("Git couldn't tell whether the prop line code changed.")
+        if not changed:
+            return problems + check_for_free(chosen, key, team_names)
+    roster = load_roster(season)
     rows, more = collect(chosen, key, roster, team_names)
     problems += more
     if rows.empty:

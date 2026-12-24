@@ -14,6 +14,9 @@ from our code, not from an outside website being down. Check the failed step's l
 which, then repeat the dry run. This was first used for pull requests 23 and 24, when the
 weather site refused connections and every other step passed.
 
+**Credits:** a dry run only asks for paid odds if `src/prop_lines.py` or
+`scripts/save_prop_lines.py` changed, on the branch or in the last merge to `main`.
+
 ## Phases
 
 | Phase | Status |
@@ -103,6 +106,10 @@ Average miss on 2018-2022: players 10.97, stage 8 10.97, average of all earlier 
 -0.153 to +0.158). The stage 8 total stays the default. Frozen in `outputs/stage10_total.json`.
 
 ## Next step: the one-time test on 2023-2026
+
+**On hold (owner's decision, December 23, 2026).** The owner is waiting on the $59 plan and
+this test. Until the owner approves the test, all stage 10 models stay frozen and no chance
+of going over is shown.
 
 **Ask the owner first.** Nothing from 2023 on has been scored. The test needs:
 
