@@ -16,7 +16,7 @@ fails. Print counts only: never a key, line or price.
 | A. Save prop lines | Done, merged (pull request 21) |
 | B. Projections | Done: all 4 markets passed |
 | C. Matchups | Done: 0 of 20 tests passed, so nothing was kept |
-| D. Chance of going over | Not started |
+| D. Chance of going over | Tuned and frozen. Not shown until tested on real lines |
 | E. Player-based game total | Not started |
 | App: Player props page | Not started |
 
@@ -58,6 +58,14 @@ Tests with planted effects show that the code does find real ones. The closest w
 allowed to RBs, which won 4 of 5 seasons, but its range included zero.
 
 The projections are frozen in `outputs/stage10_models.json`, trained on 2017-2022.
+
+## Phase D results
+
+Three shapes were compared on 2018-2022, with practice lines (the last-8 median, set to a
+half number). "History", the shape of past misses, was best in all four markets, and is
+frozen in `outputs/stage10_chances.json`. It beat the usual share of overs in 5 of 5 seasons
+in every market. High chances were a little too high: for receiving yards, 71% happened 66%
+of the time. Real lines are harder than practice lines, so expect less from the real test.
 
 ## Waiting on the owner (not blocking)
 
