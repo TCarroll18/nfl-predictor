@@ -145,13 +145,20 @@ def draw_status(last_run, schedule, now):
     following = describe_next(schedule, read("finished_at_utc"), now)
     if checked is None:
         return f'{STYLE}<div class="status">{escape(following)}</div>'
+    rosters = read("roster_updated_at_utc")
     details = f"<p>We last checked injuries and QBs on {escape(long_time(checked))}.</p>"
     if source is not None:
         details += (
             "<p>The injury reports we use were last updated by their source, "
             f"nflverse, on {escape(long_time(source))}.</p>"
         )
+    if rosters is not None:
+        details += (
+            "<p>The rosters, which show who is on a reserve list, were last updated on "
+            f"{escape(long_time(rosters))}.</p>"
+        )
+    updated = f"Injury reports updated: {escape(short_time(source, now))}<br>" if source else ""
     return (
         f'{STYLE}<details class="status"><summary>Injuries and QBs last checked: '
-        f"{escape(short_time(checked, now))}<br>{escape(following)}</summary>{details}</details>"
+        f"{escape(short_time(checked, now))}<br>{updated}{escape(following)}</summary>{details}</details>"
     )

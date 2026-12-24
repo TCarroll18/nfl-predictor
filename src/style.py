@@ -46,6 +46,10 @@ CSS = """
 .card .qbs { margin-top: 10px; }
 .card .note { color: var(--soft); font-size: 15px; }
 .card .unsure { color: var(--alert); font-weight: 600; font-size: 15px; }
+.card details > p { font-size: 15px; }
+.card .effect { font-weight: 600; font-size: 15px; }
+.card .new { display: inline-block; border-radius: 4px; padding: 0 6px; font-size: 13px;
+  font-weight: 700; color: var(--alert); background: var(--alert-bg); }
 .card .result { margin: 8px 0 4px; font-weight: 700; font-size: 18px; }
 .card details { margin-top: 12px; border-top: 1px solid var(--line); }
 .card summary { cursor: pointer; padding: 11px 0 3px; font-weight: 600; min-height: 32px; }

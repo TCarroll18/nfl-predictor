@@ -5,7 +5,7 @@ from html import escape
 from src.status import clock
 from src.style import CSS
 
-MOST_MISSING = 5  # players listed per team
+MOST_MISSING = 8  # players listed per team
 
 
 def points(count):
@@ -89,17 +89,60 @@ def draw_result(pick):
     )
 
 
+def draw_effect(side):
+    """How far the team's missing regulars move our spread."""
+    if side.missing_points is None:
+        return ""
+    size = round(side.missing_points, 1)
+    if abs(side.missing_points) < 0.1:
+        text = "almost none. "
+        if any(player["is_new"] and player["counts"] for player in side.missing):
+            text += "This team was already missing players in recent games"
+        else:
+            text += "They are missing about as much as in recent games"
+    elif size > 0:
+        text = f"+{size} points. They are healthier than in recent games"
+    else:
+        text = f"−{-size} points. They are missing more than in recent games"
+    return f'<p class="effect">Effect on their spread: {text}.</p>'
+
+
 def draw_missing(side):
+    change = f"<p>{escape(side.change)}</p>" if side.change else ""
+    title = f"<h4>{escape(side.nick)}</h4>{change}{draw_effect(side)}"
     if not side.missing:
-        return f"<li><strong>{escape(side.nick)}:</strong> no regulars listed</li>"
+        return f"{title}<p>Nobody with a big role is listed.</p>"
     players = "".join(
-        f"<li>{escape(player['name'])}: {escape(player['note'])}</li>"
+        f"<li>{'<span class=new>New</span> ' if player['is_new'] else ''}"
+        f"<strong>{escape(player['name'])}</strong>: {escape(player['note'])}. "
+        f"<em>{escape(player['counted'])}.</em></li>"
         for player in side.missing[:MOST_MISSING]
     )
     more = len(side.missing) - MOST_MISSING
     if more > 0:
         players += f"<li>and {more} more</li>"
-    return f"<li><strong>{escape(side.nick)}</strong><ul>{players}</ul></li>"
+    return f"{title}<ul>{players}</ul>"
+
+
+def draw_injuries(pick):
+    """The injury report, which opens from its own line on the card."""
+    if not pick.reasons:
+        return ""  # nothing was saved for this prediction
+    new = sum(player["is_new"] for side in [pick.away, pick.home] for player in side.missing)
+    waiting = "" if pick.final_injuries else (
+        '<p class="note">Logged before both teams’ final injury reports, so more '
+        "players could still be ruled out.</p>"
+    )
+    times = f'<p class="note">{escape(pick.injury_times)}</p>' if pick.injury_times else ""
+    return (
+        f"<details><summary>Injury report{f' ({new} newly out)' if new else ''}</summary>"
+        f"{draw_missing(pick.away)}{draw_missing(pick.home)}"
+        '<p class="note" style="margin-top:12px">Lists anyone who usually plays at least a '
+        "third of the snaps. “Counted” means our main model treats him as missing. "
+        "Quarterbacks are shown above, and count separately. New means first shown as out "
+        "in the last 24 hours. The changes in win chance and spread cover everything that "
+        f"changed, not only injuries.</p>{waiting}{times}</details>"
+    )
 
 
 def draw_details(pick, matchups=""):
@@ -119,20 +162,14 @@ def draw_details(pick, matchups=""):
                 f"<h4>Biggest reason against it</h4><ul><li>{escape(text)} "
                 f"(takes away about {points(-size)})</li></ul>"
             )
-        missing = f"<ul>{draw_missing(pick.away)}{draw_missing(pick.home)}</ul>"
-        if not pick.final_injuries:
-            missing += (
-                '<p class="note">Logged before the final injury reports, so this '
-                "only covers players on reserve lists.</p>"
-            )
     else:
-        why = missing = '<p class="note">Not saved for this prediction.</p>'
+        why = '<p class="note">Not saved for this prediction.</p>'
     logged = f"{pick.logged_at:%A, %B} {pick.logged_at.day} at {clock(pick.logged_at)}"
     return (
-        "<details><summary>Why this pick, injuries and more</summary>"
+        "<details><summary>Why this pick, and more</summary>"
         f"<h4>Main reasons for the {escape(pick.pick.nick)}</h4>{why}"
         f"{draw_likely_range(pick)}"
-        f"{matchups}<h4>Key missing players</h4>{missing}"
+        f"{matchups}"
         f"<h4>All three models</h4><table>{models}</table>"
         f'<p class="note" style="margin-top:12px">Logged {logged}</p></details>'
     )
@@ -165,7 +202,7 @@ def draw_card(pick, is_next=False, show_day=False, matchups=""):
         f"{draw_market(pick)}"
         f"{draw_lines(pick)}"
         f'<div class="qbs">{draw_qb(pick.away)}{draw_qb(pick.home)}</div>'
-        f"{draw_details(pick, matchups)}</article>"
+        f"{draw_injuries(pick)}{draw_details(pick, matchups)}</article>"
     )
 
 

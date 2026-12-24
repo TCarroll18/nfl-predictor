@@ -16,6 +16,7 @@ from views.common import (
     load_forecasts,
     load_key_matchups,
     load_log,
+    load_score_log,
     load_scores_or_warn,
     read_json,
     show_status,
@@ -43,7 +44,8 @@ title.title(f"Week {week} picks")
 scores = load_scores_or_warn(season)
 
 picks = picks_for_week(
-    log, season, week, teams, details, scores, pd.Timestamp.now(tz="UTC"), load_forecasts()
+    log, season, week, teams, details, scores, pd.Timestamp.now(tz="UTC"), load_forecasts(),
+    load_score_log(),
 )
 matchups = load_key_matchups(picks, season, week, teams)
 upcoming = [pick for pick in picks if pick.status == "upcoming"]
