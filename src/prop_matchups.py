@@ -20,6 +20,7 @@ from src.props import TEAM_RATE
 STYLE = ["pass_rate", "throw_depth", "pressure"]
 STYLE_GROUPS = 4
 COACH_WEIGHT = 0.06  # how much the newest game counts, as for team efficiency
+FIRST_GUESS = {"off_pass_rate": 0.5, "off_throw_depth": 8.0, "off_pressure": 0.2}
 
 PLAY_COLUMNS = ["game_id", "season", "posteam", "defteam", "pass", "rush", "two_point_attempt",
                 "down", "qtr", "wp", "air_yards", "sack", "qb_hit"]  # fmt: skip
@@ -67,7 +68,8 @@ def summarize_style(plays):
     """Return how each offense played in each game.
 
     The passing rate only counts early downs in close games, when teams do what they
-    like rather than what the score demands. `wp` has no betting data in it.
+    like rather than what the score demands. `wp` has no betting data in it. A blowout
+    can have no such plays, which leaves a blank for `fill_blanks`.
     """
     plays = plays[(plays["two_point_attempt"] != 1) & ((plays["pass"] == 1) | (plays["rush"] == 1))]
     is_choice = plays["down"].isin([1, 2]) & (plays["qtr"] <= 3) & plays["wp"].between(0.2, 0.8)
@@ -85,8 +87,19 @@ def summarize_style(plays):
     groups = numbers.groupby(["game_id", "team"])
     summary = groups[["off_pass_rate", "off_throw_depth", "off_pressure"]].mean()
     summary["off_plays"] = groups["off_plays"].sum()
-    # A blowout can have no close plays. Count that as an average game.
-    return summary.fillna(summary.mean()).reset_index()
+    return summary.reset_index()
+
+
+def fill_blanks(summary, games):
+    """Count a blank as an average game, using only games from EARLIER DAYS."""
+    days = summary["game_id"].map(games.set_index("game_id")["kickoff"]).dt.normalize()
+    filled = summary.copy()
+    for column, guess in FIRST_GUESS.items():
+        by_day = summary.groupby(days)[column].agg(["sum", "count"])
+        before = by_day.cumsum().shift(fill_value=0)
+        average = (before["sum"] / before["count"]).fillna(guess)  # nothing earlier yet
+        filled[column] = summary[column].fillna(days.map(average))
+    return filled
 
 
 def rate_styles(games, summary):
@@ -111,19 +124,23 @@ def describe_coaches(games, coaches, summary, lead_shares):
     """Return {(game, team): the head coach's habits before the game}.
 
     Habits belong to the coach, so they follow him to a new team. A coach we haven't
-    seen starts at the average of everyone's earlier games.
+    seen starts at everyone's average from EARLIER DAYS, because games on the same day
+    may not be over yet.
     """
     habits = summary.set_index(["game_id", "team"])[["off_pass_rate", "off_plays"]]
     habits = {key: tuple(row) for key, row in zip(habits.index, habits.to_numpy())}
     known, last_season, result = {}, {}, {}
     # Start from a rough guess that counts as 50 games, so no single game decides it.
     everyone, count = np.array([0.5, 60.0, 0.6]), 50
+    day, start = None, everyone
     for game in games.itertuples():
+        if game.kickoff.normalize() != day:
+            day, start = game.kickoff.normalize(), everyone
         for side in ["home", "away"]:
             team = getattr(game, f"{side}_team")
             coach = coaches[game.game_id, team]
             before = last_season.get((team, game.season - 1))
-            usual = known.get(coach, everyone)
+            usual = known.get(coach, start)
             result[game.game_id, team] = {
                 "coach_pass_rate": usual[0],
                 "coach_plays": usual[1],
