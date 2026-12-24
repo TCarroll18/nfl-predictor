@@ -14,6 +14,7 @@ import pandas as pd
 from src.evaluate import win_rate_range
 from src.live import predictions_that_count
 from src.live_scores import scores_that_count
+from src.live_totals import totals_that_count
 
 TOO_FEW = 100  # below this many decided games, it is too early to judge
 GAPS = ["Under 2 points", "2 to 4 points", "More than 4 points"]
@@ -75,19 +76,28 @@ def find_finished(schedule):
     }
 
 
-def list_live_games(log, score_log, scores, final_lines):
+def list_live_games(log, score_log, scores, final_lines, total_log=None):
     """Return a spread row and a total row for each finished game.
 
     Only the last prediction before kickoff counts. If its spread and total weren't
     saved, the game is left out, even if an earlier prediction had them. `scores` maps
     each game to (away, home), overtime included, and `final_lines` to (spread, total).
+
+    A game with a newer total in `total_log` uses the last one logged before kickoff and the
+    line saved with it. Each game has one total: the one the site showed.
     """
     saved = scores_that_count(score_log)
+    totals = {} if total_log is None else totals_that_count(total_log)
     rows = []
     for win in predictions_that_count(log).to_dict("records"):
         game = win["game_id"]
-        forecast = saved.get(game)
-        if game not in scores or forecast is None:
+        forecast, new = saved.get(game), totals.get(game)
+        if game not in scores:
+            continue
+        if new is not None:
+            rows.append((game, "total", new["total"], new["market_total_line"],
+                         sum(scores[game]), final_lines.get(game, (None, None))[1]))  # fmt: skip
+        if forecast is None:
             continue
         if forecast["win_logged_at_utc"] != win["logged_at_utc"]:
             continue  # it belongs to an earlier prediction
@@ -95,7 +105,7 @@ def list_live_games(log, score_log, scores, final_lines):
         final_spread, final_total = final_lines.get(game, (None, None))
         rows.append((game, "spread", forecast["home_margin"],
                      forecast["market_spread_line"], home - away, final_spread))  # fmt: skip
-        if forecast["total_used"] == "model":  # a borrowed total isn't our prediction
+        if new is None and forecast["total_used"] == "model":  # a borrowed total isn't our prediction
             rows.append((game, "total", forecast["total"],
                          forecast["market_total_line"], home + away, final_total))  # fmt: skip
     return add_results(pd.DataFrame(rows, columns=COLUMNS))

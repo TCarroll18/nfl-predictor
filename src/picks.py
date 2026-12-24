@@ -12,6 +12,7 @@ import pandas as pd
 from src.evaluate import betting_baseline
 from src.lines import GAP_LABELS, find_gap
 from src.live import NO_FINAL_STATUS, predictions_that_count
+from src.live_totals import describe_moves
 from src.status import EASTERN, clock
 
 # How long a player who is newly out is marked "New", and how far back changes go.
@@ -68,6 +69,8 @@ class Forecast:
     exact_total: float
     exact_market_total: float
     total_used: str  # "model", or "market" if the total was borrowed
+    total_moves: str = ""  # such as "Rain and wind: −4 points"
+    weather: str = ""  # what our total knows about the weather, or "" for the older total
 
 
 @dataclass
@@ -329,7 +332,7 @@ def make_forecast(row, saved, home, away, home_is_pick):
         market_spread = "Even"
     else:
         market_spread = write_spread(home if line > 0 else away, abs(line))
-    total = saved["total"]
+    total, details = saved["total"], saved.get("total_details")
     return Forecast(
         score=", ".join(f"{side.nick} {points}" for side, points in sides),
         spread=write_spread(pick, margin),
@@ -348,6 +351,8 @@ def make_forecast(row, saved, home, away, home_is_pick):
         exact_total=total,
         exact_market_total=None if pd.isna(market_total) else market_total,
         total_used=saved.get("total_used", "model"),
+        total_moves=describe_moves(details) if details else "",
+        weather=details["weather"] if details else "",
     )
 
 

@@ -37,6 +37,7 @@ CSS = """
 .game .market { margin-top: 7px; }
 .game .ours { display: flex; flex-wrap: wrap; gap: 0 14px; }
 .game .ours span { white-space: nowrap; }
+.game .moves { margin: 2px 0 0; font-size: 14px; opacity: .85; }
 .game .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 .game .tags span { border: 1px solid var(--soft); border-radius: 6px; padding: 1px 8px;
   font-size: 14px; }

@@ -135,6 +135,26 @@ learn and to show employers, so I need to be able to explain every part of it.
 - In stage 11, a player's usual snap share is the median of his recent games, so a game he
   left early doesn't lower it. The chosen model keeps its average. Past weekly depth charts
   have no dates, so stage 11 uses the previous week's chart.
+- Stage 12 adds a weather and QB adjustment to the stage 8 total. Its inputs are fixed in
+  `outputs/stage12_definitions.md`: forecast wind, forecast rain and QB changes. This is an
+  exception to the rule that forecasts aren't used in models. Snow and cold are kept separate
+  from rain, and get no adjustment.
+- The stage 12 total replaces the stage 8 total only if the version with all three inputs, on
+  2018–2022, has a lower average miss than stage 8, is better in at least 4 of 5 seasons, and
+  has a 95% bootstrap range for its gain that excludes zero. Each input alone is reported but
+  can't pass. 2023–2026 isn't scored.
+- The adjustment is learned only from misses of totals that used earlier games only.
+- If stage 12 passes, it is the only total shown, the score uses it, and the stage 8 total is
+  still logged in the background. If it fails, the stage 8 total stays, with a short warning on
+  rainy or windy games. Show one total, never two. The winner and spread never change because
+  of it, and the player projections keep using the stage 8 total.
+- The Track record page keeps one live total record, with the date any new total took over.
+- Stage 12's total passed on 2018–2022 and is frozen in `outputs/stage12_total.json`. The Track
+  record page counts the last total logged before kickoff, with the line saved with it.
+- A card says what moved the total in one short line: weather when it lowers the total by a
+  point or more, and a QB change of a point or more only when a team has a new starter.
+- Rain isn't used in any player projection. It passed only for receiving yards, where the
+  owner left it out: the gain was too small to justify changing a frozen projection.
 - Don't score 2023–2026 again until the final model is chosen, after the model
   comparison stage (stage 5).
 
@@ -143,7 +163,8 @@ learn and to show employers, so I need to be able to explain every part of it.
 2. EPA team efficiency
 3. QB and rest features. Weather is left out: the data has recorded conditions,
    which aren't known before kickoff, and many readings are missing. Real pregame
-   forecasts may be used for the stage 9 signals, but not in the models.
+   forecasts may be used for the stage 9 signals, stage 10 and stage 12, but not in the
+   win model.
 4. Player availability and position matchups. Use past player stats, past snap
    counts and pregame injury reports to build a small number of position-group
    scores per team, then test whether they improve on the team-level model using
@@ -156,3 +177,4 @@ learn and to show employers, so I need to be able to explain every part of it.
 9. Tracked signals: four ideas about where the betting market might be off
 10. Player props: projections compared with lines saved before kickoff
 11. Player-value injuries, as a challenger to the chosen model (failed and closed)
+12. A total that accounts for forecast wind, forecast rain and QB changes
