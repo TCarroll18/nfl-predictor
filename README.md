@@ -113,8 +113,8 @@ it fails, the picks are still logged. It does three things:
   - A dry run costs 4 credits on a branch where this code changed, and otherwise none.
 - **Logs player projections** in `predictions/props_log.csv`, and a game total built from
   them in `predictions/props_total_log.csv`. A row is added when a projection changes or a
-  player drops out. The last row before kickoff counts. What drives each one (usual role,
-  injuries, game script, opponent and wind) is saved after that, in
+  player drops out. The last row before kickoff counts. What drives each one (recent
+  workload and efficiency, injuries, game script, opponent and wind) is saved after that, in
   `predictions/props_details.json`, for the matchup labels. The labels don't change a
   projection or a pick.
 - **Saves the quick picks** for the first page in `predictions/quick_picks_log.csv`: the most

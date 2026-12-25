@@ -54,9 +54,9 @@ UNTESTED = "Player props haven’t been tested against real lines yet."
 def gap_reason(row, prop):
     """Name what explains the most of the gap between the line and our projection.
 
-    The gap is how far his usual role is from the line, plus what each reason adds, so these
-    parts always add up to it. The largest one on our side is named. This depends on the line,
-    so it is worked out when the page opens and never saved in the public log.
+    The gap is how far his recent workload and efficiency are from the line, plus what each
+    reason adds, so these parts always add up to it. The largest one on our side is named. This
+    depends on the line, so it is worked out when the page opens and never saved in the public log.
     """
     if prop is None or not prop.reasons or prop.projection != row.ours:
         return row.reason  # the reasons belong to another projection, so keep the saved words
@@ -67,7 +67,8 @@ def gap_reason(row, prop):
     unit = "catches" if row.kind == "receptions" else "yards"
     if name == "role":
         where = "above" if is_over else "below"
-        return f"His usual role is about {show_number(found['role'], row.kind)} {unit}, {where} the {row.market:g} line"
+        size = f"about {show_number(found['role'], row.kind)} {unit}"
+        return f"Recent workload and efficiency: {size}, {where} the {row.market:g} line"
     names = {
         "injuries": "Teammates’ injuries" if is_over else "Injuries",
         "script": "Expected game script",

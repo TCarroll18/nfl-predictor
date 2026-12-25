@@ -326,7 +326,7 @@ def test_player_props_show_the_matchup_and_what_drives_it(props_folder, monkeypa
     save_reasons(props_folder)
     app = open_page("player_props", monkeypatch)
     text = page_text(app)
-    for words in ["Strong plus, +6.3 yards", "more rushing than average", "Usual role</td><td>64.1",
+    for words in ["Strong plus, +6.3 yards", "more rushing than average", "Recent workload and efficiency</td><td>64.1",
                   "Our projection</td><td>71.4 yards"]:  # fmt: skip
         assert words in text, words
     views = app.segmented_control[1]
