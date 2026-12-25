@@ -4,7 +4,9 @@ Tested on 2018–2022 by the rules in [stage14_definitions.md](stage14_definitio
 first. 2023–2026 wasn't scored. To repeat: `python -m scripts.compare_prop_volume`.
 
 **Two of the four stats passed: receiving yards and catches.** Rushing yards and passing yards failed, so
-they stay as they are. Nothing is live yet.
+they stay as they are. The owner approved building the live version on December 25, 2026. It is
+frozen in `stage14_models.json`, trained on 2017–2022, with a pull of 30 on volume: the lowest average
+miss over all five test seasons.
 
 ## Every test
 

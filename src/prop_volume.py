@@ -34,14 +34,20 @@ def load_chances(seasons):
     return combine_chances(stats, snaps, players, plays)
 
 
+def find_snap_shares(snaps, players):
+    """Return each player's share of offensive snaps in each game."""
+    ids = players.dropna(subset=["pfr_id", "gsis_id"]).drop_duplicates("pfr_id")
+    snaps = snaps.assign(player_id=snaps["pfr_player_id"].map(ids.set_index("pfr_id")["gsis_id"]))
+    snaps = snaps[snaps["offense_snaps"] > 0].dropna(subset=["player_id"])
+    snaps = snaps.rename(columns={"offense_pct": "snap_share"})
+    return snaps.drop_duplicates(["game_id", "player_id"]).set_index(["game_id", "player_id"])[["snap_share"]]
+
+
 def combine_chances(stats, snaps, players, plays):
     key = ["game_id", "player_id"]
     air = stats.rename(columns={"receiving_air_yards": "air", "passing_air_yards": "pass_air"})
     air = air.drop_duplicates(key).set_index(key)[["air", "pass_air"]]
-    ids = players.dropna(subset=["pfr_id", "gsis_id"]).drop_duplicates("pfr_id")
-    snaps = snaps.assign(player_id=snaps["pfr_player_id"].map(ids.set_index("pfr_id")["gsis_id"]))
-    snaps = snaps[snaps["offense_snaps"] > 0].dropna(subset=["player_id"])
-    snaps = snaps.drop_duplicates(key).set_index(key)["offense_pct"].rename("snap_share")
+    snaps = find_snap_shares(snaps, players)["snap_share"]
     close = plays[
         (plays["rush_attempt"] == 1)
         & (plays["two_point_attempt"] != 1)
@@ -72,6 +78,19 @@ def describe_records(games, player_games, chances, qbs):
 
     A QB's record only counts his starts. `qbs` maps (game, team) to the starting QB.
     """
+    return go_through(games, player_games, chances, qbs)[0]
+
+
+def latest_records(finished, player_games, snap_shares):
+    """Return each RB, WR and TE's record after his last finished game, for upcoming ones."""
+    unused = dict.fromkeys(CHANCES.values(), 0.0)  # quality of chances wasn't kept
+    histories = go_through(finished, player_games, snap_shares.assign(**unused), {})[1]
+    records = {player: history.describe() for player, history in histories.items()}
+    return pd.DataFrame.from_dict(records, orient="index")
+
+
+def go_through(games, player_games, chances, qbs):
+    """Return (a row for each player and game, each player's history after the last one)."""
     order = dict(zip(games["game_id"], range(len(games))))
     table = player_games[player_games["game_id"].isin(order)].join(chances, on=["game_id", "player_id"])
     for volume in CHANCES:
@@ -84,7 +103,7 @@ def describe_records(games, player_games, chances, qbs):
         is_start = row["position"] != "QB" or qbs.get((row["game_id"], row["team"])) == row["player_id"]
         rows.append({"game_id": row["game_id"], "player_id": row["player_id"]} | history.describe())
         history.add(row, is_start)
-    return pd.DataFrame(rows).set_index(["game_id", "player_id"])
+    return pd.DataFrame(rows).set_index(["game_id", "player_id"]), dict(histories)
 
 
 class History:
@@ -129,22 +148,36 @@ def add_records(rows, records, chances):
 # --- Inputs for one market --------------------------------------------------
 
 
+def average_shares(training, volume):
+    return training.groupby("position")[f"share_{volume}"].mean().to_dict()
+
+
+def pull_inputs(rows, volume, averages):
+    """How far his share is from average, times how long and how steady his record is."""
+    far = rows[f"share_{volume}"] - rows["position"].map(averages)
+    return {"far_x_length": far * rows["length"], "far_x_steady": far * rows[f"steady_{volume}"]}
+
+
+def add_frozen_inputs(rows, volume, averages):
+    """The inputs of the frozen version, which doesn't use any for QBs."""
+    return rows.assign(**pull_inputs(rows, volume, averages), own_trend=rows[f"trend_{volume}"])
+
+
 def add_inputs(rows, market, pull, is_training):
     """Add the ideas' columns. Averages come from the training rows only."""
     volume, chance = market.volume, CHANCES[market.volume]
     training = rows[is_training]
     if volume == "attempts":
         far = (rows["usual_attempts"] - rows["team_attempts"]).fillna(0.0)
+        pulls = {"own_far": far, "far_x_length": far * rows["length"],
+                 "far_x_steady": far * rows["steady_attempts"]}  # fmt: skip
     else:
-        average = training.groupby("position")[f"share_{volume}"].mean()
-        far = rows[f"share_{volume}"] - rows["position"].map(average)
+        pulls = pull_inputs(rows, volume, average_shares(training, volume))
     groups = training.groupby("position")
     usual = groups[f"actual_{chance}"].sum() / groups[f"actual_{volume}"].sum()
     faded = rows[f"faded_{RATES[market.rate][1]}"]
     return rows.assign(
-        own_far=far,
-        far_x_length=far * rows["length"],
-        far_x_steady=far * rows[f"steady_{volume}"],
+        **pulls,
         own_trend=rows[f"trend_{volume}"],
         chance_quality=(rows[f"faded_{chance}"] + pull * rows["position"].map(usual)) / (faded + pull),
     )

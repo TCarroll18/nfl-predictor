@@ -157,11 +157,16 @@ def show(result):
     print(f"  {'PASSED' if result['passed'] else 'FAILED'}")
 
 
-def main():
+def load_inputs():
+    """Return everything `build_table` needs, for games through 2022."""
     data = load_everything()
     seasons = range(FIRST_HISTORY_SEASON, LAST_SEASON + 1)
     chances, starters = load_chances(seasons), load_starting_qbs(seasons)
-    records = describe_records(data["games"], data["player_games"], chances, starters)
+    return data, describe_records(data["games"], data["player_games"], chances, starters), chances
+
+
+def main():
+    data, records, chances = load_inputs()
     with ProcessPoolExecutor(max_workers=len(SHARE_WEIGHTS)) as pool:
         built = pool.map(partial(build_table, data, records, chances), SHARE_WEIGHTS)
         tables = dict(zip(SHARE_WEIGHTS, built))

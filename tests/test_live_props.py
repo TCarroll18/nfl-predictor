@@ -16,6 +16,7 @@ from src.live_props import (
     make_player_rows,
     make_total_rows,
     project_players,
+    replaced_on,
 )
 from src.prop_cards import draw_prop, list_props, make_note, most_common_lines
 from src.prop_models import MARKETS, Settings, fit_market
@@ -31,6 +32,9 @@ UPCOMING = pd.DataFrame(
 )  # fmt: skip
 
 
+VERSIONS = {market.name: "v1" for market in MARKETS}
+
+
 def player(player_id="p1", projection=60.0, **changes):
     row = {
         "game_id": "g", "team": "PHI", "opponent": "HOU", "player_id": player_id, "position": "RB",
@@ -41,9 +45,9 @@ def player(player_id="p1", projection=60.0, **changes):
     return row | changes
 
 
-def log_rows(players, log=None, now=NOW):
+def log_rows(players, log=None, now=NOW, **versions):
     table = pd.DataFrame(players, columns=list(player()))
-    return make_player_rows(table, {"p1": "Al Run"}, log, UPCOMING, "v1", "abc", now)
+    return make_player_rows(table, {"p1": "Al Run"}, log, UPCOMING, VERSIONS | versions, "abc", now)
 
 
 # --- The same as the backtest ---
@@ -98,6 +102,35 @@ def test_a_player_who_drops_out_is_marked_and_can_return():
     assert log_rows([player()], log).empty  # said once is enough
     back = log_rows([player(), player("p2", 30.0)], log)
     assert back[["player_id", "status"]].values.tolist() == [["p2", ACTIVE]]
+
+
+def test_a_new_version_logs_only_the_stats_it_replaces():
+    """Even an unchanged number gets a row, so the log shows when the version changed."""
+    players = [player(), player(market="receptions", projection=3.0)]
+    first = log_rows(players)
+    later = NOW + pd.Timedelta(minutes=5)
+    changed = log_rows(players, first, later, receptions="v2")
+    assert changed[["market", "version"]].values.tolist() == [["receptions", "v2"]]
+    log = pd.concat([first, changed], ignore_index=True)
+    assert log_rows(players, log, later, receptions="v2").empty
+    assert replaced_on(log, "v2") == later and replaced_on(first, "v2") is replaced_on(None, "v2") is None
+
+
+def test_only_the_stats_that_passed_get_the_new_version():
+    models = {"version": "props-v1", "with_lines": {m.name: m.name for m in MARKETS}}
+    newer = json.loads(predict_props.NEW_MODELS.read_text())
+    shown, versions, replaced = predict_props.pick_versions(models, newer)
+    assert versions == {"rushing_yards": "props-v1", "receiving_yards": "props-v2",
+                        "receptions": "props-v2", "passing_yards": "props-v1"}  # fmt: skip
+    assert replaced == {"receiving_yards": "receiving_yards", "receptions": "receptions"}
+    assert shown["rushing_yards"] == "rushing_yards" and shown["passing_yards"] == "passing_yards"
+
+
+def test_a_problem_with_the_old_version_only_warns(monkeypatch):
+    warnings = []
+    monkeypatch.setattr(predict_props, "show_warning", warnings.append)
+    predict_props.save_old_version(None, {"receptions": {}}, {}, {}, UPCOMING, "v1", "abc", NOW, True)
+    assert "weren't logged" in warnings[0]
 
 
 def test_rows_logged_after_kickoff_never_count():

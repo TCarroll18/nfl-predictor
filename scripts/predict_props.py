@@ -18,6 +18,7 @@ import pandas as pd
 from nflreadpy.config import update_config
 
 from scripts.compare_prop_totals import FROZEN as POINTS
+from scripts.freeze_prop_volume import FROZEN as NEW_MODELS
 from scripts.freeze_props import FROZEN as MODELS
 from scripts.log_signals import read, save
 from scripts.predict_live import (
@@ -45,6 +46,7 @@ from src.live import (
     standard_team_codes,
 )
 from src.live_props import (
+    OLD_LOG,
     PROPS_LOG,
     TOTAL_LOG,
     build_live_tables,
@@ -58,6 +60,7 @@ from src.live_scores import SCORE_LOG, scores_that_count
 from src.live_signals import latest_winds, pick_games
 from src.players import combine_statuses
 from src.prop_reasons import DETAILS, add_games, explain_players, ordinary_values
+from src.prop_volume import find_snap_shares, latest_records
 from src.props import (
     FIRST_HISTORY_SEASON,
     FIRST_SNAP_SEASON,
@@ -111,6 +114,24 @@ def save_reasons(tables, models, player_games, finished, upcoming, dry_run):
         show_warning(f"What drives the projections wasn't saved: {type(error).__name__}: {error}")
 
 
+def pick_versions(models, newer):
+    """Return (the models in use, which version each market uses, the replaced models)."""
+    shown = models["with_lines"] | newer["models"]
+    versions = {m: newer["version"] if m in newer["models"] else models["version"] for m in shown}
+    return shown, versions, {m: models["with_lines"][m] for m in newer["models"]}
+
+
+def save_old_version(tables, models, usual, names, upcoming, version, commit, now, dry_run):
+    """Keep logging what stage 14 replaced, in the background. A problem only shows a warning."""
+    try:
+        projected = project_players(tables, models, usual)
+        versions = dict.fromkeys(models, version)
+        rows = make_player_rows(projected, names, read(OLD_LOG), upcoming, versions, commit, now)
+        save(OLD_LOG, rows, "Log the replaced player projections in the background", dry_run)
+    except Exception as error:  # the projections in use are already logged
+        show_warning(f"The replaced projections weren't logged: {type(error).__name__}: {error}")
+
+
 def save_props_run():
     """Record which picks these projections go with, so the website knows a run is done."""
     try:
@@ -129,6 +150,7 @@ def run(dry_run):
     if not dry_run:
         check_code_is_committed()
     update_config(cache_mode="off")
+    newer = json.loads(NEW_MODELS.read_text())
     models, points = json.loads(MODELS.read_text()), json.loads(POINTS.read_text())
     now = utc_now()
     games, updated = load_schedule()
@@ -171,9 +193,11 @@ def run(dry_run):
         wind={} if forecasts is None else latest_winds(forecasts),
         weights=sorted({model["share_weight"] for model in all_models}),
     )
-    projected = project_players(
-        tables, models["with_lines"], usual_rates(player_games, finished, season)
-    )
+    records = latest_records(finished, player_games, find_snap_shares(snaps, players))
+    tables = {weight: table.join(records, on="player_id") for weight, table in tables.items()}
+    shown, versions, replaced = pick_versions(models, newer)
+    usual = usual_rates(player_games, finished, season)
+    projected = project_players(tables, shown, usual)
     totals = project_totals(tables, models["without_lines"], points["points"], finished, upcoming)
 
     now = utc_now()  # the downloads took a while, so check kickoff again
@@ -183,7 +207,7 @@ def run(dry_run):
     commit = git("rev-parse", "HEAD").strip()
     names = dict(zip(players["gsis_id"], players["display_name"]))
     rows = make_player_rows(
-        projected, names, read(PROPS_LOG), upcoming, models["version"], commit, now
+        projected, names, read(PROPS_LOG), upcoming, versions, commit, now
     )
     total_rows = make_total_rows(
         totals, scores, read(TOTAL_LOG), upcoming, points["version"], commit, now
@@ -194,7 +218,10 @@ def run(dry_run):
     print(f"{len(rows)} projections and {len(total_rows)} totals are new or changed.")
     save(PROPS_LOG, rows, f"Log player projections for week {week} ({len(rows)} rows)", dry_run)
     save(TOTAL_LOG, total_rows, f"Log player-based totals for week {week}", dry_run)
-    save_reasons(tables, models["with_lines"], player_games, finished, upcoming, dry_run)
+    save_reasons(tables, shown, player_games, finished, upcoming, dry_run)
+    save_old_version(
+        tables, replaced, usual, names, upcoming, models["version"], commit, now, dry_run
+    )
     return problems
 
 

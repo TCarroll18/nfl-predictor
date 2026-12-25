@@ -12,6 +12,7 @@ import numpy as np
 import pandas as pd
 from sklearn.linear_model import QuantileRegressor
 
+from src.prop_volume import add_frozen_inputs
 from src.props import RATES
 
 MIN_GAMES = 4  # earlier games a player needs
@@ -187,6 +188,8 @@ def fit_market(rows, market, settings, use_lines=True, extra=(), volume_penalty=
 
 def project_parts(rows, market, model):
     """Return the expected volume and efficiency."""
+    if "share_averages" in model:  # the stage 14 version, which has inputs of its own
+        rows = add_frozen_inputs(rows, market.volume, model["share_averages"])
     extra, use_lines = model["extra"], model["use_lines"]
     inputs = {
         "team": team_inputs(rows, market, use_lines),

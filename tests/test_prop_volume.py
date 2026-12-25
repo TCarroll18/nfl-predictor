@@ -17,6 +17,7 @@ from src.prop_volume import (
     combine_chances,
     describe_records,
     idea_inputs,
+    latest_records,
     passes_final_check,
     steadiness,
     trend,
@@ -68,6 +69,17 @@ def test_a_game_and_later_ones_never_change_a_record(week):
     pd.testing.assert_frame_equal(before[early].sort_index(), after[early].sort_index())
     if week < 12:
         assert not before[~early].sort_index().equals(after[~early].sort_index())
+
+
+def test_a_live_record_is_the_same_as_the_backtests():
+    league = make_league()
+    chances, games = make_chances(league), league["games"]
+    finished = league["player_games"]["game_id"] < "2018_12"
+    live = latest_records(games.iloc[:-1], league["player_games"][finished], chances[["snap_share"]])
+    past = make_records(league, chances).xs("2018_12_B_A")
+    names = ["length", "snap_trend", "steady_targets", "steady_carries", "trend_targets"]
+    players = [name for name in past.index if not name.endswith("qb")]
+    pd.testing.assert_frame_equal(live.loc[players, names], past.loc[players, names], check_names=False)
 
 
 def test_averages_come_from_the_training_rows_only():

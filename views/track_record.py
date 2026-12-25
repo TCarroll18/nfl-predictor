@@ -4,7 +4,7 @@ import pandas as pd
 import streamlit as st
 
 from src.lines import TOO_FEW, find_share, list_live_games, summarize
-from src.live_props import PROPS_LOG
+from src.live_props import PROPS_LOG, replaced_on
 from src.live_totals import started_on
 from src.prop_cards import MARKET_NAMES
 from src.prop_reasons import CUTOFFS, DETAILS
@@ -162,8 +162,20 @@ else:
 
 # --- Live player props ---
 
+def note_new_version():
+    """Say when stage 14's version took over, once it has been logged."""
+    since = replaced_on(read_csv(PROPS_LOG), read_json("outputs/stage14_models.json").get("version"))
+    if since is not None:
+        st.caption(
+            f"Since {since:%B} {since.day}, {since.year}, receiving yards and catches use a newer "
+            "version that looks at recent trends and how long and steady a player’s record is. The "
+            "gain in testing was small. Earlier games count with the projection we showed then."
+        )
+
+
 st.subheader("Live: player props")
 try:
+    note_new_version()
     show_player_props()
 except Exception:  # whatever went wrong, the other results still show
     st.info("Player results aren’t available right now.")

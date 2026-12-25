@@ -167,6 +167,9 @@ learn and to show employers, so I need to be able to explain every part of it.
 - A stage 14 version replaces the current one for a stat only if the top and bottom quarters of players
   also beat our projection closer to 50% of the time, and neither middle quarter moves more than 2
   percentage points further away. The owner sees every result before anything goes live.
+- Stage 14 passed for receiving yards and catches and is closed. That version is frozen in
+  `outputs/stage14_models.json`. Rushing and passing yards keep the stage 10 version. The replaced
+  version is still logged in the background, in `predictions/props_old_log.csv`, and never shown.
 - Quick picks, the first page, ranks numbers we already log. Its rules are fixed in
   `outputs/quick_picks_rules.md`, set before the first list and never changed because of results.
   It always says that bigger gaps haven't been right more often in our testing, and its
