@@ -192,6 +192,12 @@ def count_sides(rows):
     }
 
 
+def summarize_all_props(rows):
+    """All four stats added up: the main group, then expanded roles, which never join it."""
+    is_expanded = rows["group"] == EXPANDED
+    return {"main": count_sides(rows[~is_expanded]), "expanded": count_sides(rows[is_expanded])}
+
+
 def summarize_props(rows, market):
     """Everything the page shows for one stat. Expanded roles never join the main numbers."""
     rows = rows[rows["market"] == market]

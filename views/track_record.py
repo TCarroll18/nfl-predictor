@@ -8,8 +8,8 @@ from src.live_props import PROPS_LOG
 from src.live_totals import started_on
 from src.prop_cards import MARKET_NAMES
 from src.prop_reasons import CUTOFFS, DETAILS
-from src.prop_record import RESULTS, grade_props, summarize_props
-from src.prop_record_cards import draw_expanded, draw_games, draw_summary
+from src.prop_record import RESULTS, grade_props, summarize_all_props, summarize_props
+from src.prop_record_cards import draw_expanded, draw_games, draw_props_box, draw_summary
 from src.quick_cards import draw_graded, draw_record
 from src.quick_picks import QUICK_LOG, grade_lists
 from src.quick_picks import summarize as summarize_quick
@@ -43,14 +43,33 @@ from views.common import (
 )
 
 
-def show_player_props():
-    """Grade the player projections of finished games, one stat at a time."""
+def grade_player_props():
+    """Return the graded projections, or None if there are none, and whether lines loaded."""
     results = read_json(RESULTS)
-    lines = load_prop_lines() if results else None
-    rows = None
-    if results:
-        rows = grade_props(read_csv(PROPS_LOG), results, lines, read_json(DETAILS), read_json(CUTOFFS))
-    if rows is None or rows.empty:
+    if not results:
+        return None, False
+    lines = load_prop_lines()
+    rows = grade_props(read_csv(PROPS_LOG), results, lines, read_json(DETAILS), read_json(CUTOFFS))
+    return (None if rows.empty else rows), lines is not None
+
+
+def make_props_box():
+    """The player props box at the top. A problem here never hides the other three."""
+    try:
+        rows, has_lines = grade_player_props()
+        if rows is None:
+            return draw_props_box(None, "None yet")
+        if not has_lines:
+            return draw_props_box(None, "Sportsbook lines aren’t available right now")
+        return draw_props_box(summarize_all_props(rows))
+    except Exception:
+        return draw_props_box(None, "Player results aren’t available right now")
+
+
+def show_player_props():
+    """Show the player projections of finished games, one stat at a time."""
+    rows, has_lines = grade_player_props()
+    if rows is None:
         st.html(
             draw_panel(
                 '<p class="big">No player results yet</p><p>Games from December 24, 2026 on '
@@ -62,7 +81,7 @@ def show_player_props():
         "Player stat", list(read_json("outputs/stage10_models.json")["with_lines"]),
         default="rushing_yards", format_func=MARKET_NAMES.get, required=True, wrap=True,
     )  # fmt: skip
-    if lines is None:
+    if not has_lines:
         st.info(
             "Sportsbook lines aren’t available right now, so only projections and results are shown."
         )
@@ -124,7 +143,8 @@ else:
     games = list_live_games(log, load_score_log(), scores, final_lines, total_log)
     spread, total = [summarize(games[games["what"] == what]) for what in ["spread", "total"]]
     live = count_live(finished)
-    st.html(draw_summaries(live["right"], live["games"] - live["right"], spread, total))
+    wrong = live["games"] - live["right"]
+    st.html(draw_summaries(live["right"], wrong, spread, total, make_props_box()))
     st.subheader("Live: winner")
     st.html(draw_winner(live, count_live_labels(finished)))
     st.subheader("Live: spread")

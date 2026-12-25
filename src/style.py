@@ -102,6 +102,8 @@ CSS = """
 .wide .big { font-size: 40px; font-weight: 750; line-height: 1.15; }
 .wide .boxes { display: grid; gap: 12px;
   grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); }
+@media (min-width: 640px) { .wide .boxes.four { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 1100px) { .wide .boxes.four { grid-template-columns: repeat(4, 1fr); } }
 .wide .box { border: 1px solid var(--line); border-radius: 8px; padding: 4px 14px 8px; }
 .wide .chip { display: inline-block; width: 12px; height: 12px; margin-right: 8px;
   border-radius: 3px; border: 1px solid light-dark(#3a3d42, #d3d7dd); }

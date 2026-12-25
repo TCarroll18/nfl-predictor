@@ -19,9 +19,10 @@ from src.prop_record import (
     games_to_grade,
     grade_props,
     merge_results,
+    summarize_all_props,
     summarize_props,
 )
-from src.prop_record_cards import draw_games, draw_summary
+from src.prop_record_cards import draw_games, draw_props_box, draw_summary
 from tests.test_pages import open_page, page_text
 from views import common
 
@@ -157,6 +158,24 @@ def test_expanded_roles_are_kept_apart():
     assert "Expanded role, counted separately" in main and "1-0-0" in main and "0-1-0" in main
 
 
+def test_the_box_adds_up_all_four_stats_without_expanded_roles():
+    players = {"a": yards(70) | {"receptions": 1}, "b": yards(70), "c": None}
+    rows = grade(
+        [logged("a"), logged("a", 5.0, market="receptions"), logged("b", group=EXPANDED), logged("c")],
+        players,
+        [line("a"), line("a", 3.5, market="receptions"), line("b"), line("c")],
+    )
+    summary = summarize_all_props(rows)
+    box = draw_props_box(summary)
+    assert '<p class="big">1-1-0</p>' in box  # one win, one loss, and "c" didn't play
+    assert "Expanded role, counted separately: 1-0-0" in box
+    assert '<span class="new">Too early to judge</span>' in box
+    assert "2 results in 1 game" in box and "Props are usually graded the next day." in box
+    # The warning goes away once there are 100 decided results.
+    summary["main"] = count_sides(make_decided(10, 10))
+    assert "Too early to judge" not in draw_props_box(summary)
+
+
 def make_decided(games, per_game):
     """Whole games go one way, so their players are as linked as can be."""
     rows = [("win" if g % 2 else "loss", f"g{g}") for g in range(games) for _ in range(per_game)]
@@ -252,8 +271,11 @@ def test_the_step_cannot_affect_anything_else():
 
 # --- The page ---
 
+FINAL = pl.DataFrame({"game_id": [GAME], "home_score": [10.0], "away_score": [20.0],
+                      "spread_line": [-7.5], "total_line": [36.0]})  # fmt: skip
 
-def show(monkeypatch, results, lines):
+
+def show(monkeypatch, results, lines, schedule=None):
     """Open the real page with made-up projections, results and lines."""
     read_json, read_csv = common.read_json, common.read_csv
 
@@ -268,7 +290,7 @@ def show(monkeypatch, results, lines):
         common, "read_csv", lambda name: log if Path(name).name == "props_log.csv" else read_csv(name)
     )
     monkeypatch.setattr(common, "load_prop_lines", lambda: lines)
-    app = open_page("track_record", monkeypatch)
+    app = open_page("track_record", monkeypatch, *([] if schedule is None else [schedule]))
     text = page_text(app)
     assert "Backtest: winner" in text  # everything after it still shows
     return text + " ".join(info.value for info in app.info)
@@ -297,3 +319,19 @@ def test_no_token_still_lists_the_results(monkeypatch):
 @pytest.mark.parametrize("damaged", ["{not json", '{"2026_16_HOU_PHI": 5}'])
 def test_a_damaged_file_only_hides_this_section(monkeypatch, damaged):
     assert "Player results aren’t available" in show(monkeypatch, damaged, pd.DataFrame([line()]))
+
+
+@pytest.mark.parametrize(
+    "results, lines, words",
+    [
+        (RESULTS, pd.DataFrame([line("p1"), line("p2")]), "1-0-0"),
+        (RESULTS, None, "Sportsbook lines aren’t available right now"),
+        ("{}", None, "None yet"),
+        ("{not json", None, "Player results aren’t available right now"),
+    ],
+)
+def test_the_box_never_hides_the_other_three(monkeypatch, results, lines, words):
+    text = show(monkeypatch, results, lines, FINAL)
+    boxes = text.split("Player props</h4>")
+    assert "Winner</h4>" in boxes[0] and "Spread</h4>" in boxes[0] and "Total</h4>" in boxes[0]
+    assert words in boxes[1].split("</section>")[0]
