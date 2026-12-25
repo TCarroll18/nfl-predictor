@@ -140,7 +140,8 @@ def total_reason(saved, is_over, gap):
 
 
 def prop_reason(found, market, opponent_nick, is_over):
-    """What moved this projection toward our side, if it is a tenth of his usual role or more.
+    """What moved this projection toward our side, if it is a tenth of his recent workload and
+    efficiency or more.
 
     This is public, so it depends on our numbers and never on how far away the line is.
     """
@@ -163,7 +164,7 @@ def prop_reason(found, market, opponent_nick, is_over):
                                  f"The {opponent_nick} defense takes")),
         (found["wind"], word("wind", "The wind forecast adds", "The wind forecast takes")),
     ]  # fmt: skip
-    return biggest(moves, is_over, least) or f"Mostly his usual role: {size('role')}"
+    return biggest(moves, is_over, least) or f"Mostly recent workload and efficiency: {size('role')}"
 
 
 def biggest(moves, is_up, least):

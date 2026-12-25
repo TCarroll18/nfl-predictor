@@ -551,7 +551,7 @@ def test_reasons_only_name_what_points_our_way():
     # One point says little about a 6-point gap, and 3 yards little about a 40-yard role.
     assert total_reason(calm, True, gap=6.0) == "From both teams’ scoring and efficiency"
     usual = found | {"opponent": 3.0}
-    assert prop_reason(usual, "rushing_yards", "Ants", True) == "Mostly his usual role: about 40 yards"
+    assert prop_reason(usual, "rushing_yards", "Ants", True) == "Mostly recent workload and efficiency: about 40 yards"
     assert prop_reason(None, "rushing_yards", "Ants", True) == "What drives it wasn’t saved"
 
 
@@ -568,8 +568,8 @@ def test_a_player_reason_names_what_explains_most_of_the_gap():
         return gap_reason(row("passing_yards", ours=ours, market=line, side=side, player="Zed"), prop)
 
     assert reason(264.5) == "20 mph wind: −24 yards"  # his role is only 18.5 of the 32 yards
-    assert reason(280.5) == "His usual role is about 246 yards, below the 280.5 line"
-    assert reason(225.5, "over") == "His usual role is about 246 yards, above the 225.5 line"
+    assert reason(280.5) == "Recent workload and efficiency: about 246 yards, below the 280.5 line"
+    assert reason(225.5, "over") == "Recent workload and efficiency: about 246 yards, above the 225.5 line"
     assert reason(240.5, "over", 250.0, make_player(found | {"wind": 0.0}, 250.0)) == "Ants defense: +11 yards"
     # Without reasons for exactly this projection, the saved words stay.
     assert reason(264.5, ours=240.0) == reason(264.5, prop=None) == ""

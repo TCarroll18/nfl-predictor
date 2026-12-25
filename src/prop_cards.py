@@ -44,7 +44,7 @@ KINDS = {
     "passing_yards": "passing",
 }
 REASON_NAMES = {
-    "role": "Usual role",
+    "role": "Recent workload and efficiency",
     "injuries": "Injuries",
     "script": "Expected game script",
     "opponent": "Opponent",

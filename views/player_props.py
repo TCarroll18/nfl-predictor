@@ -34,9 +34,9 @@ them against real lines, from December 24, 2026 on.</p>
 average defense. On 2018 to 2022, the top 10% were Strong plus and the next 15% Plus. Minus works
 the same way. These effects are small: a rushing projection usually misses by about 27 yards. The
 labels haven’t been tested on their own.</p>
-<p><strong>What drives it</strong> starts with his usual role against an average defense, in an
-even game with no wind and nobody out. Then it adds the real numbers one at a time. No wind effect
-can mean calm, indoors or no forecast yet.</p>
+<p><strong>What drives it</strong> starts with his recent workload and efficiency against
+an average defense, in an even game with no wind and nobody out. Then it adds the real numbers one
+at a time. No wind effect can mean calm, indoors or no forecast yet.</p>
 <p><strong>Expanded role</strong> means he usually does less, but is expected to start because
 someone ahead of him is out. Those projections are less certain.</p>
 <p><strong>Lines</strong> are saved from about noon ET on the day of the game. Early afternoon games
