@@ -143,6 +143,36 @@ def say(text):
     st.html(draw_panel(f"<p>{text}</p>"))
 
 
+# --- Games that have kicked off ---
+
+
+def find_started():
+    """The rows that count from games that have kicked off: today's, or the whole week's."""
+    if quick is None:
+        return []
+    games = {
+        pick.game_id
+        for pick in (todays if scope == TODAY else picks.values())
+        if pick.status != "upcoming"
+    }
+    counted = rows_that_count(quick)
+    rows = read_rows(counted[counted["game_id"].isin(games)], lines)[0]
+    return sorted(
+        rows, key=lambda row: (picks[row.game_id].kickoff, row.game_id, row.kind != WINNER, row.kind)
+    )
+
+
+started = find_started()
+playing = [row for row in started if picks[row.game_id].status != "final"]
+finished = [row for row in started if picks[row.game_id].status == "final"]
+
+if playing:
+    st.subheader("Playing now")
+    show(playing)
+    st.caption("Our numbers from before kickoff. There are no live scores or stats here. "
+               "These move to Finished once the final score is in.")  # fmt: skip
+
+
 # --- Why there is no list, or the list ---
 
 
@@ -213,19 +243,15 @@ else:
             "and 1 for each player.".strip()
         )
 
-# --- Today's games that have kicked off ---
+# --- Finished games ---
 
-if scope == TODAY and quick is not None:
-    counted = rows_that_count(quick)
-    started = {pick.game_id for pick in todays if pick.status != "upcoming"}
-    over = read_rows(counted[counted["game_id"].isin(started)], lines)[0]
-    if over:
-        results = read_json(RESULTS)
-        words = {
-            row: describe_result(row, picks[row.game_id], *grade_row(row, scores, results))
-            for row in over
-        }
-        st.subheader("Started or finished today")
-        over.sort(key=lambda row: (picks[row.game_id].kickoff, row.game_id, row.kind != WINNER, row.kind))
-        show(over, words)
-        st.caption("These stay here until tomorrow. The Track record page keeps every result.")
+if finished:
+    results = read_json(RESULTS)
+    words = {
+        row: describe_result(row, picks[row.game_id], *grade_row(row, scores, results))
+        for row in finished
+    }
+    st.subheader("Finished today" if scope == TODAY else "Finished this week")
+    show(finished, words)
+    st.caption("“This week” keeps these until next week’s picks are out. "
+               "The Track record page keeps every result.")  # fmt: skip

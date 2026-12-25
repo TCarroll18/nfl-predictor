@@ -675,3 +675,35 @@ def test_a_list_with_no_big_differences_says_so(monkeypatch, scope, words):
     if scope == WEEK:
         app.segmented_control[0].set_value(WEEK).run()
     assert words in page_text(app)
+
+
+@pytest.mark.parametrize("scope, days, heading", [
+    (TODAY, 0, "Playing now"), (WEEK, 0, "Playing now"),
+    (TODAY, 0, "Finished today"), (WEEK, 0, "Finished this week"), (WEEK, 1, "Finished this week"),
+])  # fmt: skip
+def test_games_stay_after_kickoff(monkeypatch, scope, days, heading):
+    log = common.load_log()
+    log = log[log["week"] <= 16]
+    kickoff = pd.Timestamp(log[log["game_id"] == REAL_GAME].iloc[-1]["kickoff_utc"])
+    now = kickoff + pd.Timedelta(hours=1, days=days)
+    rows = logged((kickoff - pd.Timedelta(hours=1)).strftime("%Y-%m-%dT%H:%M:%SZ"),
+                  (REAL_GAME, kickoff.strftime("%Y-%m-%dT%H:%M:%SZ")),
+                  kind=WINNER, side="CHI", ours=0.69, market=0.62)  # fmt: skip
+    scores = {REAL_GAME: (17, 24)} if heading != "Playing now" else {}
+    show_log(monkeypatch, rows)
+    real = pd.Timestamp.now
+
+    class Clock(pd.Timestamp):
+        @classmethod
+        def now(cls, tz=None):
+            return now if tz else real()
+
+    monkeypatch.setattr(common, "load_log", lambda: log)
+    monkeypatch.setattr(common, "load_scores_or_warn", lambda season: scores)
+    monkeypatch.setattr(pd, "Timestamp", Clock)
+    app = open_page("quick_picks", monkeypatch)
+    app.segmented_control[0].set_value(scope).run()
+    text = page_text(app)
+    assert heading in text and "GB at CHI" in text
+    assert ("Packers 17, Bears 24" in text) == bool(scores)
+    assert ("Playing now" in text) != bool(scores)
