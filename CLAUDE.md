@@ -61,6 +61,8 @@ learn and to show employers, so I need to be able to explain every part of it.
   or on reserve is replaced by the next available QB, shown as "QB unconfirmed".
 - Never log a prediction after kickoff, or edit or delete a logged one.
 - Never label anything as a bet or recommend one.
+- Cards show "Our side" of the market's spread and total, such as "Eagles +6.5". It is always the
+  side the Track record page grades, from the numbers before rounding, and is never called a play.
 - Stage 9 signals are called "tracked signals". They are separate from the models, and
   no model uses them. Their definitions are fixed in `outputs/stage9_definitions.md`.
   All four are tracked whatever the 2023–2026 test shows. That test runs once, and only

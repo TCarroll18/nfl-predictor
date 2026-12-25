@@ -38,6 +38,20 @@ def find_result(ours, line, actual):
     return "win" if (actual > line) == (ours > line) else "loss"
 
 
+def name_side(what, ours, line, home, away):
+    """Return the side of the line our number is on, such as "Eagles +6.5" or "Under 47.5".
+
+    It is empty if there is no line, or if our number is exactly on it, as in `find_result`.
+    """
+    if pd.isna(line) or ours == line:
+        return ""
+    if what == "total":
+        return f"{'Over' if ours > line else 'Under'} {line:g}"
+    # Spreads are the home team's margin, so a home favorite at 3 gives up 3 points.
+    team, points = (home, -line) if ours > line else (away, line)
+    return f"{team} {points:+g}".replace("-", "−") if points else f"{team} even"
+
+
 def find_movement(ours, line, final_line):
     """Return whether the line later moved "toward" or "away" from our number."""
     if pd.isna(line) or pd.isna(final_line) or ours == line:

@@ -82,7 +82,12 @@ def draw_summary(summary, market):
         "<h4>Average miss</h4>",
         draw_misses(summary["miss"], market),
         "<h4>Our side of the line</h4>",
-        draw_sides([("All", summary["sides"])]),
+        draw_sides(
+            [
+                ("Main group", summary["sides"]),
+                ("Expanded role, counted separately", summary["expanded"]["sides"]),
+            ]
+        ),
         "<h4>By size of gap</h4>",
         draw_sides(gaps),
         "<h4>By matchup</h4>",
@@ -100,8 +105,8 @@ def draw_expanded(summary, market):
     sides = summary["expanded"]["sides"]
     return draw_panel(
         "<h4>Expanded role</h4>",
-        "<p>Players expected to start because someone ahead of them is out. They aren’t in the "
-        "numbers above.</p>",
+        "<p>Players expected to start because someone ahead of them is out. They are never "
+        "counted with the other players.</p>",
         draw_misses(summary["expanded"]["miss"], market),
         draw_sides([("All", sides)]),
     )

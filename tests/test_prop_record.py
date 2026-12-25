@@ -152,6 +152,9 @@ def test_expanded_roles_are_kept_apart():
     summary = summarize_props(rows, "rushing_yards")
     assert (summary["sides"]["wins"], summary["sides"]["losses"]) == (1, 0)
     assert (summary["expanded"]["sides"]["wins"], summary["expanded"]["sides"]["losses"]) == (0, 1)
+    # Both show side by side, but the main count leaves the expanded role out.
+    main = draw_summary(summary, "rushing_yards").split("By size of gap")[0]
+    assert "Expanded role, counted separately" in main and "1-0-0" in main and "0-1-0" in main
 
 
 def make_decided(games, per_game):
