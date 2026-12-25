@@ -11,7 +11,8 @@ st.set_page_config(page_title="NFL picks", page_icon="🏈", layout="wide")
 
 page = st.navigation(
     [
-        st.Page("views/picks.py", title="Picks", default=True),
+        st.Page("views/quick_picks.py", title="Quick picks", default=True),
+        st.Page("views/picks.py", title="Picks"),
         st.Page("views/player_props.py", title="Player props"),
         st.Page("views/track_record.py", title="Track record"),
         st.Page("views/ratings.py", title="Ratings"),

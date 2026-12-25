@@ -117,6 +117,10 @@ it fails, the picks are still logged. It does three things:
   injuries, game script, opponent and wind) is saved after that, in
   `predictions/props_details.json`, for the matchup labels. The labels don't change a
   projection or a pick.
+- **Saves the quick picks** for the first page in `predictions/quick_picks_log.csv`: the most
+  confident winners, and the biggest gaps from the market divided by each number's usual miss on
+  2018–2022. The rules were set before the first list (`outputs/quick_picks_rules.md`). The public
+  file never holds a prop's line, price, gap or rank.
 - **Saves player results,** from public stats, in `predictions/prop_results.json`. They are
   saved again on every run, so late stat corrections count. The Track record page compares them
   with the projections and lines when someone opens it, so no line is ever saved here.

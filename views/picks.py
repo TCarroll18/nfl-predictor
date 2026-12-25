@@ -1,4 +1,4 @@
-"""The home page: this week's picks."""
+"""This week's picks, one card for each game."""
 
 import pandas as pd
 import streamlit as st

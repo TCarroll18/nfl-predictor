@@ -413,7 +413,7 @@ def draw_breakdown(pick, extra, matchups=""):
     )
 
 
-def draw_card(pick, is_next=False, show_day=False, matchups="", extra=None):
+def draw_card(pick, is_next=False, show_day=False, matchups="", extra=None, is_open=False):
     """Return the HTML for one game, which opens to show its breakdown.
 
     `matchups` is already HTML. `extra` holds its saved wind, signals and past results.
@@ -431,7 +431,8 @@ def draw_card(pick, is_next=False, show_day=False, matchups="", extra=None):
     )
     stripe = f"light-dark({stand_out(winner.color, LIGHT)}, {stand_out(winner.color, DARK)})"
     return (
-        f'<details class="card game" style="border-left:5px solid {stripe}"><summary>'
+        f'<details class="card game"{" open" if is_open else ""} '
+        f'style="border-left:5px solid {stripe}"><summary>'
         f'<div class="top"><span>{when}</span>{tag}</div>'
         f'<p class="teams">{escape(pick.away.name)} at {escape(pick.home.name)}</p>'
         f"{draw_result(pick)}"
