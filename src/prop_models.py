@@ -140,8 +140,11 @@ def add_extra(inputs, rows, part, extra):
     return inputs.assign(**{column: rows[column] for name, column in extra if name == part})
 
 
-def fit_market(rows, market, settings, use_lines=True, extra=()):
-    """Learn a market from past rows, which need their results."""
+def fit_market(rows, market, settings, use_lines=True, extra=(), volume_penalty=PENALTY):
+    """Learn a market from past rows, which need their results.
+
+    `volume_penalty` is how strongly the volume weights are pulled to zero. Stage 14 tests it.
+    """
     gained, volume = RATES[market.rate]
     rows = rows[main_group(rows, market) | expanded_group(rows, market)]
     done, work = rows[f"actual_{gained}"], rows[f"actual_{volume}"]
@@ -159,10 +162,12 @@ def fit_market(rows, market, settings, use_lines=True, extra=()):
     model["team"] = fit_ridge(
         add_extra(team_inputs(teams, market, use_lines), teams, "team", extra),
         teams[f"team_actual_{volume}"],
+        penalty=volume_penalty,
     )
     model["share"] = fit_ridge(
         add_extra(share_inputs(rows, market), rows, "share", extra),
         work / rows[f"team_actual_{volume}"],
+        penalty=volume_penalty,
     )
     worked = work > 0
     model["rate"] = fit_ridge(
