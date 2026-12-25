@@ -1,8 +1,8 @@
 {
- "saved_at_utc": "2026-12-24T23:40:45Z",
+ "saved_at_utc": "2026-12-25T12:32:03Z",
  "season": 2026,
- "week": 15,
- "last_game_date": "2026-12-21",
+ "week": 16,
+ "last_game_date": "2026-12-24",
  "teams": {
   "ARI": {
    "elo": 1314.49,
@@ -65,9 +65,9 @@
    "defense": 0.0129
   },
   "HOU": {
-   "elo": 1501.71,
-   "offense": -0.01358,
-   "defense": -0.02987
+   "elo": 1512.49,
+   "offense": -0.02227,
+   "defense": -0.06224
   },
   "IND": {
    "elo": 1382.58,
@@ -130,9 +130,9 @@
    "defense": 0.03897
   },
   "PHI": {
-   "elo": 1365.12,
-   "offense": -0.06511,
-   "defense": 0.07933
+   "elo": 1354.34,
+   "offense": -0.09219,
+   "defense": 0.0567
   },
   "PIT": {
    "elo": 1552.14,
@@ -208,8 +208,8 @@
   },
   "HOU": {
    "name": "C.J. Stroud",
-   "rating": 0.00694,
-   "recent_dropbacks": 906.3
+   "rating": 0.00234,
+   "recent_dropbacks": 899.9
   },
   "BUF": {
    "name": "Josh Allen",
@@ -298,8 +298,8 @@
   },
   "PHI": {
    "name": "Tanner McKee",
-   "rating": -0.07906,
-   "recent_dropbacks": 206.7
+   "rating": -0.11019,
+   "recent_dropbacks": 228.9
   },
   "WAS": {
    "name": "Jayden Daniels",
