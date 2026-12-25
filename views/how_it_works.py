@@ -223,6 +223,10 @@ st.html(
 
 st.subheader("Player props")
 props = read_json("outputs/stage10_results.json")
+volume = read_json("outputs/stage14_results.json")
+newest = {
+    name: r["ideas"]["Recent trends"]["final"]["after"] for name, r in volume.items() if r["passed"]
+}
 matchups = read_json("outputs/stage10_matchups.json")
 kept = sum(len(result["kept"]) for result in matchups.values())
 tests = sum(len(result["ideas"]) for result in matchups.values())
@@ -249,6 +253,17 @@ st.html(
         f"<p><strong>Matchup ideas: {kept} of {tests} tests passed.</strong> We tried defensive "
         "styles, yards allowed by position, head coach habits, new coaches and head-to-head "
         "history. None that failed is used.</p>"
+        "<p><strong>Better volume: 2 of 4 stats passed.</strong> We projected a little too much for "
+        "players with small roles and too little for stars. We tried pulling players less toward "
+        "average if their record is long and steady, then recent trends in snaps and workload, then "
+        "the quality of their chances. The first two helped receiving yards and catches, and those "
+        f"now use them. The gains are small: {props['receiving_yards']['main_group']['final']['model']:.2f} "
+        f"to {newest['receiving_yards']:.2f} yards and "
+        f"{props['receptions']['main_group']['final']['model']:.3f} to {newest['receptions']:.3f} catches on "
+        "2018 to 2022, the same seasons where we found the problem, so the real gain may be smaller. "
+        "Stars still beat our number slightly more than half the time. Nothing helped rushing or passing "
+        "yards enough, and the quality of chances helped no stat, so none of that is used. The table "
+        "above shows the version before this change.</p>"
         "<p><strong>A game total built from the players</strong> missed by "
         f"{players_total['players']:.2f} points on average, against {players_total['stage8']:.2f} "
         "for our main total. It is logged, but not used.</p>"

@@ -12,6 +12,7 @@ import numpy as np
 import pandas as pd
 from sklearn.linear_model import QuantileRegressor
 
+from src.prop_volume import add_frozen_inputs
 from src.props import RATES
 
 MIN_GAMES = 4  # earlier games a player needs
@@ -140,8 +141,11 @@ def add_extra(inputs, rows, part, extra):
     return inputs.assign(**{column: rows[column] for name, column in extra if name == part})
 
 
-def fit_market(rows, market, settings, use_lines=True, extra=()):
-    """Learn a market from past rows, which need their results."""
+def fit_market(rows, market, settings, use_lines=True, extra=(), volume_penalty=PENALTY):
+    """Learn a market from past rows, which need their results.
+
+    `volume_penalty` is how strongly the volume weights are pulled to zero. Stage 14 tests it.
+    """
     gained, volume = RATES[market.rate]
     rows = rows[main_group(rows, market) | expanded_group(rows, market)]
     done, work = rows[f"actual_{gained}"], rows[f"actual_{volume}"]
@@ -159,10 +163,12 @@ def fit_market(rows, market, settings, use_lines=True, extra=()):
     model["team"] = fit_ridge(
         add_extra(team_inputs(teams, market, use_lines), teams, "team", extra),
         teams[f"team_actual_{volume}"],
+        penalty=volume_penalty,
     )
     model["share"] = fit_ridge(
         add_extra(share_inputs(rows, market), rows, "share", extra),
         work / rows[f"team_actual_{volume}"],
+        penalty=volume_penalty,
     )
     worked = work > 0
     model["rate"] = fit_ridge(
@@ -182,6 +188,8 @@ def fit_market(rows, market, settings, use_lines=True, extra=()):
 
 def project_parts(rows, market, model):
     """Return the expected volume and efficiency."""
+    if "share_averages" in model:  # the stage 14 version, which has inputs of its own
+        rows = add_frozen_inputs(rows, market.volume, model["share_averages"])
     extra, use_lines = model["extra"], model["use_lines"]
     inputs = {
         "team": team_inputs(rows, market, use_lines),

@@ -16,6 +16,7 @@ from src.scores import RECENT_GAMES
 
 PROPS_LOG = Path("predictions/props_log.csv")
 TOTAL_LOG = Path("predictions/props_total_log.csv")
+OLD_LOG = Path("predictions/props_old_log.csv")  # the version stage 14 replaced, for comparison
 MAIN, EXPANDED = "main", "expanded role"
 ACTIVE, REMOVED = "active", "removed"
 CLEAR_EXTRA = 0.05  # worth a mention: 5% of the team's work, from missing teammates
@@ -118,6 +119,14 @@ def project_totals(tables, models, points_model, finished, upcoming):
     return add_teams(points, recent)
 
 
+def replaced_on(log, version):
+    """When a version was first logged, Eastern time, or None."""
+    if log is None or "version" not in log or not (log["version"] == version).any():
+        return None
+    first = pd.to_datetime(log["logged_at_utc"], utc=True)[log["version"] == version].min()
+    return first.tz_convert("America/New_York")
+
+
 # --- Logs -------------------------------------------------------------------
 
 
@@ -143,26 +152,31 @@ def add_run_details(rows, upcoming, version, code_commit, now):
 
 
 def make_player_rows(players, names, log, upcoming, version, code_commit, now):
-    """Return a row for each new or changed projection, and each player who dropped out."""
+    """Return a row for each new or changed projection, and each player who dropped out.
+
+    `version` maps each market to the version that projects it. A new version counts as a change.
+    """
     players = players.assign(player=players["player_id"].map(names).fillna(players["player_id"]))
     players = players[players["game_id"].isin(upcoming["game_id"])]
-    rows = add_run_details(players, upcoming, version, code_commit, now)
+    versions = players["market"].map(version)
+    rows = add_run_details(players, upcoming, versions, code_commit, now)
     if log is None:
         return rows
     key = ["game_id", "player_id", "market"]
     last = last_rows(log[log["game_id"].isin(upcoming["game_id"])], key)
     known = {
-        tuple(row[k] for k in key): (row["group"], row["status"], row["projection"])
+        tuple(row[k] for k in key): (row["group"], row["status"], row["projection"], row["version"])
         for row in last.to_dict("records")
     }
     new_keys = list(zip(*(rows[k] for k in key)))
-    states = zip(rows["group"], rows["status"], rows["projection"])
+    states = zip(rows["group"], rows["status"], rows["projection"], rows["version"])
     changed = rows[[known.get(k) != state for k, state in zip(new_keys, states)]]
 
     gone = last[last["status"] == ACTIVE]
     gone = gone[[k not in set(new_keys) for k in zip(*(gone[k] for k in key))]]
     gone = gone.assign(
-        logged_at_utc=format_utc(now), status=REMOVED, version=version, code_commit=code_commit
+        logged_at_utc=format_utc(now), status=REMOVED, version=gone["market"].map(version),
+        code_commit=code_commit,
     )
     return pd.concat([changed, gone[rows.columns]], ignore_index=True) if len(gone) else changed
 
