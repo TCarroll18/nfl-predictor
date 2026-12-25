@@ -215,14 +215,14 @@
   "roster_updated_at_utc": "2026-12-24T17:02:52Z"
  },
  "2026_16_GB_CHI": {
-  "logged_at_utc": "2026-12-24T23:40:31Z",
+  "logged_at_utc": "2026-12-25T12:31:50Z",
   "log_odds_parts": {
    "elo_log_odds": 0.600479,
    "qb_change": 0.065936,
    "off_epa_gap": -0.011098,
    "def_epa_gap": -0.01045,
    "rest_gap": 0.009143,
-   "missing_regulars": 0.006107,
+   "missing_regulars": -0.017903,
    "run_matchup": 0.027538,
    "home_field": 0.152807
   },
@@ -243,6 +243,16 @@
      "position": "TE",
      "status": "On a reserve list",
      "usual_share": 0.814,
+     "counted": 1.0,
+     "first_out_at_utc": null,
+     "last_season": 2026,
+     "last_week": 14
+    },
+    {
+     "name": "Brandon Cisse",
+     "position": "DB",
+     "status": "Out",
+     "usual_share": 0.792,
      "counted": 1.0,
      "first_out_at_utc": null,
      "last_season": 2026,
@@ -281,9 +291,9 @@
     {
      "name": "Warren Brinson",
      "position": "DL",
-     "status": "On a reserve list",
+     "status": "Questionable",
      "usual_share": 0.51,
-     "counted": 1.0,
+     "counted": 0.3,
      "first_out_at_utc": null,
      "last_season": 2025,
      "last_week": 19
@@ -291,7 +301,7 @@
     {
      "name": "Collin Oliver",
      "position": "LB",
-     "status": "On a reserve list",
+     "status": "Out",
      "usual_share": 0.46,
      "counted": 0.0,
      "first_out_at_utc": null,
@@ -330,6 +340,16 @@
     }
    ],
    "CHI": [
+    {
+     "name": "Dillon Thieneman",
+     "position": "DB",
+     "status": "Questionable",
+     "usual_share": 0.943,
+     "counted": 0.3,
+     "first_out_at_utc": null,
+     "last_season": 2026,
+     "last_week": 15
+    },
     {
      "name": "Devin Bush",
      "position": "LB",
@@ -371,6 +391,26 @@
      "last_week": 5
     },
     {
+     "name": "Kyler Gordon",
+     "position": "DB",
+     "status": "Out",
+     "usual_share": 0.554,
+     "counted": 1.0,
+     "first_out_at_utc": "2026-12-25T12:31:50Z",
+     "last_season": 2026,
+     "last_week": 14
+    },
+    {
+     "name": "Clark Phillips III",
+     "position": "DB",
+     "status": "Out",
+     "usual_share": 0.422,
+     "counted": 0.0,
+     "first_out_at_utc": null,
+     "last_season": 2026,
+     "last_week": 14
+    },
+    {
      "name": "Kentavius Street",
      "position": "DL",
      "status": "On a reserve list",
@@ -393,26 +433,36 @@
    ]
   },
   "missing_points": {
-   "GB": 0.08,
-   "CHI": 0.12
+   "GB": -0.09,
+   "CHI": -0.22
   },
-  "injury_updated_at_utc": "2026-12-24T17:01:16Z",
-  "roster_updated_at_utc": "2026-12-24T17:02:52Z"
+  "injury_updated_at_utc": "2026-12-25T07:01:13Z",
+  "roster_updated_at_utc": "2026-12-25T07:02:21Z"
  },
  "2026_16_BUF_DEN": {
-  "logged_at_utc": "2026-12-24T23:40:31Z",
+  "logged_at_utc": "2026-12-25T12:31:50Z",
   "log_odds_parts": {
    "elo_log_odds": -0.483131,
    "qb_change": 0.034966,
    "off_epa_gap": -0.04905,
    "def_epa_gap": -0.043012,
    "rest_gap": -0.009143,
-   "missing_regulars": -0.047888,
+   "missing_regulars": -0.172294,
    "run_matchup": -0.004957,
    "home_field": 0.152807
   },
   "missing": {
    "BUF": [
+    {
+     "name": "Greg Rousseau",
+     "position": "LB",
+     "status": "Questionable",
+     "usual_share": 0.718,
+     "counted": 0.3,
+     "first_out_at_utc": null,
+     "last_season": 2026,
+     "last_week": 13
+    },
     {
      "name": "Dee Alford",
      "position": "DB",
@@ -422,9 +472,59 @@
      "first_out_at_utc": null,
      "last_season": 2026,
      "last_week": 14
+    },
+    {
+     "name": "Landon Jackson",
+     "position": "DL",
+     "status": "Out",
+     "usual_share": 0.356,
+     "counted": 0.0,
+     "first_out_at_utc": "2026-12-25T12:31:50Z",
+     "last_season": 2026,
+     "last_week": 15
     }
    ],
    "DEN": [
+    {
+     "name": "Mike McGlinchey",
+     "position": "OL",
+     "status": "Questionable",
+     "usual_share": 0.947,
+     "counted": 0.3,
+     "first_out_at_utc": null,
+     "last_season": 2026,
+     "last_week": 15
+    },
+    {
+     "name": "Alex Singleton",
+     "position": "LB",
+     "status": "Out",
+     "usual_share": 0.945,
+     "counted": 1.0,
+     "first_out_at_utc": "2026-12-25T12:31:50Z",
+     "last_season": 2026,
+     "last_week": 15
+    },
+    {
+     "name": "Jonathon Cooper",
+     "position": "LB",
+     "status": "Out",
+     "usual_share": 0.574,
+     "counted": 1.0,
+     "first_out_at_utc": null,
+     "last_season": 2026,
+     "last_week": 14
+    },
+    {
+     "name": "Malcolm Roach",
+     "position": "DL",
+     "status": "Questionable",
+     "usual_share": 0.567,
+     "counted": 0.3,
+     "first_out_at_utc": null,
+     "last_season": 2026,
+     "last_week": 15
+    },
     {
      "name": "Jonah Elliss",
      "position": "LB",
@@ -438,21 +538,21 @@
    ]
   },
   "missing_points": {
-   "BUF": 0.83,
-   "DEN": 0.5
+   "BUF": 0.72,
+   "DEN": -0.47
   },
-  "injury_updated_at_utc": "2026-12-24T17:01:16Z",
-  "roster_updated_at_utc": "2026-12-24T17:02:52Z"
+  "injury_updated_at_utc": "2026-12-25T07:01:13Z",
+  "roster_updated_at_utc": "2026-12-25T07:02:21Z"
  },
  "2026_16_LA_SEA": {
-  "logged_at_utc": "2026-12-24T23:40:31Z",
+  "logged_at_utc": "2026-12-25T12:31:50Z",
   "log_odds_parts": {
    "elo_log_odds": 0.365851,
    "qb_change": 0.100476,
    "off_epa_gap": 0.010131,
    "def_epa_gap": -0.027121,
    "rest_gap": 0.009143,
-   "missing_regulars": 0.112355,
+   "missing_regulars": 0.025792,
    "run_matchup": -0.066237,
    "home_field": 0.152807
   },
@@ -491,7 +591,7 @@
     {
      "name": "Davante Adams",
      "position": "WR",
-     "status": "On a reserve list",
+     "status": "Out",
      "usual_share": 0.729,
      "counted": 1.0,
      "first_out_at_utc": null,
@@ -507,6 +607,16 @@
      "first_out_at_utc": null,
      "last_season": 2026,
      "last_week": 12
+    },
+    {
+     "name": "Myles Garrett",
+     "position": "LB",
+     "status": "Questionable",
+     "usual_share": 0.601,
+     "counted": 0.3,
+     "first_out_at_utc": null,
+     "last_season": 2026,
+     "last_week": 15
     },
     {
      "name": "Davis Allen",
@@ -527,6 +637,16 @@
      "first_out_at_utc": null,
      "last_season": 2026,
      "last_week": 3
+    },
+    {
+     "name": "Omar Speights",
+     "position": "LB",
+     "status": "Out",
+     "usual_share": 0.439,
+     "counted": 0.0,
+     "first_out_at_utc": null,
+     "last_season": 2026,
+     "last_week": 13
     },
     {
      "name": "Poona Ford",
@@ -551,6 +671,26 @@
      "last_week": 12
     },
     {
+     "name": "Josh Jobe",
+     "position": "DB",
+     "status": "Out",
+     "usual_share": 0.909,
+     "counted": 1.0,
+     "first_out_at_utc": "2026-12-25T12:31:50Z",
+     "last_season": 2026,
+     "last_week": 15
+    },
+    {
+     "name": "Zach Charbonnet",
+     "position": "RB",
+     "status": "Out",
+     "usual_share": 0.576,
+     "counted": 1.0,
+     "first_out_at_utc": "2026-12-25T12:31:50Z",
+     "last_season": 2026,
+     "last_week": 15
+    },
+    {
      "name": "Jadarian Price",
      "position": "RB",
      "status": "On a reserve list",
@@ -573,26 +713,46 @@
    ]
   },
   "missing_points": {
-   "LA": -0.33,
-   "SEA": 0.45
+   "LA": -0.41,
+   "SEA": -0.23
   },
-  "injury_updated_at_utc": "2026-12-24T17:01:16Z",
-  "roster_updated_at_utc": "2026-12-24T17:02:52Z"
+  "injury_updated_at_utc": "2026-12-25T07:01:13Z",
+  "roster_updated_at_utc": "2026-12-25T07:02:21Z"
  },
  "2026_16_CIN_IND": {
-  "logged_at_utc": "2026-12-24T23:40:31Z",
+  "logged_at_utc": "2026-12-25T12:31:50Z",
   "log_odds_parts": {
    "elo_log_odds": -0.828742,
    "qb_change": -0.146571,
    "off_epa_gap": -0.085179,
    "def_epa_gap": -0.082313,
    "rest_gap": 0.0,
-   "missing_regulars": -0.200836,
+   "missing_regulars": -0.181456,
    "run_matchup": -0.010817,
    "home_field": 0.152807
   },
   "missing": {
    "CIN": [
+    {
+     "name": "Chase Brown",
+     "position": "RB",
+     "status": "Questionable",
+     "usual_share": 0.677,
+     "counted": 0.3,
+     "first_out_at_utc": null,
+     "last_season": 2026,
+     "last_week": 15
+    },
+    {
+     "name": "Jonathan Allen",
+     "position": "DL",
+     "status": "Questionable",
+     "usual_share": 0.608,
+     "counted": 0.3,
+     "first_out_at_utc": null,
+     "last_season": 2026,
+     "last_week": 15
+    },
     {
      "name": "Cashius Howell",
      "position": "DL",
@@ -608,9 +768,9 @@
     {
      "name": "Akeem Davis-Gaither",
      "position": "LB",
-     "status": "On a reserve list",
+     "status": "Questionable",
      "usual_share": 0.917,
-     "counted": 1.0,
+     "counted": 0.3,
      "first_out_at_utc": null,
      "last_season": 2026,
      "last_week": 8
@@ -624,6 +784,16 @@
      "first_out_at_utc": null,
      "last_season": 2026,
      "last_week": 14
+    },
+    {
+     "name": "Justin Walley",
+     "position": "DB",
+     "status": "Out",
+     "usual_share": 0.749,
+     "counted": 1.0,
+     "first_out_at_utc": "2026-12-25T12:31:50Z",
+     "last_season": 2026,
+     "last_week": 15
     },
     {
      "name": "CJ Allen",
@@ -678,26 +848,36 @@
    ]
   },
   "missing_points": {
-   "CIN": 0.89,
-   "IND": -0.51
+   "CIN": 0.7,
+   "IND": -0.56
   },
-  "injury_updated_at_utc": "2026-12-24T17:01:16Z",
-  "roster_updated_at_utc": "2026-12-24T17:02:52Z"
+  "injury_updated_at_utc": "2026-12-25T07:01:13Z",
+  "roster_updated_at_utc": "2026-12-25T07:02:21Z"
  },
  "2026_16_WAS_MIN": {
-  "logged_at_utc": "2026-12-24T23:40:31Z",
+  "logged_at_utc": "2026-12-25T12:31:50Z",
   "log_odds_parts": {
    "elo_log_odds": 0.794837,
    "qb_change": 0.267802,
    "off_epa_gap": -0.029678,
    "def_epa_gap": -0.062713,
    "rest_gap": 0.0,
-   "missing_regulars": -0.062025,
+   "missing_regulars": 0.064319,
    "run_matchup": 0.042313,
    "home_field": 0.152807
   },
   "missing": {
    "WAS": [
+    {
+     "name": "Frankie Luvu",
+     "position": "LB",
+     "status": "Questionable",
+     "usual_share": 0.952,
+     "counted": 0.3,
+     "first_out_at_utc": null,
+     "last_season": 2026,
+     "last_week": 15
+    },
     {
      "name": "Daron Payne",
      "position": "DL",
@@ -719,6 +899,16 @@
      "last_week": 6
     },
     {
+     "name": "Treylon Burks",
+     "position": "WR",
+     "status": "Out",
+     "usual_share": 0.649,
+     "counted": 1.0,
+     "first_out_at_utc": "2026-12-25T12:31:50Z",
+     "last_season": 2026,
+     "last_week": 15
+    },
+    {
      "name": "Javon Kinlaw",
      "position": "DL",
      "status": "On a reserve list",
@@ -727,6 +917,26 @@
      "first_out_at_utc": null,
      "last_season": 2026,
      "last_week": 6
+    },
+    {
+     "name": "Charles Omenihu",
+     "position": "DL",
+     "status": "Out",
+     "usual_share": 0.579,
+     "counted": 1.0,
+     "first_out_at_utc": null,
+     "last_season": 2026,
+     "last_week": 13
+    },
+    {
+     "name": "Quan Martin",
+     "position": "DB",
+     "status": "Out",
+     "usual_share": 0.531,
+     "counted": 1.0,
+     "first_out_at_utc": "2026-12-25T12:31:50Z",
+     "last_season": 2026,
+     "last_week": 15
     },
     {
      "name": "Leo Chenal",
@@ -773,24 +983,44 @@
     {
      "name": "Josh Oliver",
      "position": "TE",
-     "status": "On a reserve list",
+     "status": "Out",
      "usual_share": 0.61,
      "counted": 1.0,
      "first_out_at_utc": null,
      "last_season": 2026,
      "last_week": 3
+    },
+    {
+     "name": "James Pierre",
+     "position": "DB",
+     "status": "Questionable",
+     "usual_share": 0.589,
+     "counted": 0.3,
+     "first_out_at_utc": null,
+     "last_season": 2026,
+     "last_week": 15
+    },
+    {
+     "name": "Kyle Van Noy",
+     "position": "LB",
+     "status": "Out",
+     "usual_share": 0.405,
+     "counted": 0.0,
+     "first_out_at_utc": "2026-12-25T12:31:50Z",
+     "last_season": 2026,
+     "last_week": 15
     }
    ]
   },
   "missing_points": {
-   "WAS": 0.59,
-   "MIN": 0.16
+   "WAS": -0.37,
+   "MIN": 0.08
   },
-  "injury_updated_at_utc": "2026-12-24T17:01:16Z",
-  "roster_updated_at_utc": "2026-12-24T17:02:52Z"
+  "injury_updated_at_utc": "2026-12-25T07:01:13Z",
+  "roster_updated_at_utc": "2026-12-25T07:02:21Z"
  },
  "2026_16_ARI_NO": {
-  "logged_at_utc": "2026-12-24T23:40:31Z",
+  "logged_at_utc": "2026-12-25T12:31:50Z",
   "log_odds_parts": {
    "elo_log_odds": 0.373352,
    "qb_change": 0.27681,
@@ -931,11 +1161,11 @@
    "ARI": -0.35,
    "NO": 1.19
   },
-  "injury_updated_at_utc": "2026-12-24T17:01:16Z",
-  "roster_updated_at_utc": "2026-12-24T17:02:52Z"
+  "injury_updated_at_utc": "2026-12-25T07:01:13Z",
+  "roster_updated_at_utc": "2026-12-25T07:02:21Z"
  },
  "2026_16_CAR_PIT": {
-  "logged_at_utc": "2026-12-24T23:40:31Z",
+  "logged_at_utc": "2026-12-25T12:31:50Z",
   "log_odds_parts": {
    "elo_log_odds": 0.132925,
    "qb_change": -0.430374,
@@ -1046,11 +1276,11 @@
    "CAR": 0.62,
    "PIT": 0.24
   },
-  "injury_updated_at_utc": "2026-12-24T17:01:16Z",
-  "roster_updated_at_utc": "2026-12-24T17:02:52Z"
+  "injury_updated_at_utc": "2026-12-25T07:01:13Z",
+  "roster_updated_at_utc": "2026-12-25T07:02:21Z"
  },
  "2026_16_CLE_BAL": {
-  "logged_at_utc": "2026-12-24T23:40:31Z",
+  "logged_at_utc": "2026-12-25T12:31:50Z",
   "log_odds_parts": {
    "elo_log_odds": -0.222398,
    "qb_change": -0.21966,
@@ -1151,11 +1381,11 @@
    "CLE": 0.21,
    "BAL": 0.02
   },
-  "injury_updated_at_utc": "2026-12-24T17:01:16Z",
-  "roster_updated_at_utc": "2026-12-24T17:02:52Z"
+  "injury_updated_at_utc": "2026-12-25T07:01:13Z",
+  "roster_updated_at_utc": "2026-12-25T07:02:21Z"
  },
  "2026_16_LAC_MIA": {
-  "logged_at_utc": "2026-12-24T23:40:31Z",
+  "logged_at_utc": "2026-12-25T12:31:50Z",
   "log_odds_parts": {
    "elo_log_odds": -0.392409,
    "qb_change": 0.055645,
@@ -1296,11 +1526,11 @@
    "LAC": 0.78,
    "MIA": -0.57
   },
-  "injury_updated_at_utc": "2026-12-24T17:01:16Z",
-  "roster_updated_at_utc": "2026-12-24T17:02:52Z"
+  "injury_updated_at_utc": "2026-12-25T07:01:13Z",
+  "roster_updated_at_utc": "2026-12-25T07:02:21Z"
  },
  "2026_16_NE_NYJ": {
-  "logged_at_utc": "2026-12-24T23:40:31Z",
+  "logged_at_utc": "2026-12-25T12:31:50Z",
   "log_odds_parts": {
    "elo_log_odds": -0.922574,
    "qb_change": 0.499309,
@@ -1340,11 +1570,11 @@
    "NE": 0.8,
    "NYJ": 1.14
   },
-  "injury_updated_at_utc": "2026-12-24T17:01:16Z",
-  "roster_updated_at_utc": "2026-12-24T17:02:52Z"
+  "injury_updated_at_utc": "2026-12-25T07:01:13Z",
+  "roster_updated_at_utc": "2026-12-25T07:02:21Z"
  },
  "2026_16_TB_ATL": {
-  "logged_at_utc": "2026-12-24T23:40:31Z",
+  "logged_at_utc": "2026-12-25T12:31:50Z",
   "log_odds_parts": {
    "elo_log_odds": -0.190408,
    "qb_change": -0.224223,
@@ -1425,11 +1655,11 @@
    "TB": 0.05,
    "ATL": 0.64
   },
-  "injury_updated_at_utc": "2026-12-24T17:01:16Z",
-  "roster_updated_at_utc": "2026-12-24T17:02:52Z"
+  "injury_updated_at_utc": "2026-12-25T07:01:13Z",
+  "roster_updated_at_utc": "2026-12-25T07:02:21Z"
  },
  "2026_16_TEN_LV": {
-  "logged_at_utc": "2026-12-24T23:40:31Z",
+  "logged_at_utc": "2026-12-25T12:31:50Z",
   "log_odds_parts": {
    "elo_log_odds": 0.147736,
    "qb_change": -0.449868,
@@ -1530,11 +1760,11 @@
    "TEN": 0.76,
    "LV": 0.31
   },
-  "injury_updated_at_utc": "2026-12-24T17:01:16Z",
-  "roster_updated_at_utc": "2026-12-24T17:02:52Z"
+  "injury_updated_at_utc": "2026-12-25T07:01:13Z",
+  "roster_updated_at_utc": "2026-12-25T07:02:21Z"
  },
  "2026_16_SF_KC": {
-  "logged_at_utc": "2026-12-24T23:40:31Z",
+  "logged_at_utc": "2026-12-25T12:31:50Z",
   "log_odds_parts": {
    "elo_log_odds": -0.760312,
    "qb_change": -0.247421,
@@ -1655,11 +1885,11 @@
    "SF": 0.35,
    "KC": 0.79
   },
-  "injury_updated_at_utc": "2026-12-24T17:01:16Z",
-  "roster_updated_at_utc": "2026-12-24T17:02:52Z"
+  "injury_updated_at_utc": "2026-12-25T07:01:13Z",
+  "roster_updated_at_utc": "2026-12-25T07:02:21Z"
  },
  "2026_16_JAX_DAL": {
-  "logged_at_utc": "2026-12-24T23:40:31Z",
+  "logged_at_utc": "2026-12-25T12:31:50Z",
   "log_odds_parts": {
    "elo_log_odds": -1.074228,
    "qb_change": 0.014219,
@@ -1780,11 +2010,11 @@
    "JAX": -0.67,
    "DAL": -0.03
   },
-  "injury_updated_at_utc": "2026-12-24T17:01:16Z",
-  "roster_updated_at_utc": "2026-12-24T17:02:52Z"
+  "injury_updated_at_utc": "2026-12-25T07:01:13Z",
+  "roster_updated_at_utc": "2026-12-25T07:02:21Z"
  },
  "2026_16_NYG_DET": {
-  "logged_at_utc": "2026-12-24T23:40:31Z",
+  "logged_at_utc": "2026-12-25T12:31:50Z",
   "log_odds_parts": {
    "elo_log_odds": 0.753002,
    "qb_change": -0.073222,
@@ -1965,7 +2195,7 @@
    "NYG": -0.16,
    "DET": 0.24
   },
-  "injury_updated_at_utc": "2026-12-24T17:01:16Z",
-  "roster_updated_at_utc": "2026-12-24T17:02:52Z"
+  "injury_updated_at_utc": "2026-12-25T07:01:13Z",
+  "roster_updated_at_utc": "2026-12-25T07:02:21Z"
  }
 }
