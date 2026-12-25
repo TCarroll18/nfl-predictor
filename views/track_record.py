@@ -10,6 +10,9 @@ from src.prop_cards import MARKET_NAMES
 from src.prop_reasons import CUTOFFS, DETAILS
 from src.prop_record import RESULTS, grade_props, summarize_props
 from src.prop_record_cards import draw_expanded, draw_games, draw_summary
+from src.quick_cards import draw_graded, draw_record
+from src.quick_picks import QUICK_LOG, grade_lists
+from src.quick_picks import summarize as summarize_quick
 from src.record import (
     count_by_label,
     count_live,
@@ -25,6 +28,7 @@ from src.record_cards import (
     draw_summaries,
     draw_winner,
 )
+from src.signals import BREAK_EVEN
 from src.style import draw_panel
 from views.common import (
     FOLDER,
@@ -68,6 +72,27 @@ def show_player_props():
     for part in [draw_summary(summary, market), draw_expanded(summary, market),
                  draw_games(rows, market, teams)]:  # fmt: skip
         st.html(part)
+
+
+def show_quick_picks():
+    """Grade the last Today list saved before each game."""
+    quick = read_csv(QUICK_LOG)
+    lines = load_prop_lines()
+    table = grade_lists(quick, scores, read_json(RESULTS), lines, BREAK_EVEN)
+    if table.empty:
+        st.html(
+            draw_panel(
+                '<p class="big">No quick picks graded yet</p><p>The last Today list saved before '
+                "each game is graded once the game ends. Player props wait for their stats, "
+                "usually the next day.</p>"
+            )
+        )
+        return
+    if lines is None:
+        st.info("Sportsbook lines aren’t available right now, so player props are left out here.")
+    st.html(draw_record(summarize_quick(table)))
+    picks = finished_live_picks(log, teams, scores, pd.Timestamp.now(tz="UTC"))
+    st.html(draw_graded(table, {pick.game_id: pick for pick in picks}))
 
 
 log = load_log()
@@ -122,6 +147,14 @@ try:
     show_player_props()
 except Exception:  # whatever went wrong, the other results still show
     st.info("Player results aren’t available right now.")
+
+# --- Live quick picks ---
+
+st.subheader("Live: quick picks")
+try:
+    show_quick_picks()
+except Exception:  # whatever went wrong, the other results still show
+    st.info("Quick pick results aren’t available right now.")
 
 # --- Backtest on past seasons ---
 

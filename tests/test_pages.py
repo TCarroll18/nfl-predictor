@@ -18,7 +18,7 @@ from src.style import Html, draw_table
 from tests.test_picks import make_picks, make_row
 from views import common
 
-PAGES = ["picks", "player_props", "track_record", "ratings", "how_it_works"]
+PAGES = ["quick_picks", "picks", "player_props", "track_record", "ratings", "how_it_works"]
 NO_SCORES = pl.DataFrame(
     {"game_id": ["x"], "home_score": [None], "away_score": [None],
      "spread_line": [None], "total_line": [None]},
@@ -36,7 +36,7 @@ def open_page(page, monkeypatch, schedule=NO_SCORES):
     st.cache_data.clear()
     monkeypatch.setattr(nfl, "load_schedules", load)
     app = AppTest.from_file("../app.py", default_timeout=30).run()
-    if page != "picks":
+    if page != "quick_picks":
         app.switch_page(f"views/{page}.py").run()
     assert not app.exception
     return app

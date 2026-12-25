@@ -10,7 +10,7 @@ learn and to show employers, so I need to be able to explain every part of it.
 - After each change, explain what it does and why in plain language.
 - Prefer simple, readable code over clever code.
 - Don't commit or push unless I ask. The GitHub workflow may commit and push its own
-  prediction, reason, rating, score, last-run, forecast, signal and player result files.
+  prediction, reason, rating, score, last-run, forecast, signal, player result and quick picks files.
 
 ## Setup
 - macOS, Python virtual environment in `.venv`
@@ -157,6 +157,14 @@ learn and to show employers, so I need to be able to explain every part of it.
   point or more, and a QB change of a point or more only when a team has a new starter.
 - Rain isn't used in any player projection. It passed only for receiving yards, where the
   owner left it out: the gain was too small to justify changing a frozen projection.
+- Quick picks, the first page, ranks numbers we already log. Its rules are fixed in
+  `outputs/quick_picks_rules.md`, set before the first list and never changed because of results.
+  It always says that bigger gaps haven't been right more often in our testing, and its
+  differences leave out gaps the site calls Toss-up or Small.
+- The public quick picks log never holds a prop's line, price, gap, score or rank. Its rows are
+  sorted by game and then player name, so their order doesn't show the ranking.
+- The Track record page grades only today's quick picks: the last list saved before each game,
+  against the line on that list.
 - Don't score 2023–2026 again until the final model is chosen, after the model
   comparison stage (stage 5).
 

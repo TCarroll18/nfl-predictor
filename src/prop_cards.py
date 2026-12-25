@@ -312,7 +312,7 @@ HEAD = (
 )
 
 
-def draw_prop(prop, where=""):
+def draw_prop(prop, where="", is_open=False):
     """One row, which opens to explain it. `where` names his game, in a list of many."""
     line = "None" if prop.line is None else f"{prop.line:g}"
     source = "No line has been saved yet."
@@ -323,7 +323,7 @@ def draw_prop(prop, where=""):
     where = f'<span class="where">{where}</span>' if where else ""
     badge = draw_badge(prop) if prop.reasons else ""
     return (
-        f'<details class="prop"><summary><span class="who"><strong>{escape(prop.player)}</strong> '
+        f'<details class="prop"{" open" if is_open else ""}><summary><span class="who"><strong>{escape(prop.player)}</strong> '
         f"<small>{escape(prop.team)} {escape(prop.position)}{role}</small>{where}{badge}</span>"
         f'<strong class="number">{show_number(prop.projection, prop.market)}</strong>'
         f'<span class="number">{show_number(prop.last8, prop.market)}</span>'

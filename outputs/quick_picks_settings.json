@@ -1,0 +1,15 @@
+{
+ "version": "quick-picks-v1",
+ "usual_miss": {
+  "spread": 10.088,
+  "total": 10.8256,
+  "rushing_yards": 27.227,
+  "receiving_yards": 26.9492,
+  "receptions": 1.8327,
+  "passing_yards": 60.8551
+ },
+ "most_winners": 5,
+ "most_differences": 10,
+ "most_per_game": 2,
+ "fresh_hours": 24
+}

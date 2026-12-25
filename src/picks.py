@@ -151,11 +151,11 @@ def chance_from(log_odds):
     return 1 / (1 + math.exp(-log_odds))
 
 
-def explain_pick(parts, home, away, home_is_pick):
-    """Return the main reasons for the pick, and the biggest one against it.
+def size_effects(parts, home_is_pick):
+    """Return (percentage points, name, value) for each part of a pick, most helpful first.
 
-    Each reason's size is how much lower the pick's chance would be without it.
-    The sizes overlap, so they don't add up to the total.
+    A part's size is how much lower the pick's chance would be without it. The sizes
+    overlap, so they don't add up to the total. A positive value favors the home team.
     """
     groups = {
         "results": parts["elo_log_odds"],
@@ -171,6 +171,14 @@ def explain_pick(parts, home, away, home_is_pick):
     effects = []
     for name, value in groups.items():
         points = 100 * (chance_from(sign * total) - chance_from(sign * (total - value)))
+        effects.append((round(points), name, value))
+    return sorted(effects, key=lambda effect: -effect[0])
+
+
+def explain_pick(parts, home, away, home_is_pick):
+    """Return the main reasons for the pick, and the biggest one against it."""
+    effects = []
+    for points, name, value in size_effects(parts, home_is_pick):
         helped, hurt = (home, away) if value > 0 else (away, home)
         text = {
             "results": f"The {helped} have the better results, with recent games counting most",
@@ -182,8 +190,7 @@ def explain_pick(parts, home, away, home_is_pick):
             "rest": f"The {helped} have had more rest",
             "plays": f"Play-by-play numbers for both teams lean toward the {helped}",
         }[name]
-        effects.append((round(points), text))
-    effects.sort(key=lambda effect: -effect[0])
+        effects.append((points, text))
     reasons = [effect for effect in effects if effect[0] >= 1][:3]
     worst = effects[-1]
     return reasons, worst if worst[0] <= -1 else None
