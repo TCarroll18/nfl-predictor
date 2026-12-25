@@ -11,3 +11,4 @@ logged_at_utc,kickoff_utc,game_id,season,week,signal,is_on,side,line_type,line,v
 2026-12-24T23:42:52Z,2026-12-25T18:00:00Z,2026_16_GB_CHI,2026,16,special_teams,True,CHI,home_spread,3.0,2.79473,not proven,stage9-v1,f55255b638063d5f1135973df648208905d0b58b
 2026-12-25T12:33:57Z,2026-12-25T18:00:00Z,2026_16_GB_CHI,2026,16,wind,True,under,total,47.5,17.0,not proven,stage9-v1,3e3c4cb4b5c48b63fcb4e84193ed7c9fbc7bfec4
 2026-12-25T12:33:57Z,2026-12-25T18:00:00Z,2026_16_GB_CHI,2026,16,special_teams,True,CHI,home_spread,3.5,2.79473,not proven,stage9-v1,3e3c4cb4b5c48b63fcb4e84193ed7c9fbc7bfec4
+2026-12-25T23:38:34Z,2026-12-27T18:00:00Z,2026_16_TB_ATL,2026,16,new_qb,True,under,total,41.5,1.0,not proven,stage9-v1,4a747f46e1860a6f0d65def32b92c2531a7f6516
