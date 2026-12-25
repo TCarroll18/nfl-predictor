@@ -10,14 +10,21 @@ from pathlib import Path
 
 import pandas as pd
 
-from src.lines import find_result, name_side
+from src.lines import GAPS, find_gap, find_result, name_side
 from src.live import format_utc
 from src.live_props import ACTIVE, EXPANDED, last_rows
 from src.live_totals import INDOORS
 from src.picks import picks_for_week, size_effects, to_half
 from src.prop_cards import most_common_lines
 from src.prop_reasons import reasons_for
-from src.prop_record import DID_NOT_PLAY, PLAYED, count_sides, find_break_evens
+from src.prop_record import (
+    DID_NOT_PLAY,
+    PLAYED,
+    SMALL,
+    count_sides,
+    find_break_evens,
+    find_gap_size,
+)
 
 SETTINGS = Path("outputs/quick_picks_settings.json")
 QUICK_LOG = Path("predictions/quick_picks_log.csv")
@@ -169,6 +176,13 @@ def biggest(moves, is_up, least):
 # --- Choosing -------------------------------------------------------------------
 
 
+def is_big(row):
+    """Whether the gap is more than the site calls Toss-up or Small. A gap on the cutoff is."""
+    if row.is_prop:
+        return find_gap_size(row.ours, row.market, row.kind) != SMALL
+    return find_gap(row.ours, row.market) != GAPS[0]
+
+
 def score_row(row, usual_miss):
     """How far we are from the market, in average misses. Winners don't have one."""
     return abs(row.ours - row.market) / usual_miss[row.kind]
@@ -258,7 +272,7 @@ def find_candidates(saved, teams, now, settings):
                                    total_reason(total, is_over,
                                                 abs(lines.exact_total - lines.exact_market_total))))  # fmt: skip
     differences += find_props(saved, good, teams, now, hours)
-    return winners, differences, counts
+    return winners, [row for row in differences if is_big(row)], counts
 
 
 def find_props(saved, picks, teams, now, hours):

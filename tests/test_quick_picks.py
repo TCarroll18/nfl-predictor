@@ -30,6 +30,7 @@ from src.quick_picks import (
     describe_row,
     find_candidates,
     grade_lists,
+    is_big,
     last_list,
     load_settings,
     make_lists,
@@ -169,6 +170,33 @@ def test_the_top_five_winners_by_chance():
 
 
 # --- What is left out ---
+
+
+@pytest.mark.parametrize(
+    "kind, cutoff",
+    [(SPREAD, 2), (TOTAL, 2), ("rushing_yards", 5), ("receiving_yards", 5), ("receptions", 0.4),
+     ("passing_yards", 12)],
+)  # fmt: skip
+def test_gaps_called_toss_up_or_small_are_left_out(kind, cutoff):
+    line = 5.5
+    for sign in [1, -1]:  # over and under, or either team
+        assert is_big(row(kind, ours=line + sign * cutoff, market=line, player="a"))  # on the cutoff
+        assert is_big(row(kind, ours=line + sign * (cutoff + 0.1), market=line, player="a"))
+        assert not is_big(row(kind, ours=line + sign * (cutoff - 0.01), market=line, player="a"))
+
+
+def test_small_gaps_never_reach_a_list_or_use_up_a_place():
+    saved = with_props(
+        [make_prop("small", 54.0), make_prop("big", 60.0)],
+        [make_line("small", 50.5), make_line("big", 50.5)],
+        total={GAMES[0]: {"total": 46.0}},  # 1 point from the market
+        score={GAMES[0]: {"market_spread_line": 5.0}},  # under a point away
+    )
+    winners, differences, _ = find(saved)
+    assert [(r.kind, r.player) for r in differences if r.game_id == GAMES[0]] == [
+        ("rushing_yards", "big")
+    ]
+    assert GAMES[0] in {r.game_id for r in winners}  # the winners have no minimum gap
 
 
 def test_a_normal_game_has_a_winner_a_spread_and_a_total():
@@ -592,3 +620,29 @@ def test_graded_rows_are_listed_by_day():
     table = grade(logged(FRESH, EARLY, market=43.5))
     html = draw_graded(table, {GAMES[0]: pick})
     assert "Dec 27: 1 row<" in html and "Over 43.5" in html and "✓ Win" in html
+
+
+@pytest.mark.parametrize("scope, words", [(TODAY, "No big differences today."),
+                                          (WEEK, "No big differences this week.")])  # fmt: skip
+def test_a_list_with_no_big_differences_says_so(monkeypatch, scope, words):
+    log = common.load_log()
+    game = log.iloc[-1]
+    kickoff = pd.Timestamp(game["kickoff_utc"])
+    now = kickoff - pd.Timedelta(hours=3)
+    real = pd.Timestamp.now
+    monkeypatch.setattr(common, "load_log", lambda: log)
+    rows = logged((now - pd.Timedelta(hours=1)).strftime("%Y-%m-%dT%H:%M:%SZ"), scope=scope)
+    for saved in rows:
+        saved |= {"season": game["season"], "week": game["week"]}
+    show_log(monkeypatch, rows)
+
+    class Clock(pd.Timestamp):
+        @classmethod
+        def now(cls, tz=None):
+            return now if tz else real()
+
+    monkeypatch.setattr(pd, "Timestamp", Clock)
+    app = open_page("quick_picks", monkeypatch)
+    if scope == WEEK:
+        app.segmented_control[0].set_value(WEEK).run()
+    assert words in page_text(app)

@@ -159,7 +159,8 @@ learn and to show employers, so I need to be able to explain every part of it.
   owner left it out: the gain was too small to justify changing a frozen projection.
 - Quick picks, the first page, ranks numbers we already log. Its rules are fixed in
   `outputs/quick_picks_rules.md`, set before the first list and never changed because of results.
-  It always says that bigger gaps haven't been right more often in our testing.
+  It always says that bigger gaps haven't been right more often in our testing, and its
+  differences leave out gaps the site calls Toss-up or Small.
 - The public quick picks log never holds a prop's line, price, gap, score or rank. Its rows are
   sorted by game and then player name, so their order doesn't show the ranking.
 - The Track record page grades only today's quick picks: the last list saved before each game,

@@ -214,7 +214,7 @@ st.html(
     draw_panel(
         "<p>The first page ranks numbers from the other pages. It isn’t a new model. A gap from the "
         "market is divided by how far that kind of number usually missed on 2018 to 2022, so yards "
-        "and points can be compared.</p>"
+        "and points can be compared. Gaps the site calls Toss-up or Small are left out.</p>"
         "<p>A big gap isn’t evidence that we’re right: in our testing, bigger spread and total gaps "
         "weren’t right more often. The ranking rule was set before the first list, and results never "
         "change it. The Track record page grades the last Today list saved before each game.</p>"

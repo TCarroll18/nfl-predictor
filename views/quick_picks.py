@@ -200,11 +200,12 @@ else:
     notes.append(skipped)
     text = " ".join(note for note in notes if note)
     if not differences:
-        say(f"No difference qualifies right now. {text}")
+        say(f"No big differences {'today' if scope == TODAY else 'this week'}. {text}")
     else:
         st.caption(
             f"{text} Ranked by how far we are from the market, compared with how far that kind of "
-            "number usually misses. At most 2 for each game and 1 for each player.".strip()
+            "number usually misses. Gaps we call Toss-up or Small are left out. At most 2 for each game "
+            "and 1 for each player.".strip()
         )
 
 # --- Today's games that have kicked off ---

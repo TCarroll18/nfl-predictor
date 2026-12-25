@@ -1,6 +1,7 @@
 # Quick picks: the rules
 
 Set on December 25, 2026, before any list was saved or graded. They don't change because of results.
+The minimum gap below was added later that day, also before any list was saved.
 
 ## The two lists
 
@@ -32,6 +33,18 @@ than 24 hours old.
 From the differences only: expanded role players, numbers exactly on the line, totals borrowed from
 the market, and totals and props in outdoor games until both forecasts, wind and rain, are saved and
 under 24 hours old. Spreads and winners don't use the weather, so they don't wait for it.
+
+**Small gaps** are left out of the differences too: anything the site already calls Toss-up or Small.
+A gap exactly on the cutoff stays in, as on the other pages.
+
+| Spread | Total | Rushing yards | Receiving yards | Receptions | Passing yards |
+|---|---|---|---|---|---|
+| under 2 | under 2 | under 5 | under 5 | under 0.4 | under 12 |
+
+The owner added this on December 25, 2026, after seeing the page with that morning's numbers. The
+reason: on a day with few games, the list filled up with gaps like half a point, and the site can't
+call the same gap both "Toss-up" and one of the biggest differences. **No list had been saved or
+graded when this was added,** so no result could have influenced it.
 
 ## Saving and grading
 
