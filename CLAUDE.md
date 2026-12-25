@@ -159,6 +159,14 @@ learn and to show employers, so I need to be able to explain every part of it.
   point or more, and a QB change of a point or more only when a team has a new starter.
 - Rain isn't used in any player projection. It passed only for receiving yards, where the
   owner left it out: the gain was too small to justify changing a frozen projection.
+- Stage 14 tests better player volume in three steps, fixed in `outputs/stage14_definitions.md`: less
+  pulling to average, recent trends, then quality of chances. Each stat is tested on its own.
+- Ideas 1 and 2 are kept only if, on 2018–2022, they lower the average miss in volume, win at least 4
+  of 5 seasons with a 95% range that excludes zero, and leave the final average miss no worse. Idea 3
+  is judged the same way on the final number.
+- A stage 14 version replaces the current one for a stat only if the top and bottom quarters of players
+  also beat our projection closer to 50% of the time, and neither middle quarter moves more than 2
+  percentage points further away. The owner sees every result before anything goes live.
 - Quick picks, the first page, ranks numbers we already log. Its rules are fixed in
   `outputs/quick_picks_rules.md`, set before the first list and never changed because of results.
   It always says that bigger gaps haven't been right more often in our testing, and its
@@ -190,3 +198,4 @@ learn and to show employers, so I need to be able to explain every part of it.
 10. Player props: projections compared with lines saved before kickoff
 11. Player-value injuries, as a challenger to the chosen model (failed and closed)
 12. A total that accounts for forecast wind, forecast rain and QB changes
+14. Better player volume: less pulling to average, recent trends and quality of chances (there is no 13)
