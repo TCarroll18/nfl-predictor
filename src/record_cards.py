@@ -59,23 +59,36 @@ def write_record(record):
     return f"{record['wins']}-{record['losses']}-{record['pushes']}"
 
 
-# --- The three summaries -------------------------------------------------------
+# --- The summaries at the top ---------------------------------------------------
+
+TOO_EARLY = "Too early to judge"
 
 
-def draw_summaries(right, wrong, spread, total):
-    """Three boxes of the same size: winner, spread and total."""
+def draw_box(name, record, meaning, lines, notes=()):
+    """One box: the record in large type, any warning under it, then the details."""
+    warning = f'<p><span class="new">{TOO_EARLY}</span></p>' if TOO_EARLY in lines else ""
+    details = join_lines(*[line for line in lines if line != TOO_EARLY])
+    return (
+        f'<div class="box"><h4>{name}</h4><p class="big">{record}</p>'
+        f'<p class="note">{meaning}</p>{warning}<p>{details}</p>'
+        + "".join(f'<p class="note">{escape(note)}</p>' for note in notes)
+        + "</div>"
+    )
+
+
+def draw_summaries(right, wrong, spread, total, props=""):
+    """Boxes for winner, spread and total, then the player props box if there is one."""
     boxes = [
         ("Winner", f"{right}-{wrong}", "Right-wrong", find_share(right, wrong), False),
         ("Spread", write_record(spread["record"]), "Win-loss-push", spread["record"], True),
         ("Total", write_record(total["record"]), "Win-loss-push", total["record"], True),
     ]
     html = "".join(
-        f'<div class="box"><h4>{name}</h4><p class="big">{record}</p>'
-        f'<p class="note">{meaning}</p>'
-        f"<p>{join_lines(*describe_share(share, break_even))}</p></div>"
+        draw_box(name, record, meaning, describe_share(share, break_even))
         for name, record, meaning, share, break_even in boxes
     )
-    return draw_panel(f'<div class="boxes">{html}</div>')
+    layout = "boxes four" if props else "boxes"
+    return draw_panel(f'<div class="{layout}">{html}{props}</div>')
 
 
 # --- One section each ----------------------------------------------------------

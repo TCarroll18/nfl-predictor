@@ -103,6 +103,8 @@ learn and to show employers, so I need to be able to explain every part of it.
 - Break-even for props is the average over the books with that line, at the saved prices.
   Ranges draw whole games and are never narrower than the usual one. Under 100 decided results
   is "Too early to judge".
+- The Player props box at the top of the Track record page adds up all four stats for the main
+  group, by these same rules. The expanded role group's record is a separate line in it.
 - A stage 10 market passes only if, on 2018–2022, its average miss is lower than both the
   average and the median of the player's last 8 games. Against each, it must win at least
   4 of 5 seasons, with a 95% bootstrap range for its gain that excludes zero. The bootstrap

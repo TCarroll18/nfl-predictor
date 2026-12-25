@@ -7,8 +7,10 @@ import pandas as pd
 from src.live_props import EXPANDED
 from src.prop_cards import MARKET_NAMES
 from src.prop_record import DID_NOT_PLAY, GAP_CUTOFFS, GAP_SIZES, LARGE, MEDIUM, WAITING
-from src.record_cards import RESULTS, count_games, join_lines, write_record
+from src.record_cards import RESULTS, count_games, draw_box, join_lines, write_record
 from src.style import draw_panel, draw_table
+
+NEXT_DAY = "Props are usually graded the next day."
 
 
 def unit(market):
@@ -42,6 +44,20 @@ def describe_gap(size, market):
     low, high = GAP_CUTOFFS[market]
     text = {MEDIUM: f"{low} to {high}", LARGE: f"Over {high}"}.get(size, f"Under {low}")
     return f"{text} {unit(market)}"
+
+
+def draw_props_box(summary, problem=""):
+    """The box beside winner, spread and total: all four stats added up.
+
+    `problem` says why there is no record, such as lines that can't be loaded.
+    """
+    if problem:
+        return draw_box("Player props", "–", "Win-loss-push", [problem], [NEXT_DAY])
+    expanded = f"Expanded role, counted separately: {write_record(summary['expanded'])}"
+    return draw_box(
+        "Player props", write_record(summary["main"]), "Win-loss-push, all four stats",
+        describe_sides(summary["main"]), [expanded, NEXT_DAY],
+    )  # fmt: skip
 
 
 def draw_misses(miss, market):
