@@ -35,6 +35,36 @@ def gap(what, size):
     return Gap(what, "", "", size, "")
 
 
+# --- Our side of each line ---
+
+
+def our_side(pick):
+    """The words of the "Our side" line on the closed card."""
+    line = re.search(r'<p class="ours sides">(.*?)</p>', draw_card(pick))
+    return re.sub(r"\s+", " ", re.sub("<[^>]+>", " ", line.group(1))).strip() if line else None
+
+
+def test_the_card_names_our_side_of_each_line():
+    # The Bees (home) are picked by 5.9, and our total is 1.2 under the market's.
+    pick = pick_with_score(market_spread_line=7.5)
+    total = f"{pick.forecast.exact_market_total:g}"
+    assert our_side(pick) == f"Our side: Ants +7.5 Under {total}"  # not the team we pick to win
+    assert our_side(pick_with_score(market_spread_line=3.0)) == f"Our side: Bees −3 Under {total}"
+
+
+def test_our_side_when_a_line_is_missing_equal_or_borrowed():
+    assert our_side(pick_with_score(market_spread_line=None, market_total_line=None)) is None
+    pick = pick_with_score()
+    same = pick_with_score(market_spread_line=pick.forecast.margin, market_total_line=None)
+    assert our_side(same) == "Our side: none on the spread"
+    borrowed = our_side(pick_with_score(total_used="market"))
+    assert "Bees +3" in borrowed and "Under" not in borrowed and "total" not in borrowed
+    # Both round to 6, but the grading uses the exact numbers, so there is a side.
+    assert our_side(pick_with_score(market_spread_line=6.0, market_total_line=None)) == (
+        "Our side: Ants +6 (barely)"
+    )
+
+
 # --- The strongest lean ---
 
 

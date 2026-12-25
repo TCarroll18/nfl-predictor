@@ -49,6 +49,7 @@ def first_logs(monkeypatch):
         log = getattr(common, name)()
         log = log[log["logged_at_utc"] < "2026-12-23T22:00:00Z"]
         monkeypatch.setattr(common, name, lambda log=log: log)
+    monkeypatch.setattr(common, "load_total_log", lambda: None)  # it started on December 24
 
 
 def page_text(app):
@@ -83,8 +84,8 @@ def test_track_record_shows_finished_live_games(first_logs, monkeypatch):
     # The Texans won by 10. We had them by 5.1 against a line of 7, so our side lost.
     # The total was 30. We had 42.3 against 35.5, so our side, the over, lost too.
     for words in ["Winner", "Spread", "Total", "1-0", "0-1-0", "Too early to judge",
-                  "Texans 20<br>Eagles 10", "Our side: Eagles (Toss-up)<br>✗ Loss",
-                  "Our side: Over (Strong)<br>✗ Loss", "break-even 52.4%",
+                  "Texans 20<br>Eagles 10", "Our side: Eagles +7 (Toss-up)<br>✗ Loss",
+                  "Our side: Over 35.5 (Strong)<br>✗ Loss", "break-even 52.4%",
                   "0 toward us, 1 away, 0 unchanged",
                   "1 toward us, 0 away, 0 unchanged"]:  # fmt: skip
         assert words in text, words

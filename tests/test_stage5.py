@@ -187,3 +187,11 @@ def test_calibration_uses_the_favorite():
 def test_win_rate_range():
     low, high = win_rate_range([True] * 70 + [False] * 30)
     assert (round(low, 3), round(high, 3)) == (0.604, 0.781)
+
+
+@pytest.mark.parametrize("games", range(1, 60))
+def test_a_range_never_shows_minus_zero_or_passes_100(games):
+    low, high = win_rate_range([False] * games)
+    assert f"{low:.0%}" == "0%" and high < 1
+    low, high = win_rate_range([True] * games)
+    assert low > 0 and high <= 1

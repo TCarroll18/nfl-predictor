@@ -15,6 +15,7 @@ from src.lines import (
     find_result,
     find_share,
     list_live_games,
+    name_side,
     summarize,
 )
 
@@ -199,3 +200,42 @@ def test_too_early_until_100_decided_games():
     share = find_share(50, 50)
     assert not share["too_early"]
     assert (share["low"], share["high"]) == pytest.approx((0.404, 0.596), abs=0.001)
+
+
+@pytest.mark.parametrize(
+    "ours, line, expected",
+    [
+        (-5.0, -6.5, "Bees +6.5"),  # the Ants are favored, by less than the market says
+        (-8.0, -6.5, "Ants −6.5"),
+        (5.0, 3.5, "Bees −3.5"),
+        (2.0, 3.5, "Ants +3.5"),
+        (-1.0, 3.5, "Ants +3.5"),  # we pick the other team
+        (2.0, 0.0, "Bees even"),
+        (-2.0, 0.0, "Ants even"),
+        (3.5, 3.5, ""),
+        (3.5, None, ""),
+    ],
+)
+def test_our_side_of_the_spread(ours, line, expected):
+    assert name_side("spread", ours, line, "Bees", "Ants") == expected
+
+
+def test_our_side_of_the_total():
+    assert name_side("total", 46.3, 47.5, "Bees", "Ants") == "Under 47.5"
+    assert name_side("total", 46.3, 44.0, "Bees", "Ants") == "Over 44"
+    assert name_side("total", 44.0, 44.0, "Bees", "Ants") == ""
+
+
+@pytest.mark.parametrize("ours", [-9.0, -3.0, 0.0, 2.5, 8.0])
+@pytest.mark.parametrize("line", [-6.5, -3.0, 0.0, 3.5])
+@pytest.mark.parametrize("actual", [-10, -3, 0, 4, 21])
+def test_the_side_named_is_the_side_graded(ours, line, actual):
+    side = name_side("spread", ours, line, "Bees", "Ants")
+    result = find_result(ours, line, actual)
+    if not side:
+        assert result == ""
+        return
+    team, points = side.split()
+    handicap = 0 if points == "even" else float(points.replace("−", "-"))
+    covered = (actual if team == "Bees" else -actual) + handicap
+    assert result == ("push" if covered == 0 else "win" if covered > 0 else "loss")

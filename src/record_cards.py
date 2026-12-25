@@ -2,7 +2,7 @@
 
 from html import escape
 
-from src.lines import GAP_LABELS, GAPS, compare_shares, find_share
+from src.lines import GAP_LABELS, GAPS, compare_shares, find_share, name_side
 from src.signals import BREAK_EVEN
 from src.style import Html, draw_panel, draw_table
 
@@ -190,12 +190,11 @@ def describe_line(row, home, away):
     ours = f"Ours: {write(row['ours'])}"
     if row["gap"] == "":
         return join_lines(ours, "No line when logged")
-    is_over = row["ours"] > row["line"]
-    side = (home if is_over else away) if is_spread else ("Over" if is_over else "Under")
+    side = name_side(row["what"], row["ours"], row["line"], home, away)
     return join_lines(
         ours,
         f"Market: {write(row['line'])}",
-        f"Our side: {side} ({GAP_LABELS[row['gap']]})" if row["result"] else "On the line, so no side",
+        f"Our side: {side} ({GAP_LABELS[row['gap']]})" if side else "On the line, so no side",
         RESULTS.get(row["result"], ""),
     )
 

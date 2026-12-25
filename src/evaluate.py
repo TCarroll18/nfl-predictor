@@ -126,4 +126,5 @@ def win_rate_range(won):
     middle = (rate + z**2 / (2 * count)) / (1 + z**2 / count)
     width = np.sqrt(rate * (1 - rate) / count + z**2 / (4 * count**2))
     width *= z / (1 + z**2 / count)
-    return float(middle - width), float(middle + width)
+    # Rounding can put an end a hair past 0 or 1, which would show as "-0%".
+    return max(0.0, float(middle - width)), min(1.0, float(middle + width))

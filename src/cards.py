@@ -11,6 +11,7 @@ from src.breakdown import (
     find_record,
     strongest_lean,
 )
+from src.lines import name_side
 from src.live_totals import NOT_OUT, SNOW
 from src.picks import stand_out
 from src.signals import BREAK_EVEN, UNDER
@@ -47,8 +48,30 @@ def draw_score(pick):
     return f'<p class="score">Predicted: {escape(pick.forecast.score)}</p>'
 
 
+def draw_sides(pick):
+    """The side of each market line our number is on: the side the Track record page grades."""
+    lines = pick.forecast
+    numbers = [("spread", lines.margin, lines.market_margin, lines.spread == lines.market_spread)]
+    if lines.total_used == "model":  # a total borrowed from the market has no side
+        numbers.append(
+            ("total", lines.exact_total, lines.exact_market_total, lines.total == lines.market_total)
+        )
+    sides = []
+    for what, ours, market, looks_equal in numbers:
+        if market is None:
+            continue
+        side = name_side(what, ours, market, pick.home.nick, pick.away.nick)
+        if side:
+            # The card rounds to half points, so a tiny gap can look like none.
+            barely = " (barely)" if looks_equal else ""
+            sides.append(f"<span><strong>{escape(side)}</strong>{barely}</span>")
+        else:
+            sides.append(f"<span>none on the {what}</span>")
+    return f'<p class="ours sides"><span>Our side:</span>{"".join(sides)}</p>' if sides else ""
+
+
 def draw_lines(pick):
-    """Our spread and total, with the market's after each."""
+    """Our spread and total, with the market's after each, then our side of each line."""
     if pick.forecast is None:
         return ""
     lines = pick.forecast
@@ -62,7 +85,7 @@ def draw_lines(pick):
             f"<span>{name}: <strong>{escape(ours)}</strong> ({escape(beside)})</span>"
         )
     moves = f'<p class="moves">{escape(lines.total_moves)}</p>' if lines.total_moves else ""
-    return f'<p class="ours">{"".join(parts)}</p>{moves}'
+    return f'<p class="ours">{"".join(parts)}</p>{draw_sides(pick)}{moves}'
 
 
 def newly_out(side):
@@ -150,7 +173,10 @@ def draw_gaps(gaps):
         f'<th scope="col">Market</th><th scope="col">Gap</th></tr>{rows}</table>'
         '<p class="note">Our spread is worked out from our win chance, so those two are one '
         "opinion, not two. The card rounds to the nearest half point. Gaps are grouped before "
-        "rounding: Toss-up is under 2 points, Lean is 2 to 4 and Strong is more than 4.</p>",
+        "rounding: Toss-up is under 2 points, Lean is 2 to 4 and Strong is more than 4.</p>"
+        '<p class="note">Our side is the side of the market’s line our number falls on. It can '
+        "be the team we expect to lose, if we expect a closer game than the market does. This "
+        "isn’t betting advice.</p>",
     )
 
 
