@@ -45,3 +45,9 @@ under 24 hours old. Spreads and winners don't use the weather, so they don't wai
   win-loss-push. Players who didn't play are left out.
 - Each percentage has a 95% range that treats one game's rows as linked, and says "Too early to
   judge" under 100 results.
+
+## Reasons
+
+Each row's reason comes from saved data. A total names the weather or the quarterbacks only if they
+explain a third of the gap or more. A prop names what moved it only if that is a tenth of the
+player's usual role or more. It never depends on the line, because the reason is public.

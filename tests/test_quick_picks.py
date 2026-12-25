@@ -501,18 +501,20 @@ def test_a_row_says_our_side_and_both_numbers():
 
 def test_reasons_only_name_what_points_our_way():
     saved = make_total("g", wind_points=-3.2, rain_points=0.4)
-    assert total_reason(saved, is_over=False) == "Wind takes about 3 points off"
-    assert total_reason(saved, is_over=True) == "From both teams’ scoring and efficiency"
+    assert total_reason(saved, False, gap=3.0) == "Wind takes about 3 points off"
+    assert total_reason(saved, True, gap=3.0) == "From both teams’ scoring and efficiency"
     both = make_total("g", wind_points=-2.0, rain_points=-3.0)
-    assert total_reason(both, is_over=False) == "Rain and wind take about 5 points off"
+    assert total_reason(both, False, gap=3.0) == "Rain and wind take about 5 points off"
     calm = make_total("g", wind_points=0.7, rain_points=0.4)
-    assert total_reason(calm, is_over=True) == "Calm, dry weather adds about 1 point"
+    assert total_reason(calm, True, gap=3.0) == "Calm, dry weather adds about 1 point"
     qb = make_total("g", wind_points=0.0, qb_points=-2.0)
-    assert total_reason(qb, is_over=False) == "This week’s quarterbacks take about 2 points off"
-    found = {"role": 40.0, "injuries": 0.0, "script": 1.4, "opponent": 4.6, "wind": -2.0}
+    assert total_reason(qb, False, gap=3.0) == "This week’s quarterbacks take about 2 points off"
+    found = {"role": 40.0, "injuries": 0.0, "script": 1.4, "opponent": 4.6, "wind": -6.0}
     assert prop_reason(found, "rushing_yards", "Ants", True) == "The Ants defense adds about 5 yards"
-    assert prop_reason(found, "rushing_yards", "Ants", False) == "The wind forecast takes about 2 yards off"
-    usual = found | {"opponent": 0.0, "script": 0.0}
+    assert prop_reason(found, "rushing_yards", "Ants", False) == "The wind forecast takes about 6 yards off"
+    # One point says little about a 6-point gap, and 3 yards little about a 40-yard role.
+    assert total_reason(calm, True, gap=6.0) == "From both teams’ scoring and efficiency"
+    usual = found | {"opponent": 3.0}
     assert prop_reason(usual, "rushing_yards", "Ants", True) == "Mostly his usual role: about 40 yards"
     assert prop_reason(None, "rushing_yards", "Ants", True) == "What drives it wasn’t saved"
 

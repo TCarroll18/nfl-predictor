@@ -32,6 +32,7 @@ STYLE = """<style>
 .quick .full .card.game { margin-top: 8px; }
 .wide .quick .full p { margin: 0; }
 .wide .quick .full td { text-align: left; }
+.wide .quick .full th { vertical-align: top; }
 .wide .quick .full td:last-child, .wide .quick .full .gaps td { text-align: right; }
 .wide .quick .full .gaps td:first-child { text-align: left; }
 @media (min-width: 800px) {

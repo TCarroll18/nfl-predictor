@@ -114,8 +114,8 @@ def team_reason(details, pick, side):
     return "Our numbers rate them higher overall" if side is pick.pick else "We expect a closer game than the market does"
 
 
-def total_reason(saved, is_over):
-    """What moved our total toward this side, if anything saved did."""
+def total_reason(saved, is_over, gap):
+    """What moved our total toward this side, if it explains a third of the gap or more."""
     weather = saved["wind_points"] + saved["rain_points"]
     if weather < 0:
         names = [name for name in ["rain", "wind"] if saved[f"{name}_points"] < 0]
@@ -129,14 +129,17 @@ def total_reason(saved, is_over):
         (passers, f"This week’s quarterbacks {'add' if passers > 0 else 'take'} {about(passers)}"
                   f"{'' if passers > 0 else ' off'}"),
     ]  # fmt: skip
-    return biggest(moves, is_over, 0.5) or "From both teams’ scoring and efficiency"
+    return biggest(moves, is_over, max(0.5, gap / 3)) or "From both teams’ scoring and efficiency"
 
 
 def prop_reason(found, market, opponent_nick, is_over):
-    """The biggest thing that moved this projection toward our side of the line."""
+    """What moved this projection toward our side, if it is a tenth of his usual role or more.
+
+    This is public, so it depends on our numbers and never on how far away the line is.
+    """
     if not found:
         return "What drives it wasn’t saved"
-    least = 0.05 if market == "receptions" else 0.5
+    least = max(0.05 if market == "receptions" else 0.5, abs(found["role"]) / 10)
 
     def size(name):
         value = abs(found[name])
@@ -252,7 +255,8 @@ def find_candidates(saved, teams, now, settings):
             is_over = lines.exact_total > lines.exact_market_total
             differences.append(Row(TOTAL, game, kickoff, "over" if is_over else "under",
                                    lines.exact_total, lines.exact_market_total,
-                                   total_reason(total, is_over)))  # fmt: skip
+                                   total_reason(total, is_over,
+                                                abs(lines.exact_total - lines.exact_market_total))))  # fmt: skip
     differences += find_props(saved, good, teams, now, hours)
     return winners, differences, counts
 
