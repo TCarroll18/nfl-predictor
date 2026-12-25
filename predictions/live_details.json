@@ -215,14 +215,14 @@
   "roster_updated_at_utc": "2026-12-24T17:02:52Z"
  },
  "2026_16_GB_CHI": {
-  "logged_at_utc": "2026-12-25T16:38:16Z",
+  "logged_at_utc": "2026-12-25T17:09:27Z",
   "log_odds_parts": {
    "elo_log_odds": 0.600479,
    "qb_change": 0.065936,
    "off_epa_gap": -0.011098,
    "def_epa_gap": -0.01045,
    "rest_gap": 0.009143,
-   "missing_regulars": -0.017903,
+   "missing_regulars": -0.012263,
    "run_matchup": 0.027538,
    "home_field": 0.152807
   },
@@ -434,20 +434,20 @@
   },
   "missing_points": {
    "GB": -0.09,
-   "CHI": -0.22
+   "CHI": -0.18
   },
-  "injury_updated_at_utc": "2026-12-25T07:01:13Z",
-  "roster_updated_at_utc": "2026-12-25T07:02:21Z"
+  "injury_updated_at_utc": "2026-12-25T17:01:22Z",
+  "roster_updated_at_utc": "2026-12-25T17:02:21Z"
  },
  "2026_16_BUF_DEN": {
-  "logged_at_utc": "2026-12-25T16:38:16Z",
+  "logged_at_utc": "2026-12-25T17:09:27Z",
   "log_odds_parts": {
    "elo_log_odds": -0.483131,
    "qb_change": 0.034966,
    "off_epa_gap": -0.04905,
    "def_epa_gap": -0.043012,
    "rest_gap": -0.009143,
-   "missing_regulars": -0.172294,
+   "missing_regulars": -0.172844,
    "run_matchup": -0.004957,
    "home_field": 0.152807
   },
@@ -538,14 +538,14 @@
    ]
   },
   "missing_points": {
-   "BUF": 0.72,
+   "BUF": 0.73,
    "DEN": -0.47
   },
-  "injury_updated_at_utc": "2026-12-25T07:01:13Z",
-  "roster_updated_at_utc": "2026-12-25T07:02:21Z"
+  "injury_updated_at_utc": "2026-12-25T17:01:22Z",
+  "roster_updated_at_utc": "2026-12-25T17:02:21Z"
  },
  "2026_16_LA_SEA": {
-  "logged_at_utc": "2026-12-25T16:38:16Z",
+  "logged_at_utc": "2026-12-25T17:09:27Z",
   "log_odds_parts": {
    "elo_log_odds": 0.365851,
    "qb_change": 0.100476,
@@ -716,11 +716,11 @@
    "LA": -0.41,
    "SEA": -0.23
   },
-  "injury_updated_at_utc": "2026-12-25T07:01:13Z",
-  "roster_updated_at_utc": "2026-12-25T07:02:21Z"
+  "injury_updated_at_utc": "2026-12-25T17:01:22Z",
+  "roster_updated_at_utc": "2026-12-25T17:02:21Z"
  },
  "2026_16_CIN_IND": {
-  "logged_at_utc": "2026-12-25T16:38:16Z",
+  "logged_at_utc": "2026-12-25T17:09:27Z",
   "log_odds_parts": {
    "elo_log_odds": -0.828742,
    "qb_change": -0.146571,
@@ -851,11 +851,11 @@
    "CIN": 0.7,
    "IND": -0.56
   },
-  "injury_updated_at_utc": "2026-12-25T07:01:13Z",
-  "roster_updated_at_utc": "2026-12-25T07:02:21Z"
+  "injury_updated_at_utc": "2026-12-25T17:01:22Z",
+  "roster_updated_at_utc": "2026-12-25T17:02:21Z"
  },
  "2026_16_WAS_MIN": {
-  "logged_at_utc": "2026-12-25T16:38:16Z",
+  "logged_at_utc": "2026-12-25T17:09:27Z",
   "log_odds_parts": {
    "elo_log_odds": 0.794837,
    "qb_change": 0.267802,
@@ -1016,11 +1016,11 @@
    "WAS": -0.37,
    "MIN": 0.08
   },
-  "injury_updated_at_utc": "2026-12-25T07:01:13Z",
-  "roster_updated_at_utc": "2026-12-25T07:02:21Z"
+  "injury_updated_at_utc": "2026-12-25T17:01:22Z",
+  "roster_updated_at_utc": "2026-12-25T17:02:21Z"
  },
  "2026_16_ARI_NO": {
-  "logged_at_utc": "2026-12-25T16:38:16Z",
+  "logged_at_utc": "2026-12-25T17:09:27Z",
   "log_odds_parts": {
    "elo_log_odds": 0.373352,
    "qb_change": 0.27681,
@@ -1104,16 +1104,6 @@
      "last_week": 8
     },
     {
-     "name": "Jeremiyah Love",
-     "position": "RB",
-     "status": "On a reserve list",
-     "usual_share": 0.433,
-     "counted": 0.0,
-     "first_out_at_utc": "2026-12-24T23:40:31Z",
-     "last_season": 2026,
-     "last_week": 8
-    },
-    {
      "name": "L.J. Collier",
      "position": "DL",
      "status": "On a reserve list",
@@ -1161,11 +1151,11 @@
    "ARI": -0.35,
    "NO": 1.19
   },
-  "injury_updated_at_utc": "2026-12-25T07:01:13Z",
-  "roster_updated_at_utc": "2026-12-25T07:02:21Z"
+  "injury_updated_at_utc": "2026-12-25T17:01:22Z",
+  "roster_updated_at_utc": "2026-12-25T17:02:21Z"
  },
  "2026_16_CAR_PIT": {
-  "logged_at_utc": "2026-12-25T16:38:16Z",
+  "logged_at_utc": "2026-12-25T17:09:27Z",
   "log_odds_parts": {
    "elo_log_odds": 0.132925,
    "qb_change": -0.430374,
@@ -1276,11 +1266,11 @@
    "CAR": 0.62,
    "PIT": 0.24
   },
-  "injury_updated_at_utc": "2026-12-25T07:01:13Z",
-  "roster_updated_at_utc": "2026-12-25T07:02:21Z"
+  "injury_updated_at_utc": "2026-12-25T17:01:22Z",
+  "roster_updated_at_utc": "2026-12-25T17:02:21Z"
  },
  "2026_16_CLE_BAL": {
-  "logged_at_utc": "2026-12-25T16:38:16Z",
+  "logged_at_utc": "2026-12-25T17:09:27Z",
   "log_odds_parts": {
    "elo_log_odds": -0.222398,
    "qb_change": -0.21966,
@@ -1381,11 +1371,11 @@
    "CLE": 0.21,
    "BAL": 0.02
   },
-  "injury_updated_at_utc": "2026-12-25T07:01:13Z",
-  "roster_updated_at_utc": "2026-12-25T07:02:21Z"
+  "injury_updated_at_utc": "2026-12-25T17:01:22Z",
+  "roster_updated_at_utc": "2026-12-25T17:02:21Z"
  },
  "2026_16_LAC_MIA": {
-  "logged_at_utc": "2026-12-25T16:38:16Z",
+  "logged_at_utc": "2026-12-25T17:09:27Z",
   "log_odds_parts": {
    "elo_log_odds": -0.392409,
    "qb_change": 0.055645,
@@ -1526,11 +1516,11 @@
    "LAC": 0.78,
    "MIA": -0.57
   },
-  "injury_updated_at_utc": "2026-12-25T07:01:13Z",
-  "roster_updated_at_utc": "2026-12-25T07:02:21Z"
+  "injury_updated_at_utc": "2026-12-25T17:01:22Z",
+  "roster_updated_at_utc": "2026-12-25T17:02:21Z"
  },
  "2026_16_NE_NYJ": {
-  "logged_at_utc": "2026-12-25T16:38:16Z",
+  "logged_at_utc": "2026-12-25T17:09:27Z",
   "log_odds_parts": {
    "elo_log_odds": -0.922574,
    "qb_change": 0.499309,
@@ -1570,11 +1560,11 @@
    "NE": 0.8,
    "NYJ": 1.14
   },
-  "injury_updated_at_utc": "2026-12-25T07:01:13Z",
-  "roster_updated_at_utc": "2026-12-25T07:02:21Z"
+  "injury_updated_at_utc": "2026-12-25T17:01:22Z",
+  "roster_updated_at_utc": "2026-12-25T17:02:21Z"
  },
  "2026_16_TB_ATL": {
-  "logged_at_utc": "2026-12-25T16:38:16Z",
+  "logged_at_utc": "2026-12-25T17:09:27Z",
   "log_odds_parts": {
    "elo_log_odds": -0.190408,
    "qb_change": -0.224223,
@@ -1655,11 +1645,11 @@
    "TB": 0.05,
    "ATL": 0.64
   },
-  "injury_updated_at_utc": "2026-12-25T07:01:13Z",
-  "roster_updated_at_utc": "2026-12-25T07:02:21Z"
+  "injury_updated_at_utc": "2026-12-25T17:01:22Z",
+  "roster_updated_at_utc": "2026-12-25T17:02:21Z"
  },
  "2026_16_TEN_LV": {
-  "logged_at_utc": "2026-12-25T16:38:16Z",
+  "logged_at_utc": "2026-12-25T17:09:27Z",
   "log_odds_parts": {
    "elo_log_odds": 0.147736,
    "qb_change": -0.449868,
@@ -1760,11 +1750,11 @@
    "TEN": 0.76,
    "LV": 0.31
   },
-  "injury_updated_at_utc": "2026-12-25T07:01:13Z",
-  "roster_updated_at_utc": "2026-12-25T07:02:21Z"
+  "injury_updated_at_utc": "2026-12-25T17:01:22Z",
+  "roster_updated_at_utc": "2026-12-25T17:02:21Z"
  },
  "2026_16_SF_KC": {
-  "logged_at_utc": "2026-12-25T16:38:16Z",
+  "logged_at_utc": "2026-12-25T17:09:27Z",
   "log_odds_parts": {
    "elo_log_odds": -0.760312,
    "qb_change": -0.247421,
@@ -1885,11 +1875,11 @@
    "SF": 0.35,
    "KC": 0.79
   },
-  "injury_updated_at_utc": "2026-12-25T07:01:13Z",
-  "roster_updated_at_utc": "2026-12-25T07:02:21Z"
+  "injury_updated_at_utc": "2026-12-25T17:01:22Z",
+  "roster_updated_at_utc": "2026-12-25T17:02:21Z"
  },
  "2026_16_JAX_DAL": {
-  "logged_at_utc": "2026-12-25T16:38:16Z",
+  "logged_at_utc": "2026-12-25T17:09:27Z",
   "log_odds_parts": {
    "elo_log_odds": -1.074228,
    "qb_change": 0.014219,
@@ -2010,11 +2000,11 @@
    "JAX": -0.67,
    "DAL": -0.03
   },
-  "injury_updated_at_utc": "2026-12-25T07:01:13Z",
-  "roster_updated_at_utc": "2026-12-25T07:02:21Z"
+  "injury_updated_at_utc": "2026-12-25T17:01:22Z",
+  "roster_updated_at_utc": "2026-12-25T17:02:21Z"
  },
  "2026_16_NYG_DET": {
-  "logged_at_utc": "2026-12-25T16:38:16Z",
+  "logged_at_utc": "2026-12-25T17:09:27Z",
   "log_odds_parts": {
    "elo_log_odds": 0.753002,
    "qb_change": -0.073222,
@@ -2195,7 +2185,7 @@
    "NYG": -0.16,
    "DET": 0.24
   },
-  "injury_updated_at_utc": "2026-12-25T07:01:13Z",
-  "roster_updated_at_utc": "2026-12-25T07:02:21Z"
+  "injury_updated_at_utc": "2026-12-25T17:01:22Z",
+  "roster_updated_at_utc": "2026-12-25T17:02:21Z"
  }
 }
