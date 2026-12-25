@@ -4,6 +4,7 @@ from html import escape
 
 import pandas as pd
 
+from src.prop_cards import show_number
 from src.prop_lines import ONE, is_early, planned_time
 from src.prop_record import DID_NOT_PLAY
 from src.prop_record_cards import describe_sides
@@ -47,13 +48,44 @@ HONEST = "Bigger gaps haven’t been right more often in our testing."
 UNTESTED = "Player props haven’t been tested against real lines yet."
 
 
+# --- What explains a player's gap ----------------------------------------------------
+
+
+def gap_reason(row, prop):
+    """Name what explains the most of the gap between the line and our projection.
+
+    The gap is how far his usual role is from the line, plus what each reason adds, so these
+    parts always add up to it. The largest one on our side is named. This depends on the line,
+    so it is worked out when the page opens and never saved in the public log.
+    """
+    if prop is None or not prop.reasons or prop.projection != row.ours:
+        return row.reason  # the reasons belong to another projection, so keep the saved words
+    found, is_over = prop.reasons, row.side == "over"
+    moves = {name: found[name] for name in ["injuries", "script", "opponent", "wind"]}
+    moves["role"] = found["role"] - row.market
+    name = max(moves, key=lambda key: moves[key] if is_over else -moves[key])
+    unit = "catches" if row.kind == "receptions" else "yards"
+    if name == "role":
+        where = "above" if is_over else "below"
+        return f"His usual role is about {show_number(found['role'], row.kind)} {unit}, {where} the {row.market:g} line"
+    names = {
+        "injuries": "Teammates’ injuries" if is_over else "Injuries",
+        "script": "Expected game script",
+        "opponent": f"{prop.opponent} defense",
+        "wind": f"{prop.wind_mph} mph wind" if prop.wind_mph else "Calm weather",
+    }
+    size = show_number(abs(moves[name]), row.kind)
+    return f"{names[name]}: {'+' if is_over else '−'}{size} {'yard' if size == '1' else unit}"
+
+
 # --- The lists --------------------------------------------------------------------
 
 
-def draw_rows(rows, picks, inside, results=None, tags=None, today=None):
+def draw_rows(rows, picks, inside, results=None, tags=None, today=None, reasons=None):
     """One line for each row, which opens to show what `inside` returns for it.
 
     `results` maps a row to the words that say how it went, for games that have started.
+    `reasons` maps a player's row to what explains its gap. Other rows use their saved reason.
     """
     parts = ['<div class="quick-head"><span>Tap a row for the details</span><span>Ours</span>'
              "<span>Market</span></div>"]  # fmt: skip
@@ -66,7 +98,7 @@ def draw_rows(rows, picks, inside, results=None, tags=None, today=None):
         game = f"{pick.away.code} at {pick.home.code}, {when}"
         tag = (tags or {}).get(row, "")
         tag = f' <span class="unsure">{escape(tag)}</span>' if tag else ""
-        why = escape(row.reason)
+        why = escape((reasons or {}).get(row, row.reason))
         if results is not None:
             why = f"<strong>{escape(results[row])}</strong>"
         parts.append(

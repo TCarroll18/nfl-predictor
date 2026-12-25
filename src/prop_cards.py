@@ -105,6 +105,7 @@ class Prop:
     opponent: str = ""  # the opponent's nickname
     reasons: dict | None = None  # what drives it, or None if not saved
     label: str = ""  # such as "Strong plus"
+    wind_mph: int = 0
 
     @property
     def gap(self):
@@ -187,6 +188,7 @@ def list_props(log, season, week, market, teams, lines, details=None, cutoffs=No
                 row["player"], row["team"], row["position"], market, row["projection"],
                 row["last8_average"], line, books, row["group"] == EXPANDED,
                 make_note(row, nick, label), saved, row["game_id"], nick, reasons, label,
+                0 if pd.isna(row["wind_knots"]) else round(row["wind_knots"] * MPH_PER_KNOT),
             )
         )  # fmt: skip
     return result

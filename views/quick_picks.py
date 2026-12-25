@@ -19,6 +19,7 @@ from src.quick_cards import (
     draw_rows,
     explain_left_out,
     explain_lines,
+    gap_reason,
 )
 from src.quick_picks import (
     EASTERN,
@@ -129,9 +130,13 @@ def find_tags(rows):
 
 
 def show(rows, results=None):
-    st.html(
-        draw_panel(STYLE, draw_rows(rows, picks, open_row, results, find_tags(rows), today))
-    )
+    reasons = {
+        row: gap_reason(row, players.get((row.game_id, row.player_id, row.kind)))
+        for row in rows
+        if row.is_prop
+    }
+    tags = find_tags(rows)
+    st.html(draw_panel(STYLE, draw_rows(rows, picks, open_row, results, tags, today, reasons)))
 
 
 def say(text):

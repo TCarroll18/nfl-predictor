@@ -64,3 +64,10 @@ graded when this was added,** so no result could have influenced it.
 Each row's reason comes from saved data. A total names the weather or the quarterbacks only if they
 explain a third of the gap or more. A prop names what moved it only if that is a tenth of the
 player's usual role or more. It never depends on the line, because the reason is public.
+
+For a prop, the page shows a different reason: whatever explains the most of the gap from the line,
+on our side. The gap is made of how far his usual role is from the line, plus what injuries, the
+expected game script, the opponent and the wind each add. The page works this out when it opens and
+never saves it, because it depends on the line. The owner asked for this on December 25, 2026, after
+the first lists were saved and before any was graded. It only changes the wording, not which rows are
+listed, their order or how they are graded.

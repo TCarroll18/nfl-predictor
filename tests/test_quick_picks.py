@@ -12,8 +12,16 @@ from scripts import save_quick_picks
 from src.live import append_to_log
 from src.live_props import ACTIVE, EXPANDED, MAIN, REMOVED
 from src.picks import picks_for_week
+from src.prop_cards import Prop
 from src.prop_record import DID_NOT_PLAY
-from src.quick_cards import describe_result, draw_graded, draw_record, explain_left_out, explain_lines
+from src.quick_cards import (
+    describe_result,
+    draw_graded,
+    draw_record,
+    explain_left_out,
+    explain_lines,
+    gap_reason,
+)
 from src.quick_picks import (
     COLUMNS,
     PROPS,
@@ -545,6 +553,27 @@ def test_reasons_only_name_what_points_our_way():
     usual = found | {"opponent": 3.0}
     assert prop_reason(usual, "rushing_yards", "Ants", True) == "Mostly his usual role: about 40 yards"
     assert prop_reason(None, "rushing_yards", "Ants", True) == "What drives it wasn’t saved"
+
+
+def make_player(reasons, projection, **changes):
+    return Prop("Zed", "GB", "QB", "passing_yards", projection, 270.0, None, 0, False, "",
+                opponent="Ants", reasons=reasons, wind_mph=20, **changes)  # fmt: skip
+
+
+def test_a_player_reason_names_what_explains_most_of_the_gap():
+    found = {"role": 246.0, "injuries": 0.0, "script": -0.7, "opponent": 11.3, "wind": -24.0}
+    prop = make_player(found, 232.6)
+
+    def reason(line, side="under", ours=232.6, prop=prop):
+        return gap_reason(row("passing_yards", ours=ours, market=line, side=side, player="Zed"), prop)
+
+    assert reason(264.5) == "20 mph wind: −24 yards"  # his role is only 18.5 of the 32 yards
+    assert reason(280.5) == "His usual role is about 246 yards, below the 280.5 line"
+    assert reason(225.5, "over") == "His usual role is about 246 yards, above the 225.5 line"
+    assert reason(240.5, "over", 250.0, make_player(found | {"wind": 0.0}, 250.0)) == "Ants defense: +11 yards"
+    # Without reasons for exactly this projection, the saved words stay.
+    assert reason(264.5, ours=240.0) == reason(264.5, prop=None) == ""
+    assert reason(264.5, prop=make_player(None, 232.6)) == ""
 
 
 def test_results_stay_in_plain_words():
