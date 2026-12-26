@@ -12,6 +12,7 @@ import pandas as pd
 
 from src.live_props import ACTIVE, EXPANDED, last_rows
 from src.prop_reasons import (
+    CATCHES,
     MINUS,
     NEUTRAL,
     PLUS,
@@ -28,6 +29,9 @@ MARKET_NAMES = {
     "receiving_yards": "WR/TE receiving yards",
     "receptions": "WR/TE receptions",
     "passing_yards": "QB passing yards",
+    "rb_receptions": "RB receptions",
+    "rb_receiving_yards": "RB receiving yards",
+    "qb_rushing_yards": "QB rushing yards",
 }
 # What the opponent allows, in plain words.
 ALLOWS = {
@@ -35,6 +39,9 @@ ALLOWS = {
     "receiving_yards": "yards per throw",
     "receptions": "catches per throw",
     "passing_yards": "yards per pass",
+    "rb_receptions": "catches per throw",
+    "rb_receiving_yards": "yards per throw",
+    "qb_rushing_yards": "QB rushing yards",
 }
 # What a matchup allows more or less of.
 KINDS = {
@@ -42,6 +49,9 @@ KINDS = {
     "receiving_yards": "receiving",
     "receptions": "catches",
     "passing_yards": "passing",
+    "rb_receptions": "catches",
+    "rb_receiving_yards": "receiving",
+    "qb_rushing_yards": "QB rushing",
 }
 REASON_NAMES = {
     "role": "Recent workload and efficiency",
@@ -160,7 +170,7 @@ def describe_matchup(label, market, opponent_nick):
     """Say what the label means. `label` already includes how much the defense allows."""
     if label == NEUTRAL:
         return f"The {opponent_nick} are about average against {KINDS[market]}."
-    more = "more" if label in PLUSES else "less" if market != "receptions" else "fewer"
+    more = "more" if label in PLUSES else "less" if market not in CATCHES else "fewer"
     return f"The {opponent_nick} usually allow {more} {KINDS[market]} than average."
 
 
@@ -289,7 +299,7 @@ def is_strong(label):
 def show_change(value, market):
     """Such as "+1.2 yards" or "−0.05 catches"."""
     sign = "+" if value > 0 else "−" if value < 0 else ""
-    unit = "catches" if market == "receptions" else "yards"
+    unit = "catches" if market in CATCHES else "yards"
     return f"{sign}{abs(value):.{decimals(market)}f} {unit}"
 
 
@@ -328,7 +338,7 @@ def draw_reasons(prop):
         + "</td></tr>"
         for key, name in REASON_NAMES.items()
     )  # fmt: skip
-    unit = "catches" if prop.market == "receptions" else "yards"
+    unit = "catches" if prop.market in CATCHES else "yards"
     return (
         f"<h4>What drives it</h4><table>{rows}"
         f"<tr><td>Our projection</td><td>{prop.reasons['total']:.{places}f} {unit}</td></tr>"
@@ -337,7 +347,7 @@ def draw_reasons(prop):
 
 
 def show_number(value, market):
-    return f"{value:.1f}" if market == "receptions" else f"{value:.0f}"
+    return f"{value:.1f}" if market in CATCHES else f"{value:.0f}"
 
 
 HEAD = (

@@ -49,6 +49,7 @@ STATS = [
     NewStat("rb_receiving_yards", back_market("receiving_yards", "RB receiving yards")),
     NewStat("qb_rushing_yards", QB_RUSHING),
 ]
+MEASURED = {stat.name: stat.market.name for stat in STATS}  # the official stat each one is
 
 
 def latest_before(rows, history):
@@ -250,7 +251,7 @@ def project_stat(rows, stat, model):
 
 
 def project_upcoming(tables, stats_models, games, upcoming, snap_shares, starts, unconfirmed):
-    """Return a projection for each player who qualifies in the upcoming games.
+    """Return [(stat, model, rows)]: a projection for each player who qualifies in the upcoming games.
 
     `tables` maps each share weight to stage 10's live rows. `unconfirmed` holds the (game, team)
     pairs whose QB is in doubt: they get no QB projection.
@@ -275,14 +276,5 @@ def project_upcoming(tables, stats_models, games, upcoming, snap_shares, starts,
         rows = rows.assign(group=np.where(is_main, "main", "expanded role"))[keep]
         if rows.empty:
             continue
-        rows = rows.join(project_stat(rows, stat, model))
-        found.append(
-            rows[["game_id", "team", "opponent", "player_id", "position", "group"]].assign(
-                market=stat.name,
-                projection=rows["projection"].round(1),
-                last8_average=rows[f"last8_{market.name}"].round(1),
-                last8_median=rows[f"last8_median_{market.name}"].round(1),
-                questionable=rows["questionable"] > 0,
-            )
-        )
-    return pd.concat(found, ignore_index=True) if found else pd.DataFrame()
+        found.append((stat, model, rows.join(project_stat(rows, stat, model))))
+    return found

@@ -1,7 +1,8 @@
 # Stage 19 results: three new player props
 
 **All three passed on 2018-2022, by the rules in [stage19_definitions.md](stage19_definitions.md),** which were
-committed first (e939667). 2023-2026 wasn't loaded for the test. **Nothing is live. The owner decides.**
+committed first (e939667). 2023-2026 wasn't loaded for the test. **The owner
+approved all three on December 26, 2026, to go live from December 27.**
 
 | Stat | Player games | Our average miss | Last-8 average | Last-8 median | Seasons won |
 |---|---|---|---|---|---|
@@ -58,6 +59,14 @@ credit is needed.
 
 [stage19_preview.csv](stage19_preview.csv) has this week's projections, pushed before Bengals at Colts kicked
 off. **They are not live and not graded.** The models are frozen in [stage19_models.json](stage19_models.json),
-learned on 2017-2022.
+learned on 2017-2022. The script that made it was removed once `scripts/predict_new_props.py` replaced it.
+
+## Live rules, set on December 26, 2026, before any result
+
+- Gap sizes are about 20% and 40% of each stat's usual miss, with both ends in Medium: 0.3 to 0.6 catches, 3 to 6
+  receiving yards and 2 to 4 QB rushing yards.
+- Matchup labels use the same 10% and 25% cutoffs as the other stats, from 2018-2022
+  ([stage19_matchup_cutoffs.json](stage19_matchup_cutoffs.json)). For QBs, the opponent is rated by the yards it
+  allows starting QBs on designed runs and scrambles.
 
 To repeat: `python -m scripts.compare_new_props`.

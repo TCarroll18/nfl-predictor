@@ -16,6 +16,7 @@ from src.live_props import PROPS_LOG
 from src.live_scores import SCORE_LOG, scores_that_count
 from src.live_totals import INJURY_LOG, TOTAL_LOG, shown_totals, use_totals
 from src.prop_cards import draw_key_matchups, key_matchups
+from src.prop_new_live import NEW_CUTOFFS, NEW_DETAILS, NEW_LOG
 from src.prop_reasons import CUTOFFS, DETAILS
 from src.site_data import DATA, Store
 from src.status import describe_update, draw_status, long_time, read_schedule
@@ -189,6 +190,15 @@ def load_extras(picks):
         "signal_tests": (try_reading(read_json, "outputs/stage9_test_results.json") or {}).get("signals"),
     }
     return collect_extras([pick.game_id for pick in picks], **files)
+
+
+def load_new_props():
+    """Return the stage 19 stats' (log, reasons, matchup cutoffs). A problem only leaves them out."""
+    try:
+        log = read_csv(NEW_LOG)
+        return (None, {}, {}) if log is None else (log, read_json(NEW_DETAILS), read_json(NEW_CUTOFFS))
+    except ValueError:  # a damaged file
+        return None, {}, {}
 
 
 def load_key_matchups(picks, season, week, teams):

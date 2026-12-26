@@ -242,6 +242,7 @@ newest = {
 }
 experience = read_json("outputs/stage16_results.json")["receiving_yards"]
 role = read_json("outputs/stage17_results.json")
+newer = read_json("outputs/stage19_results.json")
 matchups = read_json("outputs/stage10_matchups.json")
 kept = sum(len(result["kept"]) for result in matchups.values())
 tests = sum(len(result["ideas"]) for result in matchups.values())
@@ -299,6 +300,23 @@ st.html(
         "injured</strong>, that game is left out of his score. This didn’t help those players in "
         "testing, so be careful with their numbers. A factor for teams out of the race failed and "
         "isn’t used.</p>"
+        "<p><strong>Three newer stats: all passed.</strong> Running backs use the same method, with "
+        "their recent snaps and our spread added. A quarterback’s rushing is projected in three parts: "
+        "designed runs, scrambles and kneel-downs, which count as rushing yards.</p>",
+        draw_table(
+            ["Average miss, 2018–2022", "Ours", "Last 8 average", "Last 8 median", "Players beat it"],
+            [
+                (r["label"], *(f"{r['misses'][name]:.{2 if stat == 'rb_receptions' else 1}f}"
+                               for name in ["model", "last8_average", "last8_median"]),
+                 f"{r['beat_our_number']:.0%}")
+                for stat, r in newer.items()
+            ],
+        ),  # fmt: skip
+        "<p><strong>These run slightly high.</strong> Players beat them about 46% of the time, where a "
+        "true middle estimate would be 50%. The quarterback test ran twice: a bug made the first run use "
+        "the wrong formula, and it failed. The fix didn’t change the method. A quarterback who isn’t "
+        "confirmed gets no rushing projection. All three are graded for games from December 27, 2026 on, "
+        "and stay out of Quick picks until they have 100 graded results.</p>"
         "<p><strong>A game total built from the players</strong> missed by "
         f"{players_total['players']:.2f} points on average, against {players_total['stage8']:.2f} "
         "for our main total. It is logged, but not used.</p>"

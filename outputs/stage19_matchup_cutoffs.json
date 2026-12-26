@@ -1,0 +1,20 @@
+{
+ "rb_receptions": {
+  "Strong minus": -0.0305,
+  "Minus": -0.0183,
+  "Plus": 0.0113,
+  "Strong plus": 0.0252
+ },
+ "rb_receiving_yards": {
+  "Strong minus": -0.058,
+  "Minus": -0.0314,
+  "Plus": 0.0245,
+  "Strong plus": 0.0459
+ },
+ "qb_rushing_yards": {
+  "Strong minus": -0.0221,
+  "Minus": -0.0051,
+  "Plus": 0.0084,
+  "Strong plus": 0.0257
+ }
+}

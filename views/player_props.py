@@ -11,14 +11,18 @@ from src.prop_cards import (
     draw_game,
     draw_list,
     filter_props,
+    last_saved_lines,
     list_props,
     most_common_lines,
     search_props,
 )
+from src.prop_new import MEASURED
+from src.prop_new_live import lines_for_new, merge_details
 from src.prop_reasons import CUTOFFS, DETAILS
 from src.style import draw_panel
 from views.common import (
     load_log,
+    load_new_props,
     load_prop_lines,
     load_scores_or_warn,
     read_csv,
@@ -37,6 +41,9 @@ common sportsbook line, saved before kickoff.</p>
 <p>On 2018 to 2022 these projections were closer than a player’s recent average. They haven’t been
 tested on 2023 to 2026, so we don’t show a chance of going over yet. The Track record page grades
 them against real lines, from December 24, 2026 on.</p>
+<p><strong>RB receptions, RB receiving yards and QB rushing yards</strong> are newer, and run slightly
+high: players beat them about 46% of the time on 2018 to 2022, not half. A quarterback who isn’t
+confirmed gets no rushing projection.</p>
 <p><strong>The matchup label</strong> shows how much the opponent moves a projection, next to an
 average defense. It rates the opponent, not the line: a player can have an easier matchup and still
 be under his line. On 2018 to 2022, the top 10% were Much easier and the next 15% Easier. Tougher
@@ -77,6 +84,10 @@ log = read_csv(PROPS_LOG)
 if log is None:
     st.html(draw_panel('<p class="big">No projections yet</p><p>They appear after the next update.</p>'))
     st.stop()
+new_log, new_details, new_cutoffs = load_new_props()
+if new_log is not None:
+    log = pd.concat([log, new_log], ignore_index=True)
+    markets |= {name: MARKET_NAMES[name] for name in MEASURED}
 
 search = st.text_input("Search for a player", placeholder="Such as Barkley")
 game_column, week_column = st.columns([3, 1], vertical_alignment="bottom")
@@ -112,7 +123,10 @@ lines = load_prop_lines()
 if lines is None:
     st.info("Sportsbook lines aren’t available right now, so only our projections are shown.")
 found = {} if lines is None else most_common_lines(lines)
-saved, cutoffs = read_json(DETAILS), read_json(CUTOFFS)
+if lines is not None and new_log is not None:
+    found |= most_common_lines(lines_for_new(last_saved_lines(lines)))
+saved = merge_details(read_json(DETAILS), new_details)
+cutoffs = read_json(CUTOFFS) | new_cutoffs
 if search.strip():  # look through every game and every kind of projection
     by_market = {
         name: list_props(log, season, week, name, teams, found, saved, cutoffs) for name in markets

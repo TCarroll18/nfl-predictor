@@ -7,8 +7,10 @@ from src.lines import TOO_FEW, find_share, list_live_games, summarize
 from src.live_props import PROPS_LOG, replaced_on
 from src.live_totals import compare_with_previous, started_on
 from src.prop_cards import MARKET_NAMES
+from src.prop_new import MEASURED
+from src.prop_new_live import NEW_FIRST_DAY, NEW_RESULTS
 from src.prop_reasons import CUTOFFS, DETAILS
-from src.prop_record import RESULTS, grade_props, summarize_all_props, summarize_props
+from src.prop_record import RESULTS, games_to_grade, grade_new_props, grade_props, summarize_all_props, summarize_props
 from src.prop_record_cards import draw_expanded, draw_games, draw_props_box, draw_summary
 from src.quick_cards import draw_graded, draw_record
 from src.quick_picks import QUICK_LOG, grade_lists
@@ -36,6 +38,7 @@ from views.common import (
     load_finished_or_warn,
     load_injury_log,
     load_log,
+    load_new_props,
     load_prop_lines,
     load_score_log,
     load_total_log,
@@ -52,7 +55,29 @@ def grade_player_props():
         return None, False
     lines = load_prop_lines()
     rows = grade_props(read_csv(PROPS_LOG), results, lines, read_json(DETAILS), read_json(CUTOFFS))
+    newer = grade_newer_props(lines)
+    if newer is not None and not newer.empty:
+        rows = pd.concat([rows, newer], ignore_index=True)
     return (None if rows.empty else rows), lines is not None
+
+
+def grade_newer_props(lines):
+    """The same for the stage 19 stats. A problem here never hides the first four."""
+    try:
+        log, details, cutoffs = load_new_props()
+        results = read_json(NEW_RESULTS)
+        return grade_new_props(log, results, lines, details, cutoffs) if results else None
+    except Exception:
+        return None
+
+
+def find_joined():
+    """The day of the newer stats' first game, or None if they aren't logged yet."""
+    log = load_new_props()[0]
+    log = None if log is None else games_to_grade(log, NEW_FIRST_DAY)
+    if log is None or log.empty:
+        return None
+    return pd.to_datetime(log["kickoff_utc"], utc=True).min().tz_convert("America/New_York")
 
 
 def make_props_box():
@@ -63,7 +88,7 @@ def make_props_box():
             return draw_props_box(None, "None yet")
         if not has_lines:
             return draw_props_box(None, "Sportsbook lines aren’t available right now")
-        return draw_props_box(summarize_all_props(rows))
+        return draw_props_box(summarize_all_props(rows), joined=find_joined())
     except Exception:
         return draw_props_box(None, "Player results aren’t available right now")
 
@@ -80,7 +105,7 @@ def show_player_props():
         )
         return
     market = st.segmented_control(
-        "Player stat", list(read_json("outputs/stage10_models.json")["with_lines"]),
+        "Player stat", [*read_json("outputs/stage10_models.json")["with_lines"], *(MEASURED if find_joined() else [])],
         default="rushing_yards", format_func=MARKET_NAMES.get, required=True, wrap=True,
     )  # fmt: skip
     if not has_lines:
@@ -199,6 +224,12 @@ def note_new_versions():
         gains = "The gain in testing was small." if len(notes) == 1 else "The gains in testing were small."
         ending = "Earlier games count with the projection we showed then."
         st.caption(" ".join([*notes, gains, ending]))
+    joined = find_joined()
+    if joined is not None:
+        st.caption(
+            f"RB receptions, RB receiving yards and QB rushing yards joined on {joined:%B} {joined.day}, "
+            f"{joined.year}. In testing they ran slightly high: players beat them about 46% of the time."
+        )
 
 
 st.subheader("Live: player props")

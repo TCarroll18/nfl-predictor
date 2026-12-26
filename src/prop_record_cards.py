@@ -7,6 +7,7 @@ import pandas as pd
 from src.live_props import EXPANDED
 from src.prop_cards import MARKET_NAMES, MATCHUP_NAMES
 from src.prop_record import DID_NOT_PLAY, GAP_CUTOFFS, GAP_SIZES, LARGE, MEDIUM, WAITING
+from src.prop_reasons import CATCHES, decimals
 from src.record_cards import RESULTS, count_games, draw_box, join_lines, write_record
 from src.style import draw_panel, draw_table
 
@@ -14,11 +15,11 @@ NEXT_DAY = "Props are usually graded the next day."
 
 
 def unit(market):
-    return "catches" if market == "receptions" else "yards"
+    return "catches" if market in CATCHES else "yards"
 
 
 def show_miss(value, market):
-    return f"{value:.{2 if market == 'receptions' else 1}f}"
+    return f"{value:.{decimals(market)}f}"
 
 
 def count_results(sides):
@@ -46,8 +47,10 @@ def describe_gap(size, market):
     return f"{text} {unit(market)}"
 
 
-def draw_props_box(summary, problem=""):
-    """The box beside winner, spread and total: all four stats added up.
+def draw_props_box(summary, problem="", joined=None):
+    """The box beside winner, spread and total: every stat added up.
+
+    `joined` is the first day of the three newer stats, or None before then.
 
     `problem` says why there is no record, such as lines that can't be loaded.
     """
@@ -55,9 +58,15 @@ def draw_props_box(summary, problem=""):
         return draw_box("Player props", "–", "Win-loss-push", [problem], [NEXT_DAY])
     expanded = f"Expanded role, counted separately: {write_record(summary['expanded'])}"
     return draw_box(
-        "Player props", write_record(summary["main"]), "Win-loss-push, all four stats",
-        describe_sides(summary["main"]), [expanded, NEXT_DAY],
+        "Player props", write_record(summary["main"]), f"Win-loss-push, all {'seven' if joined else 'four'} stats",
+        describe_sides(summary["main"]), [expanded, *describe_joined(joined), NEXT_DAY],
     )  # fmt: skip
+
+
+def describe_joined(joined):
+    if joined is None:
+        return []
+    return [f"RB receptions, RB receiving yards and QB rushing yards joined {joined:%B} {joined.day}."]
 
 
 def draw_misses(miss, market):
