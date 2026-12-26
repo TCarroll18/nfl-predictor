@@ -5,7 +5,7 @@ import streamlit as st
 
 from src.lines import TOO_FEW, find_share, list_live_games, summarize
 from src.live_props import PROPS_LOG, replaced_on
-from src.live_totals import started_on
+from src.live_totals import compare_with_previous, started_on
 from src.prop_cards import MARKET_NAMES
 from src.prop_reasons import CUTOFFS, DETAILS
 from src.prop_record import RESULTS, grade_props, summarize_all_props, summarize_props
@@ -26,6 +26,7 @@ from src.record_cards import (
     draw_finished,
     draw_past_winners,
     draw_summaries,
+    draw_total_comparison,
     draw_winner,
 )
 from src.signals import BREAK_EVEN
@@ -33,6 +34,7 @@ from src.style import draw_panel
 from views.common import (
     FOLDER,
     load_finished_or_warn,
+    load_injury_log,
     load_log,
     load_prop_lines,
     load_score_log,
@@ -156,7 +158,16 @@ else:
             f"Since {since:%B} {since.day}, {since.year}, our total accounts for forecast wind, "
             "forecast rain and quarterback changes. Earlier games count with the total we showed then."
         )
+    injury_log = load_injury_log()
+    injuries_since = started_on(injury_log)
+    if injuries_since is not None:
+        st.caption(
+            f"Since {injuries_since:%B} {injuries_since.day}, {injuries_since.year}, it also counts "
+            "missing players."
+        )
     st.html(draw_against_market(total))
+    if injuries_since is not None:
+        st.html(draw_total_comparison(compare_with_previous(injury_log, scores)))
     st.subheader("Every finished game")
     st.html(draw_finished(finished, games))
 

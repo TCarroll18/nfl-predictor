@@ -3,6 +3,7 @@
 from html import escape
 
 from src.lines import GAP_LABELS, GAPS, compare_shares, find_share, name_side
+from src.live_totals import GAMES_TO_JUDGE
 from src.signals import BREAK_EVEN
 from src.style import Html, draw_panel, draw_table
 
@@ -164,6 +165,32 @@ def draw_against_market(summary, is_live=True):
         "<h4>Line movement after we logged it</h4>",
         draw_table(["Final line", "Toward us, when it moved"], movement, (0, 1)),
         f'<p class="note">{FINAL_LINE_NOTE}</p>',
+    )
+
+
+def draw_total_comparison(found):
+    """The injury-adjusted total beside the one it replaced, and when we would switch back."""
+    if found["games"]:
+        result = (
+            f"<p>Over {count_games(found['games'])}, the injury-adjusted total missed by "
+            f"<strong>{found['injury']:.1f} points</strong> on average, and the previous one by "
+            f"<strong>{found['previous']:.1f}</strong>. Lower is better.</p>"
+        )
+    else:
+        result = "<p>No finished games have both totals yet.</p>"
+    if found["switch_back"]:
+        verdict = "The injury version missed by more, so we are switching back to the previous total."
+    elif found["games"] == GAMES_TO_JUDGE:
+        verdict = "The injury version didn’t miss by more, so it stays."
+    else:
+        verdict = f"Too early to judge: {found['games']} of {GAMES_TO_JUDGE} games."
+    return draw_panel(
+        "<h4>With injuries, and without</h4>",
+        result,
+        f"<p>{verdict}</p>",
+        '<p class="note">Counting injuries failed our own test on 2018 to 2022, and the owner chose '
+        "to use it anyway. The rule for undoing that was set before any game: if it has the higher "
+        f"average miss over its first {GAMES_TO_JUDGE} games, we switch back.</p>",
     )
 
 

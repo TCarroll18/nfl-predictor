@@ -62,7 +62,8 @@ graded when this was added,** so no result could have influenced it.
 ## Reasons
 
 Each row's reason comes from saved data. A total names the weather or the quarterbacks only if they
-explain a third of the gap or more. A prop names what moved it only if that is a tenth of the
+explain a third of the gap or more. (Missing players were added to those on December 26, 2026, when the
+total began to count them. The ranking rule didn't change.) A prop names what moved it only if that is a tenth of the
 player's recent workload and efficiency or more. It never depends on the line, because the reason is
 public.
 

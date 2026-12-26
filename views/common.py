@@ -14,7 +14,7 @@ from src.breakdown import collect_extras
 from src.lines import find_finished
 from src.live_props import PROPS_LOG
 from src.live_scores import SCORE_LOG, scores_that_count
-from src.live_totals import TOTAL_LOG, use_totals
+from src.live_totals import INJURY_LOG, TOTAL_LOG, shown_totals, use_totals
 from src.prop_cards import draw_key_matchups, key_matchups
 from src.prop_reasons import CUTOFFS, DETAILS
 from src.site_data import DATA, Store
@@ -78,12 +78,21 @@ def load_forecasts():
     return use_totals(scores_that_count(load_score_log()), load_total_log())
 
 
-def load_total_log():
-    """The newer totals, or None if there are none yet or the file is damaged."""
+def load_or_none(path):
+    """A log, or None if there isn't one yet or the file is damaged."""
     try:
-        return read_csv(TOTAL_LOG)
+        return read_csv(path)
     except ValueError:
         return None
+
+
+def load_total_log():
+    """The totals we showed that are newer than stage 8, or None if there are none yet."""
+    return shown_totals(load_or_none(TOTAL_LOG), load_injury_log())
+
+
+def load_injury_log():
+    return load_or_none(INJURY_LOG)
 
 
 @st.cache_data(ttl="10m", show_spinner="Checking for final scores...")

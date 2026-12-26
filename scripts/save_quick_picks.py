@@ -21,7 +21,7 @@ from scripts.save_rain import RAIN_LOG
 from src.forecasts import FORECAST_LOG
 from src.live_props import PROPS_LOG
 from src.live_scores import SCORE_LOG, scores_that_count
-from src.live_totals import TOTAL_LOG, use_totals
+from src.live_totals import INJURY_LOG, TOTAL_LOG, shown_totals, use_totals
 from src.prop_reasons import DETAILS
 from src.quick_picks import PROPS, QUICK_LOG, load_settings, make_lists, make_log_rows
 
@@ -39,7 +39,10 @@ def load_saved():
     """Read every log a list is made from."""
     return {
         "log": pd.read_csv(LOG),
-        "forecasts": use_totals(scores_that_count(pd.read_csv(SCORE_LOG)), read(TOTAL_LOG)),
+        "forecasts": use_totals(
+            scores_that_count(pd.read_csv(SCORE_LOG)),
+            shown_totals(read(TOTAL_LOG), read(INJURY_LOG)),
+        ),
         "details": read_json(LIVE_DETAILS),
         "winds": read(FORECAST_LOG),
         "rain": read(RAIN_LOG),

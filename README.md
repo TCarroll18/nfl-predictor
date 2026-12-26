@@ -85,7 +85,13 @@ the weather site is down, the run tries again three times, then leaves the forec
 shows a warning. It only shows as failed once a game has gone 24 hours without a forecast.
 Either way, the picks, scores, final results and prop lines aren't affected.
 
-**The total we show** is logged after the signals, in `predictions/total_log.csv`. It is the
+**The total we show** is logged after the signals, in `predictions/total_injury_log.csv`. It is the total
+below, adjusted for missing players on both teams. That adjustment
+[failed its test](outputs/stage18_report.md): the gain was 0.06 points a game (95% range −0.01 to +0.12). The
+owner chose to use it anyway on December 26, 2026. If it has the higher average miss after 100 live games,
+we switch back.
+
+**The previous total** is still logged in the background, in `predictions/total_log.csv`. It is the
 stage 8 total from `predictions/score_log.csv`, adjusted for forecast wind, forecast rain
 (`predictions/rain_log.csv`) and QB changes. On 2018–2022 it cut the average miss from 10.97 to
 10.83 points: [outputs/stage12_report.md](outputs/stage12_report.md). If this step fails, the
