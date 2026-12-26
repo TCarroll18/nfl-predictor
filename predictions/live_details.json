@@ -720,14 +720,14 @@
   "roster_updated_at_utc": "2026-12-25T17:02:21Z"
  },
  "2026_16_CIN_IND": {
-  "logged_at_utc": "2026-12-25T23:37:54Z",
+  "logged_at_utc": "2026-12-26T12:29:49Z",
   "log_odds_parts": {
    "elo_log_odds": -0.828742,
    "qb_change": -0.146571,
    "off_epa_gap": -0.085179,
    "def_epa_gap": -0.082313,
    "rest_gap": 0.0,
-   "missing_regulars": -0.181456,
+   "missing_regulars": -0.160739,
    "run_matchup": -0.010817,
    "home_field": 0.152807
   },
@@ -765,16 +765,6 @@
     }
    ],
    "IND": [
-    {
-     "name": "Akeem Davis-Gaither",
-     "position": "LB",
-     "status": "Questionable",
-     "usual_share": 0.917,
-     "counted": 0.3,
-     "first_out_at_utc": null,
-     "last_season": 2026,
-     "last_week": 8
-    },
     {
      "name": "Sauce Gardner",
      "position": "DB",
@@ -848,14 +838,14 @@
    ]
   },
   "missing_points": {
-   "CIN": 0.7,
-   "IND": -0.56
+   "CIN": 0.69,
+   "IND": -0.43
   },
-  "injury_updated_at_utc": "2026-12-25T17:01:22Z",
-  "roster_updated_at_utc": "2026-12-25T17:02:21Z"
+  "injury_updated_at_utc": "2026-12-26T07:01:15Z",
+  "roster_updated_at_utc": "2026-12-26T07:04:07Z"
  },
  "2026_16_WAS_MIN": {
-  "logged_at_utc": "2026-12-25T23:37:54Z",
+  "logged_at_utc": "2026-12-26T12:29:49Z",
   "log_odds_parts": {
    "elo_log_odds": 0.794837,
    "qb_change": 0.267802,
@@ -1016,18 +1006,18 @@
    "WAS": -0.37,
    "MIN": 0.08
   },
-  "injury_updated_at_utc": "2026-12-25T17:01:22Z",
-  "roster_updated_at_utc": "2026-12-25T17:02:21Z"
+  "injury_updated_at_utc": "2026-12-26T07:01:15Z",
+  "roster_updated_at_utc": "2026-12-26T07:04:07Z"
  },
  "2026_16_ARI_NO": {
-  "logged_at_utc": "2026-12-25T23:37:54Z",
+  "logged_at_utc": "2026-12-26T12:29:49Z",
   "log_odds_parts": {
    "elo_log_odds": 0.373352,
    "qb_change": 0.27681,
    "off_epa_gap": 0.043921,
    "def_epa_gap": -0.051947,
    "rest_gap": 0.0,
-   "missing_regulars": 0.221992,
+   "missing_regulars": 0.160344,
    "run_matchup": -0.045869,
    "home_field": 0.152807
   },
@@ -1066,9 +1056,9 @@
     {
      "name": "Andrew Wingard",
      "position": "DB",
-     "status": "On a reserve list",
+     "status": "Questionable",
      "usual_share": 0.863,
-     "counted": 1.0,
+     "counted": 0.3,
      "first_out_at_utc": null,
      "last_season": 2026,
      "last_week": 10
@@ -1082,6 +1072,16 @@
      "first_out_at_utc": null,
      "last_season": 2026,
      "last_week": 2
+    },
+    {
+     "name": "Wydett Williams Jr.",
+     "position": "DB",
+     "status": "Questionable",
+     "usual_share": 0.64,
+     "counted": 0.3,
+     "first_out_at_utc": null,
+     "last_season": 2026,
+     "last_week": 13
     },
     {
      "name": "Jayden Williams",
@@ -1136,6 +1136,16 @@
      "last_week": 18
     },
     {
+     "name": "Martin Emerson",
+     "position": "DB",
+     "status": "Out",
+     "usual_share": 0.57,
+     "counted": 1.0,
+     "first_out_at_utc": null,
+     "last_season": 2026,
+     "last_week": 12
+    },
+    {
      "name": "Moliki Matavao",
      "position": "TE",
      "status": "On a reserve list",
@@ -1148,21 +1158,21 @@
    ]
   },
   "missing_points": {
-   "ARI": -0.35,
-   "NO": 1.19
+   "ARI": -0.17,
+   "NO": 0.95
   },
-  "injury_updated_at_utc": "2026-12-25T17:01:22Z",
-  "roster_updated_at_utc": "2026-12-25T17:02:21Z"
+  "injury_updated_at_utc": "2026-12-26T07:01:15Z",
+  "roster_updated_at_utc": "2026-12-26T07:04:07Z"
  },
  "2026_16_CAR_PIT": {
-  "logged_at_utc": "2026-12-25T23:37:54Z",
+  "logged_at_utc": "2026-12-26T12:29:49Z",
   "log_odds_parts": {
    "elo_log_odds": 0.132925,
    "qb_change": -0.430374,
    "off_epa_gap": -0.108303,
    "def_epa_gap": -0.110687,
    "rest_gap": 0.0,
-   "missing_regulars": -0.054358,
+   "missing_regulars": -0.054659,
    "run_matchup": 0.048469,
    "home_field": 0.152807
   },
@@ -1171,9 +1181,9 @@
     {
      "name": "Jaycee Horn",
      "position": "DB",
-     "status": "On a reserve list",
+     "status": "Questionable",
      "usual_share": 0.892,
-     "counted": 1.0,
+     "counted": 0.3,
      "first_out_at_utc": null,
      "last_season": 2026,
      "last_week": 3
@@ -1199,6 +1209,26 @@
      "last_week": 19
     },
     {
+     "name": "Jalen Coker",
+     "position": "WR",
+     "status": "Questionable",
+     "usual_share": 0.789,
+     "counted": 0.3,
+     "first_out_at_utc": null,
+     "last_season": 2026,
+     "last_week": 15
+    },
+    {
+     "name": "Patrick Jones II",
+     "position": "LB",
+     "status": "Out",
+     "usual_share": 0.67,
+     "counted": 1.0,
+     "first_out_at_utc": null,
+     "last_season": 2026,
+     "last_week": 13
+    },
+    {
      "name": "Akayleb Evans",
      "position": "DB",
      "status": "On a reserve list",
@@ -1211,12 +1241,22 @@
     {
      "name": "Ikem Ekwonu",
      "position": "OL",
-     "status": "On a reserve list",
+     "status": "Questionable",
      "usual_share": 0.56,
-     "counted": 1.0,
+     "counted": 0.3,
      "first_out_at_utc": null,
      "last_season": 2025,
      "last_week": 19
+    },
+    {
+     "name": "Darren Waller",
+     "position": "TE",
+     "status": "Doubtful",
+     "usual_share": 0.506,
+     "counted": 1.0,
+     "first_out_at_utc": null,
+     "last_season": 2026,
+     "last_week": 13
     },
     {
      "name": "Xavier Legette",
@@ -1233,7 +1273,7 @@
     {
      "name": "Mason McCormick",
      "position": "OL",
-     "status": "On a reserve list",
+     "status": "Out",
      "usual_share": 0.94,
      "counted": 1.0,
      "first_out_at_utc": null,
@@ -1241,11 +1281,31 @@
      "last_week": 10
     },
     {
+     "name": "Pat Freiermuth",
+     "position": "TE",
+     "status": "Questionable",
+     "usual_share": 0.667,
+     "counted": 0.3,
+     "first_out_at_utc": null,
+     "last_season": 2026,
+     "last_week": 15
+    },
+    {
      "name": "Keeanu Benton",
      "position": "DL",
      "status": "On a reserve list",
      "usual_share": 0.62,
      "counted": 1.0,
+     "first_out_at_utc": null,
+     "last_season": 2026,
+     "last_week": 15
+    },
+    {
+     "name": "Nick Herbig",
+     "position": "LB",
+     "status": "Questionable",
+     "usual_share": 0.522,
+     "counted": 0.3,
      "first_out_at_utc": null,
      "last_season": 2026,
      "last_week": 15
@@ -1263,21 +1323,21 @@
    ]
   },
   "missing_points": {
-   "CAR": 0.62,
-   "PIT": 0.24
+   "CAR": 0.47,
+   "PIT": 0.09
   },
-  "injury_updated_at_utc": "2026-12-25T17:01:22Z",
-  "roster_updated_at_utc": "2026-12-25T17:02:21Z"
+  "injury_updated_at_utc": "2026-12-26T07:01:15Z",
+  "roster_updated_at_utc": "2026-12-26T07:04:07Z"
  },
  "2026_16_CLE_BAL": {
-  "logged_at_utc": "2026-12-25T23:37:54Z",
+  "logged_at_utc": "2026-12-26T12:29:49Z",
   "log_odds_parts": {
    "elo_log_odds": -0.222398,
    "qb_change": -0.21966,
    "off_epa_gap": -0.020565,
    "def_epa_gap": 0.007182,
    "rest_gap": 0.0,
-   "missing_regulars": -0.027197,
+   "missing_regulars": -0.077001,
    "run_matchup": 0.023431,
    "home_field": 0.152807
   },
@@ -1292,6 +1352,36 @@
      "first_out_at_utc": null,
      "last_season": 2026,
      "last_week": 13
+    },
+    {
+     "name": "Quincy Williams",
+     "position": "LB",
+     "status": "Questionable",
+     "usual_share": 0.934,
+     "counted": 0.3,
+     "first_out_at_utc": null,
+     "last_season": 2026,
+     "last_week": 15
+    },
+    {
+     "name": "Tytus Howard",
+     "position": "OL",
+     "status": "Questionable",
+     "usual_share": 0.902,
+     "counted": 0.3,
+     "first_out_at_utc": null,
+     "last_season": 2026,
+     "last_week": 15
+    },
+    {
+     "name": "Tyson Campbell",
+     "position": "DB",
+     "status": "Out",
+     "usual_share": 0.881,
+     "counted": 1.0,
+     "first_out_at_utc": "2026-12-26T12:29:49Z",
+     "last_season": 2026,
+     "last_week": 15
     },
     {
      "name": "Teven Jenkins",
@@ -1312,9 +1402,39 @@
      "first_out_at_utc": null,
      "last_season": 2025,
      "last_week": 18
+    },
+    {
+     "name": "Mike Hall Jr.",
+     "position": "DL",
+     "status": "Out",
+     "usual_share": 0.373,
+     "counted": 0.0,
+     "first_out_at_utc": null,
+     "last_season": 2026,
+     "last_week": 14
     }
    ],
    "BAL": [
+    {
+     "name": "Kyle Hamilton",
+     "position": "DB",
+     "status": "Questionable",
+     "usual_share": 0.912,
+     "counted": 0.3,
+     "first_out_at_utc": null,
+     "last_season": 2026,
+     "last_week": 15
+    },
+    {
+     "name": "Nate Wiggins",
+     "position": "DB",
+     "status": "Doubtful",
+     "usual_share": 0.911,
+     "counted": 1.0,
+     "first_out_at_utc": null,
+     "last_season": 2026,
+     "last_week": 14
+    },
     {
      "name": "Jovaughn Gwyn",
      "position": "OL",
@@ -1324,6 +1444,16 @@
      "first_out_at_utc": null,
      "last_season": 2026,
      "last_week": 3
+    },
+    {
+     "name": "Marlon Humphrey",
+     "position": "DB",
+     "status": "Questionable",
+     "usual_share": 0.781,
+     "counted": 0.3,
+     "first_out_at_utc": null,
+     "last_season": 2026,
+     "last_week": 15
     },
     {
      "name": "Tavius Robinson",
@@ -1344,6 +1474,16 @@
      "first_out_at_utc": null,
      "last_season": 2026,
      "last_week": 12
+    },
+    {
+     "name": "Mike Green",
+     "position": "LB",
+     "status": "Out",
+     "usual_share": 0.557,
+     "counted": 1.0,
+     "first_out_at_utc": "2026-12-26T12:29:49Z",
+     "last_season": 2026,
+     "last_week": 15
     },
     {
      "name": "Durham Smythe",
@@ -1368,21 +1508,21 @@
    ]
   },
   "missing_points": {
-   "CLE": 0.21,
-   "BAL": 0.02
+   "CLE": -0.44,
+   "BAL": -0.97
   },
-  "injury_updated_at_utc": "2026-12-25T17:01:22Z",
-  "roster_updated_at_utc": "2026-12-25T17:02:21Z"
+  "injury_updated_at_utc": "2026-12-26T07:01:15Z",
+  "roster_updated_at_utc": "2026-12-26T07:04:07Z"
  },
  "2026_16_LAC_MIA": {
-  "logged_at_utc": "2026-12-25T23:37:54Z",
+  "logged_at_utc": "2026-12-26T12:29:49Z",
   "log_odds_parts": {
    "elo_log_odds": -0.392409,
    "qb_change": 0.055645,
    "off_epa_gap": -0.020401,
    "def_epa_gap": 0.024615,
    "rest_gap": -0.027429,
-   "missing_regulars": -0.193972,
+   "missing_regulars": -0.167514,
    "run_matchup": -0.106249,
    "home_field": 0.152807
   },
@@ -1397,6 +1537,26 @@
      "first_out_at_utc": null,
      "last_season": 2026,
      "last_week": 4
+    },
+    {
+     "name": "Daiyan Henley",
+     "position": "LB",
+     "status": "Out",
+     "usual_share": 0.881,
+     "counted": 1.0,
+     "first_out_at_utc": null,
+     "last_season": 2026,
+     "last_week": 10
+    },
+    {
+     "name": "Tre Harris",
+     "position": "WR",
+     "status": "Out",
+     "usual_share": 0.717,
+     "counted": 1.0,
+     "first_out_at_utc": "2026-12-26T12:29:49Z",
+     "last_season": 2026,
+     "last_week": 13
     },
     {
      "name": "Trevor Penning",
@@ -1419,6 +1579,26 @@
      "last_week": 9
     },
     {
+     "name": "David Njoku",
+     "position": "TE",
+     "status": "Questionable",
+     "usual_share": 0.425,
+     "counted": 0.0,
+     "first_out_at_utc": null,
+     "last_season": 2026,
+     "last_week": 15
+    },
+    {
+     "name": "R.J. Mickens",
+     "position": "DB",
+     "status": "Questionable",
+     "usual_share": 0.415,
+     "counted": 0.0,
+     "first_out_at_utc": null,
+     "last_season": 2026,
+     "last_week": 15
+    },
+    {
      "name": "Deane Leonard",
      "position": "DB",
      "status": "On a reserve list",
@@ -1437,6 +1617,16 @@
      "first_out_at_utc": null,
      "last_season": 2026,
      "last_week": 5
+    },
+    {
+     "name": "Kimani Vidal",
+     "position": "RB",
+     "status": "Questionable",
+     "usual_share": 0.351,
+     "counted": 0.0,
+     "first_out_at_utc": null,
+     "last_season": 2026,
+     "last_week": 12
     }
    ],
    "MIA": [
@@ -1449,6 +1639,26 @@
      "first_out_at_utc": null,
      "last_season": 2026,
      "last_week": 13
+    },
+    {
+     "name": "Jonah Savaiinaea",
+     "position": "OL",
+     "status": "Out",
+     "usual_share": 0.924,
+     "counted": 1.0,
+     "first_out_at_utc": "2026-12-26T12:29:49Z",
+     "last_season": 2026,
+     "last_week": 15
+    },
+    {
+     "name": "Julius Brents",
+     "position": "DB",
+     "status": "Questionable",
+     "usual_share": 0.749,
+     "counted": 0.3,
+     "first_out_at_utc": null,
+     "last_season": 2026,
+     "last_week": 15
     },
     {
      "name": "Malik Washington",
@@ -1509,25 +1719,35 @@
      "first_out_at_utc": null,
      "last_season": 2026,
      "last_week": 10
+    },
+    {
+     "name": "Zayne Anderson",
+     "position": "DB",
+     "status": "Out",
+     "usual_share": 0.384,
+     "counted": 0.0,
+     "first_out_at_utc": "2026-12-26T12:29:49Z",
+     "last_season": 2026,
+     "last_week": 15
     }
    ]
   },
   "missing_points": {
-   "LAC": 0.78,
-   "MIA": -0.57
+   "LAC": 0.11,
+   "MIA": -1.05
   },
-  "injury_updated_at_utc": "2026-12-25T17:01:22Z",
-  "roster_updated_at_utc": "2026-12-25T17:02:21Z"
+  "injury_updated_at_utc": "2026-12-26T07:01:15Z",
+  "roster_updated_at_utc": "2026-12-26T07:04:07Z"
  },
  "2026_16_NE_NYJ": {
-  "logged_at_utc": "2026-12-25T23:37:54Z",
+  "logged_at_utc": "2026-12-26T12:29:49Z",
   "log_odds_parts": {
    "elo_log_odds": -0.922574,
    "qb_change": 0.499309,
    "off_epa_gap": -0.007246,
    "def_epa_gap": 0.045339,
    "rest_gap": 0.009143,
-   "missing_regulars": 0.048238,
+   "missing_regulars": 0.029378,
    "run_matchup": 0.017042,
    "home_field": 0.152807
   },
@@ -1544,6 +1764,16 @@
      "last_week": 2
     },
     {
+     "name": "Rhamondre Stevenson",
+     "position": "RB",
+     "status": "Questionable",
+     "usual_share": 0.688,
+     "counted": 0.3,
+     "first_out_at_utc": null,
+     "last_season": 2026,
+     "last_week": 15
+    },
+    {
      "name": "A.J. Brown",
      "position": "WR",
      "status": "On a reserve list",
@@ -1554,29 +1784,70 @@
      "last_week": 10
     }
    ],
-   "NYJ": []
+   "NYJ": [
+    {
+     "name": "Dylan Parham",
+     "position": "OL",
+     "status": "Questionable",
+     "usual_share": 0.783,
+     "counted": 0.3,
+     "first_out_at_utc": null,
+     "last_season": 2026,
+     "last_week": 15
+    },
+    {
+     "name": "David Bailey",
+     "position": "LB",
+     "status": "Questionable",
+     "usual_share": 0.772,
+     "counted": 0.3,
+     "first_out_at_utc": null,
+     "last_season": 2026,
+     "last_week": 15
+    },
+    {
+     "name": "Jeremy Ruckert",
+     "position": "TE",
+     "status": "Questionable",
+     "usual_share": 0.371,
+     "counted": 0.0,
+     "first_out_at_utc": null,
+     "last_season": 2026,
+     "last_week": 15
+    }
+   ]
   },
   "missing_points": {
-   "NE": 0.8,
-   "NYJ": 1.14
+   "NE": 0.71,
+   "NYJ": 0.91
   },
-  "injury_updated_at_utc": "2026-12-25T17:01:22Z",
-  "roster_updated_at_utc": "2026-12-25T17:02:21Z"
+  "injury_updated_at_utc": "2026-12-26T07:01:15Z",
+  "roster_updated_at_utc": "2026-12-26T07:04:07Z"
  },
  "2026_16_TB_ATL": {
-  "logged_at_utc": "2026-12-25T23:37:54Z",
+  "logged_at_utc": "2026-12-26T12:29:49Z",
   "log_odds_parts": {
    "elo_log_odds": -0.190408,
    "qb_change": -0.224223,
    "off_epa_gap": -0.020881,
    "def_epa_gap": 0.034303,
    "rest_gap": 0.0,
-   "missing_regulars": 0.085207,
+   "missing_regulars": 0.057983,
    "run_matchup": -0.059026,
    "home_field": 0.152807
   },
   "missing": {
    "TB": [
+    {
+     "name": "Alex Anzalone",
+     "position": "LB",
+     "status": "Questionable",
+     "usual_share": 0.991,
+     "counted": 0.3,
+     "first_out_at_utc": null,
+     "last_season": 2026,
+     "last_week": 15
+    },
     {
      "name": "Tristan Wirfs",
      "position": "OL",
@@ -1586,6 +1857,16 @@
      "first_out_at_utc": null,
      "last_season": 2026,
      "last_week": 15
+    },
+    {
+     "name": "Antoine Winfield Jr.",
+     "position": "DB",
+     "status": "Out",
+     "usual_share": 0.916,
+     "counted": 1.0,
+     "first_out_at_utc": null,
+     "last_season": 2026,
+     "last_week": 9
     },
     {
      "name": "Vita Vea",
@@ -1608,6 +1889,16 @@
      "last_week": 11
     },
     {
+     "name": "Bucky Irving",
+     "position": "RB",
+     "status": "Out",
+     "usual_share": 0.652,
+     "counted": 1.0,
+     "first_out_at_utc": null,
+     "last_season": 2026,
+     "last_week": 14
+    },
+    {
      "name": "Kenny Gainwell",
      "position": "RB",
      "status": "On a reserve list",
@@ -1620,6 +1911,16 @@
    ],
    "ATL": [
     {
+     "name": "Drake London",
+     "position": "WR",
+     "status": "Out",
+     "usual_share": 0.868,
+     "counted": 1.0,
+     "first_out_at_utc": "2026-12-26T12:29:49Z",
+     "last_season": 2026,
+     "last_week": 15
+    },
+    {
      "name": "Divine Deablo",
      "position": "LB",
      "status": "On a reserve list",
@@ -1628,6 +1929,36 @@
      "first_out_at_utc": null,
      "last_season": 2026,
      "last_week": 12
+    },
+    {
+     "name": "C.J. Henderson",
+     "position": "DB",
+     "status": "Questionable",
+     "usual_share": 0.8,
+     "counted": 0.3,
+     "first_out_at_utc": null,
+     "last_season": 2026,
+     "last_week": 15
+    },
+    {
+     "name": "Bijan Robinson",
+     "position": "RB",
+     "status": "Out",
+     "usual_share": 0.745,
+     "counted": 1.0,
+     "first_out_at_utc": "2026-12-26T12:29:49Z",
+     "last_season": 2026,
+     "last_week": 15
+    },
+    {
+     "name": "Billy Bowman Jr.",
+     "position": "DB",
+     "status": "Out",
+     "usual_share": 0.46,
+     "counted": 0.0,
+     "first_out_at_utc": null,
+     "last_season": 2026,
+     "last_week": 10
     },
     {
      "name": "Jalon Walker",
@@ -1642,21 +1973,21 @@
    ]
   },
   "missing_points": {
-   "TB": 0.05,
-   "ATL": 0.64
+   "TB": -0.8,
+   "ATL": -0.39
   },
-  "injury_updated_at_utc": "2026-12-25T17:01:22Z",
-  "roster_updated_at_utc": "2026-12-25T17:02:21Z"
+  "injury_updated_at_utc": "2026-12-26T07:01:15Z",
+  "roster_updated_at_utc": "2026-12-26T07:04:07Z"
  },
  "2026_16_TEN_LV": {
-  "logged_at_utc": "2026-12-25T23:37:54Z",
+  "logged_at_utc": "2026-12-26T12:29:49Z",
   "log_odds_parts": {
    "elo_log_odds": 0.147736,
    "qb_change": -0.449868,
    "off_epa_gap": -0.023347,
    "def_epa_gap": 0.011346,
    "rest_gap": 0.0,
-   "missing_regulars": -0.064364,
+   "missing_regulars": -0.158121,
    "run_matchup": -0.146069,
    "home_field": 0.152807
   },
@@ -1671,6 +2002,16 @@
      "first_out_at_utc": null,
      "last_season": 2026,
      "last_week": 3
+    },
+    {
+     "name": "Carnell Tate",
+     "position": "WR",
+     "status": "Out",
+     "usual_share": 0.781,
+     "counted": 1.0,
+     "first_out_at_utc": "2026-12-26T12:29:49Z",
+     "last_season": 2026,
+     "last_week": 15
     },
     {
      "name": "Jaylen Harrell",
@@ -1691,6 +2032,16 @@
      "first_out_at_utc": null,
      "last_season": 2026,
      "last_week": 10
+    },
+    {
+     "name": "John Franklin-Myers",
+     "position": "DL",
+     "status": "Out",
+     "usual_share": 0.498,
+     "counted": 0.0,
+     "first_out_at_utc": "2026-12-26T12:29:49Z",
+     "last_season": 2026,
+     "last_week": 15
     },
     {
      "name": "Kendell Brooks",
@@ -1725,10 +2076,10 @@
     {
      "name": "James Williams",
      "position": "LB",
-     "status": "On a reserve list",
+     "status": "Questionable",
      "usual_share": 0.38,
      "counted": 0.0,
-     "first_out_at_utc": "2026-12-24T23:40:31Z",
+     "first_out_at_utc": null,
      "last_season": 2026,
      "last_week": 1
     }
@@ -1743,30 +2094,80 @@
      "first_out_at_utc": null,
      "last_season": 2026,
      "last_week": 5
+    },
+    {
+     "name": "Jeremy Chinn",
+     "position": "DB",
+     "status": "Out",
+     "usual_share": 0.969,
+     "counted": 1.0,
+     "first_out_at_utc": "2026-12-26T12:29:49Z",
+     "last_season": 2026,
+     "last_week": 15
+    },
+    {
+     "name": "Maxx Crosby",
+     "position": "DL",
+     "status": "Questionable",
+     "usual_share": 0.884,
+     "counted": 0.3,
+     "first_out_at_utc": null,
+     "last_season": 2026,
+     "last_week": 15
+    },
+    {
+     "name": "Michael Mayer",
+     "position": "TE",
+     "status": "Out",
+     "usual_share": 0.807,
+     "counted": 1.0,
+     "first_out_at_utc": "2026-12-26T12:29:49Z",
+     "last_season": 2026,
+     "last_week": 15
     }
    ]
   },
   "missing_points": {
-   "TEN": 0.76,
-   "LV": 0.31
+   "TEN": 0.41,
+   "LV": -0.69
   },
-  "injury_updated_at_utc": "2026-12-25T17:01:22Z",
-  "roster_updated_at_utc": "2026-12-25T17:02:21Z"
+  "injury_updated_at_utc": "2026-12-26T07:01:15Z",
+  "roster_updated_at_utc": "2026-12-26T07:04:07Z"
  },
  "2026_16_SF_KC": {
-  "logged_at_utc": "2026-12-25T23:37:54Z",
+  "logged_at_utc": "2026-12-26T12:29:49Z",
   "log_odds_parts": {
    "elo_log_odds": -0.760312,
    "qb_change": -0.247421,
    "off_epa_gap": -0.064271,
    "def_epa_gap": -0.016924,
    "rest_gap": -0.036572,
-   "missing_regulars": 0.06269,
+   "missing_regulars": 0.216866,
    "run_matchup": 0.047116,
    "home_field": 0.152807
   },
   "missing": {
    "SF": [
+    {
+     "name": "Dominick Puni",
+     "position": "OL",
+     "status": "Out",
+     "usual_share": 0.964,
+     "counted": 1.0,
+     "first_out_at_utc": "2026-12-26T12:29:49Z",
+     "last_season": 2026,
+     "last_week": 15
+    },
+    {
+     "name": "Deommodore Lenoir",
+     "position": "DB",
+     "status": "Out",
+     "usual_share": 0.943,
+     "counted": 1.0,
+     "first_out_at_utc": null,
+     "last_season": 2026,
+     "last_week": 14
+    },
     {
      "name": "Colton McKivitz",
      "position": "OL",
@@ -1776,6 +2177,16 @@
      "first_out_at_utc": null,
      "last_season": 2026,
      "last_week": 11
+    },
+    {
+     "name": "Dre Greenlaw",
+     "position": "LB",
+     "status": "Questionable",
+     "usual_share": 0.775,
+     "counted": 0.3,
+     "first_out_at_utc": null,
+     "last_season": 2026,
+     "last_week": 15
     },
     {
      "name": "Ricky Pearsall",
@@ -1796,6 +2207,26 @@
      "first_out_at_utc": null,
      "last_season": 2026,
      "last_week": 13
+    },
+    {
+     "name": "Mike Evans",
+     "position": "WR",
+     "status": "Out",
+     "usual_share": 0.562,
+     "counted": 1.0,
+     "first_out_at_utc": "2026-12-26T12:29:49Z",
+     "last_season": 2026,
+     "last_week": 15
+    },
+    {
+     "name": "Deebo Samuel Sr.",
+     "position": "WR",
+     "status": "Out",
+     "usual_share": 0.562,
+     "counted": 1.0,
+     "first_out_at_utc": "2026-12-26T12:29:49Z",
+     "last_season": 2026,
+     "last_week": 15
     },
     {
      "name": "Sam Okuayinonu",
@@ -1850,6 +2281,16 @@
    ],
    "KC": [
     {
+     "name": "Creed Humphrey",
+     "position": "OL",
+     "status": "Questionable",
+     "usual_share": 0.982,
+     "counted": 0.3,
+     "first_out_at_utc": null,
+     "last_season": 2026,
+     "last_week": 15
+    },
+    {
      "name": "Tyquan Thornton",
      "position": "WR",
      "status": "On a reserve list",
@@ -1858,6 +2299,16 @@
      "first_out_at_utc": null,
      "last_season": 2026,
      "last_week": 4
+    },
+    {
+     "name": "Felix Anudike-Uzomah",
+     "position": "DL",
+     "status": "Out",
+     "usual_share": 0.509,
+     "counted": 1.0,
+     "first_out_at_utc": "2026-12-26T12:29:49Z",
+     "last_season": 2026,
+     "last_week": 15
     },
     {
      "name": "Jalen Royals",
@@ -1872,21 +2323,21 @@
    ]
   },
   "missing_points": {
-   "SF": 0.35,
-   "KC": 0.79
+   "SF": -1.09,
+   "KC": 0.42
   },
-  "injury_updated_at_utc": "2026-12-25T17:01:22Z",
-  "roster_updated_at_utc": "2026-12-25T17:02:21Z"
+  "injury_updated_at_utc": "2026-12-26T07:01:15Z",
+  "roster_updated_at_utc": "2026-12-26T07:04:07Z"
  },
  "2026_16_JAX_DAL": {
-  "logged_at_utc": "2026-12-25T23:37:54Z",
+  "logged_at_utc": "2026-12-26T12:29:49Z",
   "log_odds_parts": {
    "elo_log_odds": -1.074228,
    "qb_change": 0.014219,
    "off_epa_gap": 0.060297,
    "def_epa_gap": 0.267724,
    "rest_gap": 0.0,
-   "missing_regulars": 0.092322,
+   "missing_regulars": 0.104575,
    "run_matchup": -0.054799,
    "home_field": 0.152807
   },
@@ -1943,6 +2394,16 @@
      "last_week": 12
     },
     {
+     "name": "Daniel Faalele",
+     "position": "OL",
+     "status": "Questionable",
+     "usual_share": 0.596,
+     "counted": 0.3,
+     "first_out_at_utc": null,
+     "last_season": 2026,
+     "last_week": 15
+    },
+    {
      "name": "DaVon Hamilton",
      "position": "DL",
      "status": "On a reserve list",
@@ -1993,18 +2454,28 @@
      "first_out_at_utc": null,
      "last_season": 2025,
      "last_week": 17
+    },
+    {
+     "name": "Otito Ogbonnia",
+     "position": "DL",
+     "status": "Questionable",
+     "usual_share": 0.436,
+     "counted": 0.0,
+     "first_out_at_utc": null,
+     "last_season": 2026,
+     "last_week": 15
     }
    ]
   },
   "missing_points": {
-   "JAX": -0.67,
+   "JAX": -0.76,
    "DAL": -0.03
   },
-  "injury_updated_at_utc": "2026-12-25T17:01:22Z",
-  "roster_updated_at_utc": "2026-12-25T17:02:21Z"
+  "injury_updated_at_utc": "2026-12-26T07:01:15Z",
+  "roster_updated_at_utc": "2026-12-26T07:04:07Z"
  },
  "2026_16_NYG_DET": {
-  "logged_at_utc": "2026-12-25T23:37:54Z",
+  "logged_at_utc": "2026-12-26T12:29:49Z",
   "log_odds_parts": {
    "elo_log_odds": 0.753002,
    "qb_change": -0.073222,
@@ -2185,7 +2656,7 @@
    "NYG": -0.16,
    "DET": 0.24
   },
-  "injury_updated_at_utc": "2026-12-25T17:01:22Z",
-  "roster_updated_at_utc": "2026-12-25T17:02:21Z"
+  "injury_updated_at_utc": "2026-12-26T07:01:15Z",
+  "roster_updated_at_utc": "2026-12-26T07:04:07Z"
  }
 }
