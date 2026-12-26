@@ -108,7 +108,7 @@ learn and to show employers, so I need to be able to explain every part of it.
 - Break-even for props is the average over the books with that line, at the saved prices.
   Ranges draw whole games and are never narrower than the usual one. Under 100 decided results
   is "Too early to judge".
-- The Player props box at the top of the Track record page adds up all four stats for the main
+- The Player props box at the top of the Track record page adds up every stat for the main
   group, by these same rules. The expanded role group's record is a separate line in it.
 - A stage 10 market passes only if, on 2018–2022, its average miss is lower than both the
   average and the median of the player's last 8 games. Against each, it must win at least
@@ -199,6 +199,17 @@ learn and to show employers, so I need to be able to explain every part of it.
   information only.
 - The "Rising young receiver" tag marks a WR or TE in his first two seasons whose last-3 targets are 1.5
   or more above his last-8 average. It is information only, and never changes a projection or a ranking.
+- Stage 19 added RB receptions, RB receiving yards and QB rushing yards, by
+  `outputs/stage19_definitions.md`. All three passed on 2018–2022 and are frozen in `outputs/stage19_models.json`
+  (`props-new-v1`). The QB test ran twice because of a bug, and the report shows both runs. They run slightly high:
+  players beat them about 46% of the time, and pages say so.
+- They have their own files: `predictions/props_new_log.csv`, `props_new_details.json` and
+  `prop_new_results.json`. They never change the first four stats. A QB shown as "QB unconfirmed" gets no
+  rushing projection.
+- They are graded for games from December 27, 2026 on, Eastern time, by the same rules, and count in the
+  Player props box, which says when they joined. Their gaps are Medium from 0.3 to 0.6 for RB receptions,
+  3 to 6 for RB receiving yards and 2 to 4 for QB rushing yards. Both ends are included.
+- They stay out of Quick picks until they have 100 graded results. Adding them then needs approval.
 - Quick picks, the first page, ranks numbers we already log. Its rules are fixed in
   `outputs/quick_picks_rules.md`, set before the first list and never changed because of results.
   It always says that bigger gaps haven't been right more often in our testing, and its
@@ -234,3 +245,4 @@ learn and to show employers, so I need to be able to explain every part of it.
 16. Player experience, for receivers in their first two seasons
 17. Role Score: a receiver's expected targets from his recent snaps, targets and yards
 18. Missing players in the total (failed its rule, used by the owner's decision)
+19. Three more player props: RB receptions, RB receiving yards and QB rushing yards

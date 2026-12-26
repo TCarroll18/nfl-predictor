@@ -140,7 +140,11 @@ it fails, the picks are still logged. It does three things:
   confident winners, and the biggest gaps from the market divided by each number's usual miss on
   2018–2022. The rules were set before the first list (`outputs/quick_picks_rules.md`). The public
   file never holds a prop's line, price, gap or rank.
-- **Saves player results,** from public stats, in `predictions/prop_results.json`. They are
+- **Logs the newer projections,** RB receptions, RB receiving yards and QB rushing yards, in
+  `predictions/props_new_log.csv`, with their reasons in `predictions/props_new_details.json`. This is
+  its own step, so it can't affect the others. A quarterback who isn't confirmed gets no projection.
+- **Saves player results,** from public stats, in `predictions/prop_results.json` (and
+  `predictions/prop_new_results.json` for the newer ones). They are
   saved again on every run, so late stat corrections count. The Track record page compares them
   with the projections and lines when someone opens it, so no line is ever saved here.
 
@@ -212,6 +216,18 @@ ones, all four beat a player's last 8 games in 5 of 5 seasons:
 | WR/TE receiving yards | 26.95 | 28.49 | 28.44 |
 | WR/TE receptions | 1.83 | 1.90 | 1.92 |
 | QB passing yards | 60.86 | 67.69 | 69.24 |
+
+Three more were tested later, by [rules fixed first](outputs/stage19_definitions.md), and also won 5 of 5
+seasons ([results](outputs/stage19_report.md)):
+
+| Average miss | Ours | Last 8 average | Last 8 median |
+|---|---|---|---|
+| RB receptions | 1.52 | 1.62 | 1.60 |
+| RB receiving yards | 14.10 | 15.68 | 15.07 |
+| QB rushing yards | 11.05 | 11.61 | 11.61 |
+
+They run slightly high: players beat them about 46% of the time, not half. They are graded for games from
+December 27, 2026 on.
 
 - **No matchup idea helped.** Five ideas were tested in four markets, and
   [none of the 20 tests passed](outputs/stage10_matchups.md).

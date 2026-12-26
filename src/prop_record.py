@@ -13,6 +13,8 @@ from src.lines import find_result, find_share
 from src.live_props import ACTIVE, EXPANDED, last_rows
 from src.prop_cards import MINUSES, PLUSES, last_saved_lines, most_common_lines
 from src.prop_models import bootstrap_games
+from src.prop_new import MEASURED
+from src.prop_new_live import NEW_FIRST_DAY, lines_for_new
 from src.prop_reasons import MINUS, NEUTRAL, PLUS, label_matchup, reasons_for
 from src.props import clean_player_games
 
@@ -27,6 +29,13 @@ GAP_CUTOFFS = {
     "receptions": (0.4, 0.8),
     "passing_yards": (12, 24),
 }
+OFFICIAL = list(GAP_CUTOFFS)  # the stats saved for each player
+# Set on December 26, 2026, before any result, on the same scale.
+GAP_CUTOFFS |= {
+    "rb_receptions": (0.3, 0.6),
+    "rb_receiving_yards": (3, 6),
+    "qb_rushing_yards": (2, 4),
+}
 SMALL, MEDIUM, LARGE = GAP_SIZES = ["Small", "Medium", "Large"]
 MATCHUPS = [PLUS, NEUTRAL, MINUS]
 
@@ -38,10 +47,10 @@ COLUMNS = ["game_id", "kickoff_utc", "player", "team", "opponent", "market", "gr
 # --- What really happened ------------------------------------------------------
 
 
-def games_to_grade(log):
-    """Keep the projections for games from December 24, 2026 on, Eastern time."""
+def games_to_grade(log, first_day=FIRST_DAY):
+    """Keep the projections for games from the first graded day on, Eastern time."""
     kickoff = pd.to_datetime(log["kickoff_utc"], utc=True).dt.tz_convert("America/New_York")
-    return log[kickoff >= pd.Timestamp(FIRST_DAY, tz="America/New_York")]
+    return log[kickoff >= pd.Timestamp(first_day, tz="America/New_York")]
 
 
 def find_results(log, final_games, stats, snaps, players):
@@ -61,8 +70,7 @@ def find_results(log, final_games, stats, snaps, players):
     stats, snaps = (table[table["game_id"].isin(ready)] for table in [stats, snaps])
     played = clean_player_games(stats, snaps, players)
     played = set(zip(played["game_id"], played["player_id"]))
-    markets = list(GAP_CUTOFFS)
-    numbers = stats.set_index(["game_id", "player_id"])[markets].fillna(0).astype(int)
+    numbers = stats.set_index(["game_id", "player_id"])[OFFICIAL].fillna(0).astype(int)
     numbers = numbers.to_dict("index")
     # Snap counts use another ID. Without it, we can't tell whether he played.
     has_snap_id = set(players.dropna(subset=["pfr_id"])["gsis_id"])
@@ -72,7 +80,7 @@ def find_results(log, final_games, stats, snaps, players):
         key = (row.game_id, row.player_id)
         game = results.setdefault(row.game_id, {})
         if key in played:
-            game[row.player_id] = numbers.get(key, dict.fromkeys(markets, 0))
+            game[row.player_id] = numbers.get(key, dict.fromkeys(OFFICIAL, 0))
         elif row.position == "QB" or row.player_id in has_snap_id:
             game[row.player_id] = None
     return results
@@ -137,7 +145,7 @@ def grade_props(log, results, lines, details, cutoffs):
         status = WAITING if row["player_id"] not in players else PLAYED
         if status == PLAYED and players[row["player_id"]] is None:
             status = DID_NOT_PLAY
-        actual = players[row["player_id"]][market] if status == PLAYED else None
+        actual = players[row["player_id"]][MEASURED.get(market, market)] if status == PLAYED else None
         ours, line = row["projection"], common.get(key, (None,))[0]
         result = find_result(ours, line, actual) if status == PLAYED else ""
         over, under = break_evens.get(key, (None, None))
@@ -152,6 +160,12 @@ def grade_props(log, results, lines, details, cutoffs):
     table = pd.DataFrame(rows, columns=COLUMNS)
     numbers = ["ours", "last8", "line", "actual", "break_even"]
     return table.astype(dict.fromkeys(numbers, float))
+
+
+def grade_new_props(log, results, lines, details, cutoffs):
+    """Grade the stage 19 stats by the same rules, for games from their own first day on."""
+    lines = None if lines is None else lines_for_new(last_saved_lines(lines))
+    return grade_props(games_to_grade(log, NEW_FIRST_DAY), results, lines, details, cutoffs)
 
 
 # --- Many projections --------------------------------------------------------------
@@ -193,7 +207,7 @@ def count_sides(rows):
 
 
 def summarize_all_props(rows):
-    """All four stats added up: the main group, then expanded roles, which never join it."""
+    """Every stat added up: the main group, then expanded roles, which never join it."""
     is_expanded = rows["group"] == EXPANDED
     return {"main": count_sides(rows[~is_expanded]), "expanded": count_sides(rows[is_expanded])}
 

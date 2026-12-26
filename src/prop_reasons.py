@@ -26,6 +26,7 @@ STEPS = {
     "wind": ["wind"],
 }
 REASONS = ["role", *STEPS]
+CATCHES = ("receptions", "rb_receptions")  # counted in catches. The others are yards
 TAGS = ["rising", "left_injured", "set_by_hand"]  # information only. Each is saved only when it is true
 
 STRONG_PLUS, PLUS, NEUTRAL = "Strong plus", "Plus", "Neutral"
@@ -50,12 +51,12 @@ def ordinary_values(teams, finished, season):
     return values | {"our_total": totals.mean()}
 
 
-def explain(rows, market, model, ordinary):
+def explain(rows, market, model, ordinary, steps=STEPS, project=project):
     """Return what each reason adds, and the opponent's effect as a share, such as 0.05."""
     step = rows.assign(**ordinary)
     before = project(step, market, model)["projection"]
     found = {"role": before}
-    for reason, columns in STEPS.items():
+    for reason, columns in steps.items():
         step = step.assign(**{column: rows[column] for column in columns})
         after = project(step, market, model)["projection"]
         found[reason] = after - before
@@ -66,7 +67,7 @@ def explain(rows, market, model, ordinary):
 
 
 def decimals(market_name):
-    return 2 if market_name == "receptions" else 1
+    return 2 if market_name in CATCHES else 1
 
 
 def round_reasons(reasons, market_name):
