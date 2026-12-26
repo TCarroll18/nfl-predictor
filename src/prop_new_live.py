@@ -16,7 +16,9 @@ NEW_LOG = Path("predictions/props_new_log.csv")
 NEW_DETAILS = Path("predictions/props_new_details.json")
 NEW_RESULTS = Path("predictions/prop_new_results.json")
 NEW_CUTOFFS = Path("outputs/stage19_matchup_cutoffs.json")
-NEW_FIRST_DAY = "2026-12-27"  # Eastern time. The first games these can be graded for
+# Eastern time. The first games these can be graded for. Set before that night's 8:00 PM kickoff.
+# Bengals at Colts, earlier that day, has no logged projections, so it never counts.
+NEW_FIRST_DAY = "2026-12-26"
 
 # A QB's opponent is rated by the yards starting QBs gain on it, not by its run defense.
 QB_STEPS = STEPS | {"injuries": [], "opponent": ["opponent_runs"]}

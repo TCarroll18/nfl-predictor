@@ -204,10 +204,33 @@ def test_gap_sizes(market, gap, size):
     assert find_gap_size(10 + gap, 10, market) == find_gap_size(10 - gap, 10, market) == size
 
 
-def test_games_before_december_27_are_never_graded():
-    early = logged(kickoff="2026-12-27T04:59:00Z", logged_at_utc="2026-12-26T12:00:00Z")  # 11:59 PM Saturday
+def test_games_before_december_26_are_never_graded():
+    early = logged(kickoff="2026-12-26T04:59:00Z", logged_at_utc="2026-12-25T12:00:00Z")  # 11:59 PM Friday
     assert grade_new([early], None).empty
-    assert len(grade_new([early | {"kickoff_utc": "2026-12-27T05:00:00Z"}], None)) == 1
+    assert len(grade_new([early | {"kickoff_utc": "2026-12-26T05:00:00Z"}], None)) == 1
+
+
+def test_bengals_at_colts_never_counts_but_the_night_game_does():
+    """Its projections were only in a preview. The game itself has results and lines."""
+    colts, vikings = "2026_16_CIN_IND", "2026_16_WAS_MIN"
+    evening = {"logged_at_utc": "2026-12-26T23:15:00Z"}  # after the first kickoff, before the second
+    afternoon = {"game_id": colts, "kickoff_utc": "2026-12-26T21:30:00Z"}
+    night = {"game_id": vikings, "kickoff_utc": "2026-12-27T01:00:00Z"}
+    results = {game: RESULTS[GAME] for game in [colts, vikings]}
+    lines = pd.DataFrame([line(saved="2026-12-26T19:35:00Z") | game for game in [afternoon, night]])
+
+    def graded(*rows):
+        found = grade_new_props(pd.DataFrame(rows), results, lines, {}, CUTS)
+        return list(zip(found["game_id"], found["result"]))
+
+    assert graded(logged(**evening, **night)) == [(vikings, "win")]  # as the log will be
+    # Even a row added late, after its kickoff, wouldn't count.
+    assert graded(logged(**evening, **afternoon), logged(**evening, **night)) == [(vikings, "win")]
+
+
+def test_the_preview_is_never_read_by_the_site_or_the_log():
+    for path in [*Path("src").glob("*.py"), *Path("views").glob("*.py"), *Path("scripts").glob("*.py")]:
+        assert "stage19_preview" not in path.read_text(), path
 
 
 def test_a_stat_missing_from_the_last_save_has_no_line():
@@ -289,7 +312,8 @@ def test_player_props_page_has_seven_buttons(monkeypatch, tmp_path):
 def test_the_headline_box_counts_them_and_says_when_they_joined(monkeypatch, tmp_path):
     text = page_text(show("track_record", monkeypatch, tmp_path))
     assert "all seven stats" in text and "1-1-0" in text
-    assert "QB rushing yards joined December 27" in text
+    assert "QB rushing yards joined December 27" in text  # the first game in this made-up log
+    assert "set before that night’s 8:00 PM kickoff" in text and "Bengals at Colts" in text
 
 
 def test_a_damaged_new_file_leaves_the_rest(monkeypatch, tmp_path):
@@ -300,3 +324,4 @@ def test_a_damaged_new_file_leaves_the_rest(monkeypatch, tmp_path):
 def test_how_it_works_says_they_run_high(monkeypatch):
     text = page_text(open_page("how_it_works", monkeypatch))
     assert "These run slightly high" in text and "The quarterback test ran twice" in text
+    assert "from December 26, 2026 on" in text and "its projections were never logged" in text

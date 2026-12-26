@@ -227,7 +227,8 @@ seasons ([results](outputs/stage19_report.md)):
 | QB rushing yards | 11.05 | 11.61 | 11.61 |
 
 They run slightly high: players beat them about 46% of the time, not half. They are graded for games from
-December 27, 2026 on.
+December 26, 2026 on, a date set before that night's 8:00 PM kickoff. Bengals at Colts, earlier that day,
+doesn't count, because its projections were never logged.
 
 - **No matchup idea helped.** Five ideas were tested in four markets, and
   [none of the 20 tests passed](outputs/stage10_matchups.md).

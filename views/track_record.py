@@ -228,7 +228,9 @@ def note_new_versions():
     if joined is not None:
         st.caption(
             f"RB receptions, RB receiving yards and QB rushing yards joined on {joined:%B} {joined.day}, "
-            f"{joined.year}. In testing they ran slightly high: players beat them about 46% of the time."
+            f"{joined.year}. In testing they ran slightly high: players beat them about 46% of the time. "
+            "The start date, December 26, was set before that night’s 8:00 PM kickoff. Bengals at Colts, "
+            "earlier that day, doesn’t count, because its projections were never logged."
         )
 
 

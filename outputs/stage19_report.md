@@ -2,7 +2,7 @@
 
 **All three passed on 2018-2022, by the rules in [stage19_definitions.md](stage19_definitions.md),** which were
 committed first (e939667). 2023-2026 wasn't loaded for the test. **The owner
-approved all three on December 26, 2026, to go live from December 27.**
+approved all three on December 26, 2026, to go live that evening.**
 
 | Stat | Player games | Our average miss | Last-8 average | Last-8 median | Seasons won |
 |---|---|---|---|---|---|
@@ -63,6 +63,9 @@ learned on 2017-2022. The script that made it was removed once `scripts/predict_
 
 ## Live rules, set on December 26, 2026, before any result
 
+- They are graded for games from December 26, 2026 on. The date was first December 27, and was moved before that
+  night's 8:00 PM kickoff, when an earlier merge let that game be covered. Bengals at Colts, earlier that day, doesn't
+  count: its projections were only in the preview, and were never logged.
 - Gap sizes are about 20% and 40% of each stat's usual miss, with both ends in Medium: 0.3 to 0.6 catches, 3 to 6
   receiving yards and 2 to 4 QB rushing yards.
 - Matchup labels use the same 10% and 25% cutoffs as the other stats, from 2018-2022
