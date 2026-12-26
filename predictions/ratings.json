@@ -1,8 +1,8 @@
 {
- "saved_at_utc": "2026-12-25T23:38:11Z",
+ "saved_at_utc": "2026-12-26T12:30:08Z",
  "season": 2026,
  "week": 16,
- "last_game_date": "2026-12-24",
+ "last_game_date": "2026-12-25",
  "teams": {
   "ARI": {
    "elo": 1314.49,
@@ -20,9 +20,9 @@
    "defense": 0.02183
   },
   "BUF": {
-   "elo": 1719.65,
-   "offense": 0.12914,
-   "defense": 0.02632
+   "elo": 1732.4,
+   "offense": 0.13222,
+   "defense": 0.02796
   },
   "CAR": {
    "elo": 1526.04,
@@ -30,9 +30,9 @@
    "defense": 0.06977
   },
   "CHI": {
-   "elo": 1662.19,
-   "offense": 0.05975,
-   "defense": 0.00139
+   "elo": 1668.35,
+   "offense": 0.05035,
+   "defense": 0.01043
   },
   "CIN": {
    "elo": 1545.29,
@@ -50,9 +50,9 @@
    "defense": 0.15829
   },
   "DEN": {
-   "elo": 1624.8,
-   "offense": 0.03713,
-   "defense": -0.02106
+   "elo": 1612.05,
+   "offense": 0.03715,
+   "defense": 0.00456
   },
   "DET": {
    "elo": 1642.72,
@@ -60,9 +60,9 @@
    "defense": 0.0074
   },
   "GB": {
-   "elo": 1544.3,
-   "offense": 0.08057,
-   "defense": 0.0129
+   "elo": 1538.14,
+   "offense": 0.07773,
+   "defense": 0.01053
   },
   "HOU": {
    "elo": 1512.49,
@@ -85,9 +85,9 @@
    "defense": -0.05739
   },
   "LA": {
-   "elo": 1598.53,
-   "offense": 0.06546,
-   "defense": -0.02428
+   "elo": 1584.32,
+   "offense": 0.04534,
+   "defense": -0.01418
   },
   "LAC": {
    "elo": 1374.08,
@@ -140,9 +140,9 @@
    "defense": -0.05215
   },
   "SEA": {
-   "elo": 1670.35,
-   "offense": 0.08447,
-   "defense": -0.05415
+   "elo": 1684.57,
+   "offense": 0.07825,
+   "defense": -0.05633
   },
   "SF": {
    "elo": 1719.8,
@@ -168,8 +168,8 @@
  "qbs": {
   "SEA": {
    "name": "Sam Darnold",
-   "rating": 0.01631,
-   "recent_dropbacks": 784.2
+   "rating": 0.01686,
+   "recent_dropbacks": 775.9
   },
   "NE": {
    "name": "Tommy DeVito",
@@ -178,8 +178,8 @@
   },
   "LA": {
    "name": "Matthew Stafford",
-   "rating": 0.06323,
-   "recent_dropbacks": 903.8
+   "rating": 0.05331,
+   "recent_dropbacks": 907.5
   },
   "SF": {
    "name": "Brock Purdy",
@@ -213,8 +213,8 @@
   },
   "BUF": {
    "name": "Josh Allen",
-   "rating": 0.11071,
-   "recent_dropbacks": 874.3
+   "rating": 0.11716,
+   "recent_dropbacks": 885.2
   },
   "CAR": {
    "name": "Bryce Young",
@@ -223,8 +223,8 @@
   },
   "CHI": {
    "name": "Caleb Williams",
-   "rating": 0.036,
-   "recent_dropbacks": 832.4
+   "rating": 0.02902,
+   "recent_dropbacks": 830.1
   },
   "JAX": {
    "name": "Trevor Lawrence",
@@ -283,8 +283,8 @@
   },
   "GB": {
    "name": "Jordan Love",
-   "rating": 0.10402,
-   "recent_dropbacks": 818.7
+   "rating": 0.10398,
+   "recent_dropbacks": 826.0
   },
   "LV": {
    "name": "Fernando Mendoza",
@@ -323,8 +323,8 @@
   },
   "DEN": {
    "name": "Bo Nix",
-   "rating": 0.01357,
-   "recent_dropbacks": 831.6
+   "rating": 0.01577,
+   "recent_dropbacks": 846.3
   }
  }
 }
