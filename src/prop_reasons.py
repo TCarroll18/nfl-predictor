@@ -26,6 +26,7 @@ STEPS = {
     "wind": ["wind"],
 }
 REASONS = ["role", *STEPS]
+TAGS = ["rising", "left_injured"]  # information only. Each is saved only when it is true
 
 STRONG_PLUS, PLUS, NEUTRAL = "Strong plus", "Plus", "Neutral"
 MINUS, STRONG_MINUS = "Minus", "Strong minus"
@@ -90,14 +91,15 @@ def explain_players(tables, models, ordinary):
         reasons = explain(rows, market, model, ordinary)
         logged = project(rows, market, model)["projection"].round(1)  # as in the log
         rising = is_rising(rows) if "young" in rows else [False] * len(rows)
-        for game, player, projection, row, tagged in zip(
-            rows["game_id"], rows["player_id"], logged, reasons.to_dict("records"), rising
+        left = rows["left_injured"] if "left_injured" in rows else [False] * len(rows)
+        for game, player, projection, row, *tags in zip(
+            rows["game_id"], rows["player_id"], logged, reasons.to_dict("records"), rising, left
         ):
             found.setdefault(game, {}).setdefault(market.name, {})[player] = {
                 "projection": projection,
                 **round_reasons(row, market.name),
                 "opponent_share": round(row["opponent_share"], 4) + 0.0,
-            } | ({"rising": True} if tagged else {})  # information only
+            } | {name: True for name, tagged in zip(TAGS, tags) if tagged}
     return found
 
 

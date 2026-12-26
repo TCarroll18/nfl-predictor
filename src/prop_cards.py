@@ -72,7 +72,8 @@ STYLE = """<style>
 .prop .who > strong::before { content: "▸ "; color: light-dark(#1f5fbf, #8dbbff); }
 .prop[open] .who > strong::before { content: "▾ "; }
 .prop .role { display: inline-block; margin-left: 5px; font-weight: 600; }
-.prop .rising { display: block; color: light-dark(#1f5fbf, #8dbbff); font-size: 14px; font-weight: 600; }
+.prop .rising, .prop .left { display: block; color: light-dark(#1f5fbf, #8dbbff); font-size: 14px; font-weight: 600; }
+.prop .left { color: light-dark(#8a3b00, #ffc38a); }
 .prop .inside { padding: 0 0 12px 16px; }
 .prop .inside td { text-align: left; }
 .prop .inside td:last-child { text-align: right; }
@@ -108,6 +109,7 @@ class Prop:
     label: str = ""  # such as "Strong plus"
     wind_mph: int = 0
     is_rising: bool = False  # a young receiver with a jump in targets. Information only
+    left_injured: bool = False  # he left his last game injured, so it isn't in his Role Score
 
     @property
     def gap(self):
@@ -192,6 +194,7 @@ def list_props(log, season, week, market, teams, lines, details=None, cutoffs=No
                 make_note(row, nick, label), saved, row["game_id"], nick, reasons, label,
                 0 if pd.isna(row["wind_knots"]) else round(row["wind_knots"] * MPH_PER_KNOT),
                 bool(reasons and reasons.get("rising")),
+                bool(reasons and reasons.get("left_injured")),
             )
         )  # fmt: skip
     return result
@@ -326,6 +329,8 @@ def draw_prop(prop, where="", is_open=False):
         source = f"Line: {line}, at {books}. Saved {prop.line_saved}."
     role = '<span class="role">Expanded role</span>' if prop.is_expanded else ""
     rising = '<span class="rising">Rising young receiver</span>' if prop.is_rising else ""
+    if prop.left_injured:
+        rising += '<span class="left">Left last game injured</span>'
     where = f'<span class="where">{where}</span>' if where else ""
     badge = draw_badge(prop) if prop.reasons else ""
     return (

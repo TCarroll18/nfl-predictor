@@ -228,6 +228,7 @@ newest = {
     name: r["ideas"]["Recent trends"]["final"]["after"] for name, r in volume.items() if r["passed"]
 }
 experience = read_json("outputs/stage16_results.json")["receiving_yards"]
+role = read_json("outputs/stage17_results.json")
 matchups = read_json("outputs/stage10_matchups.json")
 kept = sum(len(result["kept"]) for result in matchups.values())
 tests = sum(len(result["ideas"]) for result in matchups.values())
@@ -273,6 +274,18 @@ st.html(
         f"{experience['years_1_2']['after']['beat_us']:.1%}. It failed for catches, which don’t use "
         "it. The pattern was found on the same seasons that tested it, so the real gain may be "
         "smaller. The <strong>Rising young receiver</strong> tag is information only.</p>"
+        "<p><strong>Role Score: passed for receiving yards and catches.</strong> It predicts a "
+        "receiver’s targets from his share of targets and snaps in his last game, last 3 and last 8, "
+        "how often he is targeted, his recent yards, his experience and his team’s usual targets. Its "
+        "weights come from 2013 to 2017 only. On 2018 to 2022 the average miss went from "
+        f"{role['receiving_yards']['A']['final']['before']:.2f} to "
+        f"{role['receiving_yards']['A']['final']['after']:.2f} yards and from "
+        f"{role['receptions']['A']['final']['before']:.3f} to "
+        f"{role['receptions']['A']['final']['after']:.3f} catches. An earlier version was tried on those "
+        "same seasons, so the real gain may be smaller. If he <strong>left his last game "
+        "injured</strong>, that game is left out of his score. This didn’t help those players in "
+        "testing, so be careful with their numbers. A factor for teams out of the race failed and "
+        "isn’t used.</p>"
         "<p><strong>A game total built from the players</strong> missed by "
         f"{players_total['players']:.2f} points on average, against {players_total['stage8']:.2f} "
         "for our main total. It is logged, but not used.</p>"

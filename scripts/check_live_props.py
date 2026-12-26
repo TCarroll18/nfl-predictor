@@ -8,21 +8,25 @@ Run from the project folder: python -m scripts.check_live_props
 
 import json
 
+import pandas as pd
 
 from scripts.compare_prop_totals import FROZEN as POINTS
 from scripts.compare_props import build_tables
 from scripts.compare_prop_volume import load_inputs
 from scripts.compare_prop_experience import load_rookie_seasons
+from scripts.compare_prop_role import load_roles
+from scripts.freeze_prop_role import FROZEN as STAGE17
 from scripts.freeze_props import FROZEN as MODELS
 from scripts.predict_props import NEWER, pick_versions
 from src.live_props import build_live_tables, project_players, project_totals, usual_rates
+from src.prop_role import add_role_scores
 from src.prop_volume import add_records, find_young, latest_records
 
 WEEKS = [(2019, 1), (2021, 9), (2022, 15), (2022, 20)]
 LARGEST_GAP = 1e-6
 
 
-def check_week(data, chances, rookies, tables, models, shown, points, season, week):
+def check_week(data, chances, rookies, roles, score, tables, models, shown, points, season, week):
     games = data["games"]
     upcoming = games[(games["season"] == season) & (games["week"] == week)]
     finished = games[games["kickoff"] < upcoming["kickoff"].min()]
@@ -36,6 +40,9 @@ def check_week(data, chances, rookies, tables, models, shown, points, season, we
         weight: table.join(records, on="player_id").assign(young=find_young(table, rookies))
         for weight, table in live.items()
     }
+    live = add_role_scores(
+        live, pd.concat([finished, upcoming]), roles[roles["game_id"].isin(finished["game_id"])], score
+    )
     usual = usual_rates(data["player_games"], finished, season)
     past = {w: t[t["game_id"].isin(upcoming["game_id"])] for w, t in tables.items()}
     # Rows for past games only cover those who then played, so compare those.
@@ -58,10 +65,12 @@ def main():
     rookies = load_rookie_seasons()
     tables = {w: add_records(t, records, chances) for w, t in build_tables(data).items()}
     tables = {w: t.assign(young=find_young(t, rookies)) for w, t in tables.items()}
+    roles, score = load_roles(data)[0], json.loads(STAGE17.read_text())["role_score"]
+    tables = add_role_scores(tables, data["games"], roles, score)
     models, points = json.loads(MODELS.read_text()), json.loads(POINTS.read_text())["points"]
     shown = pick_versions(models, [json.loads(path.read_text()) for path in NEWER])[0]
     for season, week in WEEKS:
-        check_week(data, chances, rookies, tables, models, shown, points, season, week)
+        check_week(data, chances, rookies, roles, score, tables, models, shown, points, season, week)
 
 
 if __name__ == "__main__":

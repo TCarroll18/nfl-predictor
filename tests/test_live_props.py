@@ -120,14 +120,13 @@ def test_only_the_stats_that_passed_get_the_new_version():
     models = {"version": "props-v1", "with_lines": {m.name: m.name for m in MARKETS}}
     newer = [json.loads(path.read_text()) for path in predict_props.NEWER]
     shown, versions, replaced, old_versions = predict_props.pick_versions(models, newer)
-    assert versions == {"rushing_yards": "props-v1", "receiving_yards": "props-v3",
-                        "receptions": "props-v2", "passing_yards": "props-v1"}  # fmt: skip
+    assert versions == {"rushing_yards": "props-v1", "receiving_yards": "props-v4",
+                        "receptions": "props-v4", "passing_yards": "props-v1"}  # fmt: skip
     # The version each one used before keeps being logged in the background.
-    assert old_versions == {"receiving_yards": "props-v2", "receptions": "props-v1"}
-    assert replaced["receiving_yards"] == newer[0]["models"]["receiving_yards"]
-    assert replaced["receptions"] == "receptions"
-    assert shown["receptions"] == newer[0]["models"]["receptions"]
-    assert shown["receiving_yards"] == newer[1]["models"]["receiving_yards"]
+    stage14, stage16, stage17 = [file["models"] for file in newer]
+    assert old_versions == {"receiving_yards": "props-v3", "receptions": "props-v2"}
+    assert replaced == {"receiving_yards": stage16["receiving_yards"], "receptions": stage14["receptions"]}
+    assert {name: shown[name] for name in stage17} == stage17
     assert shown["rushing_yards"] == "rushing_yards" and shown["passing_yards"] == "passing_yards"
 
 
