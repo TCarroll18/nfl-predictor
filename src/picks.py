@@ -69,6 +69,7 @@ class Forecast:
     exact_total: float
     exact_market_total: float
     total_used: str  # "model", or "market" if the total was borrowed
+    counts_injuries: bool = False  # whether the total does
     total_moves: str = ""  # such as "Rain and wind: −4 points"
     weather: str = ""  # what our total knows about the weather, or "" for the older total
 
@@ -196,8 +197,15 @@ def explain_pick(parts, home, away, home_is_pick):
     return reasons, worst if worst[0] <= -1 else None
 
 
+def describe_hand(player):
+    """Such as " (Set by hand: inactive, ankle)", or "" if the data gave his status."""
+    return f" (Set by hand: {player['set_by_hand']})" if "set_by_hand" in player else ""
+
+
 def describe_counted(player):
     """Say whether the main model counts him as missing."""
+    if player["status"] == "Active":
+        return "Not counted: he is playing"
     # Entries saved before the injury report only listed players who counted.
     default = 0.3 if player["status"] == "Questionable" else 1.0
     counted = player.get("counted", default)
@@ -263,7 +271,7 @@ def describe_missing(players, season, now):
         lines.append(
             {
                 "name": player["name"],
-                "note": f"{position}, {player['status'].lower()}, last played {when}",
+                "note": f"{position}, {player['status'].lower()}{describe_hand(player)}, last played {when}",
                 "counted": describe_counted(player),
                 "counts": not describe_counted(player).startswith("Not"),
                 "is_new": bool(first_out) and now - pd.Timestamp(first_out) < NEW_FOR,
@@ -359,6 +367,7 @@ def make_forecast(row, saved, home, away, home_is_pick):
         exact_market_total=None if pd.isna(market_total) else market_total,
         total_used=saved.get("total_used", "model"),
         total_moves=describe_moves(details) if details else "",
+        counts_injuries=bool(details) and pd.notna(details.get("offense_points")),
         weather=details["weather"] if details else "",
     )
 

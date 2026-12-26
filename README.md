@@ -58,6 +58,18 @@ copies that came with the app, and says so. If a run has saved only some of its 
 page says "Update in progress". To use the files on your own computer instead, start it with
 `SITE_DATA=local streamlit run app.py`.
 
+**To set another player's status,** such as after the inactive lists come out, add a row to
+[player_status_overrides.csv](player_status_overrides.csv) and push it to `main`, then run an update:
+
+```
+season,week,team,player,status,reason
+2026,16,CIN,Chase Brown,Out,"Inactive, ankle"
+```
+
+The status is Out or Active. It changes the missing regulars, the total, the player projections and the
+injury report, for that week only and never after kickoff. A row with a mistake is ignored with a
+warning, and the update goes on.
+
 **To correct a quarterback,** add a row to [qb_overrides.csv](qb_overrides.csv) and
 push it to `main`:
 
