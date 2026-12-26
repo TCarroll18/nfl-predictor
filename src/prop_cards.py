@@ -51,6 +51,14 @@ REASON_NAMES = {
     "wind": "Wind",
 }
 PLUSES, MINUSES = (STRONG_PLUS, PLUS), (STRONG_MINUS, MINUS)
+# What the page calls each label. It rates the opponent, so "plus" alone was read as "over".
+MATCHUP_NAMES = {
+    STRONG_PLUS: "Much easier matchup",
+    PLUS: "Easier matchup",
+    NEUTRAL: "Average matchup",
+    MINUS: "Tougher matchup",
+    STRONG_MINUS: "Much tougher matchup",
+}
 MOST_SHOWN = 2  # matchups of each kind on a game card
 CLEAR_GAP = 0.03  # under 3% from average is "about average"
 WINDY = 13  # knots, or 15 mph, as in the tracked signals
@@ -106,7 +114,7 @@ class Prop:
     game_id: str = ""
     opponent: str = ""  # the opponent's nickname
     reasons: dict | None = None  # what drives it, or None if not saved
-    label: str = ""  # such as "Strong plus"
+    label: str = ""  # such as "Strong plus", shown as in MATCHUP_NAMES
     wind_mph: int = 0
     is_rising: bool = False  # a young receiver with a jump in targets. Information only
     left_injured: bool = False  # he left his last game injured, so it isn't in his Role Score
@@ -288,7 +296,23 @@ def draw_badge(prop):
     kind = "plus" if prop.label in PLUSES else "minus" if prop.label in MINUSES else ""
     strong = " strong" if is_strong(prop.label) else ""
     change = show_change(prop.reasons["opponent"], prop.market)
-    return f'<span class="badge {kind}{strong}">{prop.label}, {change}</span>'
+    return f'<span class="badge {kind}{strong}">{MATCHUP_NAMES[prop.label]}, {change}</span>'
+
+
+def compare_with_line(prop):
+    """Say what the matchup does next to where that leaves our number against his line."""
+    if prop.reasons is None or prop.line is None or prop.label == NEUTRAL:
+        return ""
+    helps = prop.reasons["opponent"] > 0
+    size = show_change(abs(prop.reasons["opponent"]), prop.market).lstrip("+")
+    effect = f"The matchup adds {size}" if helps else f"The matchup takes {size} off"
+    if round(prop.gap, 1) == 0:
+        return f"{effect}, and our number is about the same as his line."
+    above = prop.gap > 0
+    where = f"{abs(prop.gap):.1f} {'above' if above else 'below'} his line."
+    if helps == above:
+        return f"{effect}, and our number is {where}"
+    return f"{effect}, but our number is still {where}"
 
 
 def draw_reasons(prop):
@@ -333,13 +357,15 @@ def draw_prop(prop, where="", is_open=False):
         rising += '<span class="left">Left last game injured</span>'
     where = f'<span class="where">{where}</span>' if where else ""
     badge = draw_badge(prop) if prop.reasons else ""
+    compared = compare_with_line(prop)
+    compared = f"<p>{compared}</p>" if compared else ""
     return (
         f'<details class="prop"{" open" if is_open else ""}><summary><span class="who"><strong>{escape(prop.player)}</strong> '
         f"<small>{escape(prop.team)} {escape(prop.position)}{role}</small>{rising}{where}{badge}</span>"
         f'<strong class="number">{show_number(prop.projection, prop.market)}</strong>'
         f'<span class="number">{show_number(prop.last8, prop.market)}</span>'
         f'<span class="number">{line}</span></summary>'
-        f'<div class="inside"><p>{escape(prop.note)}</p><p class="note">{source}</p>'
+        f'<div class="inside"><p>{escape(prop.note)}</p>{compared}<p class="note">{source}</p>'
         f"{draw_reasons(prop)}</div></details>"
     )
 

@@ -99,7 +99,8 @@ learn and to show employers, so I need to be able to explain every part of it.
   out, pushes are counted separately, and the expanded role group is shown separately.
 - Player prop gaps are Small, Medium or Large, before rounding, and Medium includes both ends:
   5 to 10 yards for rushing and receiving, 0.4 to 0.8 for receptions, 12 to 24 for passing
-  yards. Strong plus counts as Plus, and Strong minus as Minus.
+  yards. Strong plus counts as Plus, and Strong minus as Minus. Pages call these matchups Much easier,
+  Easier, Average, Tougher and Much tougher, because they rate the opponent and not the line.
 - Break-even for props is the average over the books with that line, at the saved prices.
   Ranges draw whole games and are never narrower than the usual one. Under 100 decided results
   is "Too early to judge".

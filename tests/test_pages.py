@@ -283,6 +283,58 @@ def test_player_props_show_our_number_and_the_line(props_folder, monkeypatch):
     assert "show a chance of going over yet" in text
 
 
+def add_second_game(folder):
+    """Another of the week's games, with its own player. Return both game IDs."""
+    path = folder / "predictions/props_log.csv"
+    log, games = pd.read_csv(path), common.load_log().drop_duplicates("game_id")
+    other = games[games["game_id"] == "2026_16_NYG_DET"].iloc[0]
+    row = log.iloc[0].to_dict() | {
+        "game_id": other["game_id"], "kickoff_utc": other["kickoff_utc"], "player_id": "p2",
+        "player": "Bo Later", "team": "DET", "opponent": "NYG",
+    }  # fmt: skip
+    pd.concat([log, pd.DataFrame([row])]).to_csv(path, index=False)
+    return log["game_id"].iloc[0], other["game_id"]
+
+
+def final_scores(*games):
+    count = len(games)
+    return pl.DataFrame(
+        {"game_id": list(games), "home_score": [10.0] * count, "away_score": [20.0] * count,
+         "spread_line": [-7.5] * count, "total_line": [36.0] * count}
+    )  # fmt: skip
+
+
+@pytest.mark.parametrize("view", ["all", "gap"])
+def test_finished_games_go_to_the_bottom_of_player_props(view, props_folder, monkeypatch):
+    first, _ = add_second_game(props_folder)
+    app = open_page("player_props", monkeypatch, final_scores(first))
+    app.segmented_control[1].set_value(view).run()
+    assert [(e.label, e.proto.expanded) for e in app.expander] == [("Finished games (1)", view == "gap")]
+    inside = page_text(type("Part", (), {"main": app.expander[0]}))
+    assert "Al &lt;Run&gt;" in inside and "Bo Later" not in inside
+    if view == "all":  # the other player has no line, so in the gap list only this game is left
+        text = page_text(app)
+        assert text.index("Bo Later") < text.index("Al &lt;Run&gt;")
+
+
+def test_finished_player_props_open_when_nothing_else_is_shown(props_folder, monkeypatch):
+    both = add_second_game(props_folder)
+    app = open_page("player_props", monkeypatch, final_scores(*both))
+    assert [(e.label, e.proto.expanded) for e in app.expander] == [("Finished games (2)", True)]
+    app = open_page("player_props", monkeypatch, final_scores(both[0]))
+    app.selectbox[0].set_value(both[0]).run()
+    assert [e.proto.expanded for e in app.expander] == [True]
+
+
+def test_started_games_come_after_the_ones_to_play_if_scores_cant_be_loaded(props_folder, monkeypatch):
+    add_second_game(props_folder)
+    (props_folder / "predictions/final_scores.json").unlink()  # the saved copy of the scores
+    app = open_page("player_props", monkeypatch, ConnectionError("offline"))
+    text = page_text(app)
+    assert not app.expander and app.warning
+    assert text.index("Bo Later") < text.index("Started") < text.index("Al &lt;Run&gt;")
+
+
 def test_search_looks_through_every_game_and_ignores_the_filters(props_folder, monkeypatch):
     app = open_page("player_props", monkeypatch)
     app.segmented_control[1].set_value("minus").run()
@@ -326,11 +378,11 @@ def test_player_props_show_the_matchup_and_what_drives_it(props_folder, monkeypa
     save_reasons(props_folder)
     app = open_page("player_props", monkeypatch)
     text = page_text(app)
-    for words in ["Strong plus, +6.3 yards", "more rushing than average", "Recent workload and efficiency</td><td>64.1",
+    for words in ["Much easier matchup, +6.3 yards", "more rushing than average", "Recent workload and efficiency</td><td>64.1",
                   "Our projection</td><td>71.4 yards"]:  # fmt: skip
         assert words in text, words
     views = app.segmented_control[1]
-    assert "Strong plus, +6.3" in page_text(views.set_value("plus").run())
+    assert "Much easier matchup, +6.3" in page_text(views.set_value("plus").run())
     assert "No players here for this choice" in page_text(app.segmented_control[1].set_value("minus").run())
     assert "68.5" in page_text(app.segmented_control[1].set_value("gap").run())
     assert not app.exception
@@ -339,7 +391,7 @@ def test_player_props_show_the_matchup_and_what_drives_it(props_folder, monkeypa
 def test_reasons_for_another_projection_are_not_shown(props_folder, monkeypatch):
     save_reasons(props_folder, projection=70.0)
     text = page_text(open_page("player_props", monkeypatch))
-    assert "Strong plus, +6.3" not in text and "wasn’t saved" in text
+    assert "Much easier matchup, +6.3" not in text and "wasn’t saved" in text
 
 
 def test_picks_show_key_matchups_only_when_saved(props_folder, monkeypatch):

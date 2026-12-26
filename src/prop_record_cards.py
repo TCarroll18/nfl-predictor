@@ -5,7 +5,7 @@ from html import escape
 import pandas as pd
 
 from src.live_props import EXPANDED
-from src.prop_cards import MARKET_NAMES
+from src.prop_cards import MARKET_NAMES, MATCHUP_NAMES
 from src.prop_record import DID_NOT_PLAY, GAP_CUTOFFS, GAP_SIZES, LARGE, MEDIUM, WAITING
 from src.record_cards import RESULTS, count_games, draw_box, join_lines, write_record
 from src.style import draw_panel, draw_table
@@ -85,7 +85,7 @@ def draw_summary(summary, market):
         (join_lines(size, describe_gap(size, market)), summary["by_gap"][size])
         for size in GAP_SIZES
     ]
-    matchups = list(summary["by_matchup"].items())
+    matchups = [(MATCHUP_NAMES[label], sides) for label, sides in summary["by_matchup"].items()]
     if summary["no_label"]["results"] or summary["no_label"]["pushes"]:
         matchups.append(("No label saved", summary["no_label"]))
     left_out = [
