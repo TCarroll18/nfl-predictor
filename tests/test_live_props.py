@@ -118,18 +118,23 @@ def test_a_new_version_logs_only_the_stats_it_replaces():
 
 def test_only_the_stats_that_passed_get_the_new_version():
     models = {"version": "props-v1", "with_lines": {m.name: m.name for m in MARKETS}}
-    newer = json.loads(predict_props.NEW_MODELS.read_text())
-    shown, versions, replaced = predict_props.pick_versions(models, newer)
-    assert versions == {"rushing_yards": "props-v1", "receiving_yards": "props-v2",
+    newer = [json.loads(path.read_text()) for path in predict_props.NEWER]
+    shown, versions, replaced, old_versions = predict_props.pick_versions(models, newer)
+    assert versions == {"rushing_yards": "props-v1", "receiving_yards": "props-v3",
                         "receptions": "props-v2", "passing_yards": "props-v1"}  # fmt: skip
-    assert replaced == {"receiving_yards": "receiving_yards", "receptions": "receptions"}
+    # The version each one used before keeps being logged in the background.
+    assert old_versions == {"receiving_yards": "props-v2", "receptions": "props-v1"}
+    assert replaced["receiving_yards"] == newer[0]["models"]["receiving_yards"]
+    assert replaced["receptions"] == "receptions"
+    assert shown["receptions"] == newer[0]["models"]["receptions"]
+    assert shown["receiving_yards"] == newer[1]["models"]["receiving_yards"]
     assert shown["rushing_yards"] == "rushing_yards" and shown["passing_yards"] == "passing_yards"
 
 
 def test_a_problem_with_the_old_version_only_warns(monkeypatch):
     warnings = []
     monkeypatch.setattr(predict_props, "show_warning", warnings.append)
-    predict_props.save_old_version(None, {"receptions": {}}, {}, {}, UPCOMING, "v1", "abc", NOW, True)
+    predict_props.save_old_version(None, {"receptions": {}}, {}, {}, UPCOMING, {"receptions": "v1"}, "abc", NOW, True)
     assert "weren't logged" in warnings[0]
 
 

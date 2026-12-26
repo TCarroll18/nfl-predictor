@@ -170,6 +170,12 @@ learn and to show employers, so I need to be able to explain every part of it.
 - Stage 14 passed for receiving yards and catches and is closed. That version is frozen in
   `outputs/stage14_models.json`. Rushing and passing yards keep the stage 10 version. The replaced
   version is still logged in the background, in `predictions/props_old_log.csv`, and never shown.
+- Stage 16 tested whether a receiver is in his first two seasons, by `outputs/stage16_definitions.md`.
+  It passed for receiving yards, which use `outputs/stage16_models.json` (`props-v3`), and failed for
+  catches, which keep the stage 14 version. It is closed. `props_old_log.csv` logs the version each stat
+  used before: `props-v2` for receiving yards and `props-v1` for catches.
+- The "Rising young receiver" tag marks a WR or TE in his first two seasons whose last-3 targets are 1.5
+  or more above his last-8 average. It is information only, and never changes a projection or a ranking.
 - Quick picks, the first page, ranks numbers we already log. Its rules are fixed in
   `outputs/quick_picks_rules.md`, set before the first list and never changed because of results.
   It always says that bigger gaps haven't been right more often in our testing, and its
@@ -202,3 +208,4 @@ learn and to show employers, so I need to be able to explain every part of it.
 11. Player-value injuries, as a challenger to the chosen model (failed and closed)
 12. A total that accounts for forecast wind, forecast rain and QB changes
 14. Better player volume: less pulling to average, recent trends and quality of chances (there is no 13)
+16. Player experience, for receivers in their first two seasons

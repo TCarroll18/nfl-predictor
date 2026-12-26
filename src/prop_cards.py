@@ -72,6 +72,7 @@ STYLE = """<style>
 .prop .who > strong::before { content: "▸ "; color: light-dark(#1f5fbf, #8dbbff); }
 .prop[open] .who > strong::before { content: "▾ "; }
 .prop .role { display: inline-block; margin-left: 5px; font-weight: 600; }
+.prop .rising { display: block; color: light-dark(#1f5fbf, #8dbbff); font-size: 14px; font-weight: 600; }
 .prop .inside { padding: 0 0 12px 16px; }
 .prop .inside td { text-align: left; }
 .prop .inside td:last-child { text-align: right; }
@@ -106,6 +107,7 @@ class Prop:
     reasons: dict | None = None  # what drives it, or None if not saved
     label: str = ""  # such as "Strong plus"
     wind_mph: int = 0
+    is_rising: bool = False  # a young receiver with a jump in targets. Information only
 
     @property
     def gap(self):
@@ -189,6 +191,7 @@ def list_props(log, season, week, market, teams, lines, details=None, cutoffs=No
                 row["last8_average"], line, books, row["group"] == EXPANDED,
                 make_note(row, nick, label), saved, row["game_id"], nick, reasons, label,
                 0 if pd.isna(row["wind_knots"]) else round(row["wind_knots"] * MPH_PER_KNOT),
+                bool(reasons and reasons.get("rising")),
             )
         )  # fmt: skip
     return result
@@ -322,11 +325,12 @@ def draw_prop(prop, where="", is_open=False):
         books = f"{prop.books} book{'' if prop.books == 1 else 's'}"
         source = f"Line: {line}, at {books}. Saved {prop.line_saved}."
     role = '<span class="role">Expanded role</span>' if prop.is_expanded else ""
+    rising = '<span class="rising">Rising young receiver</span>' if prop.is_rising else ""
     where = f'<span class="where">{where}</span>' if where else ""
     badge = draw_badge(prop) if prop.reasons else ""
     return (
         f'<details class="prop"{" open" if is_open else ""}><summary><span class="who"><strong>{escape(prop.player)}</strong> '
-        f"<small>{escape(prop.team)} {escape(prop.position)}{role}</small>{where}{badge}</span>"
+        f"<small>{escape(prop.team)} {escape(prop.position)}{role}</small>{rising}{where}{badge}</span>"
         f'<strong class="number">{show_number(prop.projection, prop.market)}</strong>'
         f'<span class="number">{show_number(prop.last8, prop.market)}</span>'
         f'<span class="number">{line}</span></summary>'
