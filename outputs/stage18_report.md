@@ -1,6 +1,6 @@
 # Stage 18 results: missing players in the total
 
-**Result: failed.** The current total (stage 12, `total-v2`) stays, and stage 18 is closed.
+**Result: failed. The owner chose to use it anyway** (see the end). No other setting is tried.
 
 Tested once, on 2018-2022 only, on December 26, 2026. The rules were committed first, in 73fa1da:
 [stage18_definitions.md](stage18_definitions.md). 2023-2026 wasn't loaded.
@@ -42,5 +42,16 @@ So the idea was partly suggested by the seasons it was tested on, and it still d
 
 - 2018 had only two seasons to learn from, because older rosters don't show reserve lists.
 - Failing doesn't show that injuries never matter to totals. The gain was too small to tell from luck.
+
+## Owner's decision, December 26, 2026
+
+- **Use the injury-adjusted total live, even though it failed its rule.** The gain was 0.06 points a game,
+  with a 95% range of -0.01 to +0.12, and it was better in 4 of 5 seasons. The rule and the result haven't
+  changed. It becomes `total-v3`, with the weights above, in [stage18_total.json](stage18_total.json).
+- The decision was made after seeing this result and this week's before-and-after totals. No week 16
+  game with the new total had been played.
+- **The previous total is still logged** in the background, and the Track record page compares the two.
+- **The way back, set before any live result:** after its first 100 finished live games, by kickoff, if the
+  injury version has the higher average miss on those games, we switch back to the previous total.
 
 To repeat: `python -m scripts.compare_stage18`.

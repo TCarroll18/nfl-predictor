@@ -1,0 +1,18 @@
+{
+ "version": "total-v3",
+ "passed_its_rule": false,
+ "used_because": "Owner's decision on December 26, 2026, after it failed its rule",
+ "in_use": true,
+ "trained_on": "2016-2022",
+ "likely_range": 17.2991,
+ "adjustment": {
+  "missing_offense": {
+   "points": -0.8564643412444894,
+   "average": 2.6653523919757514
+  },
+  "missing_defense": {
+   "points": 1.0023816366935927,
+   "average": 2.7046494043133587
+  }
+ }
+}

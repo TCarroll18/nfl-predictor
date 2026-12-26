@@ -15,17 +15,22 @@ from src.live_totals import (
     NOT_OUT,
     SNOW,
     add_weather,
+    compare_with_previous,
     describe_moves,
+    make_injury_rows,
     make_total_rows,
+    shown_totals,
     started_on,
     totals_that_count,
     use_totals,
 )
 from src.picks import picks_for_week
+from src.record_cards import draw_total_comparison
 from tests.test_picks import NOW, TEAMS, make_row
 from views import common
 
 FROZEN = json.loads(Path("outputs/stage12_total.json").read_text())
+INJURIES = json.loads(Path("outputs/stage18_total.json").read_text())
 KICKOFF = "2026-12-27T18:00:00Z"
 FIRST, SECOND = "2026-12-23T19:00:00Z", "2026-12-24T19:00:00Z"
 
@@ -174,3 +179,82 @@ def test_totals_are_logged_after_the_picks_and_forecasts():
              "Save rain forecasts", "Log totals"]  # fmt: skip
     assert [name for name in names if name in order] == order
     assert "!cancelled()" in steps[names.index("Log totals")]["if"]
+
+
+# --- Stage 18: missing players ---
+
+
+def injury_rows(totals, log=None, offense=2.665, defense=5.7, now=NOW):
+    table = pd.DataFrame([{"game_id": "g1", "missing_offense": offense, "missing_defense": defense}])
+    return make_injury_rows(table, totals_that_count(totals), INJURIES, log, "abc", now)
+
+
+def test_missing_defenders_raise_the_total_and_missing_offense_lowers_it():
+    before = total_rows({}, {})
+    row = injury_rows(before).iloc[0]
+    assert row["defense_points"] == pytest.approx(3.0, abs=0.01)
+    assert row["offense_points"] == pytest.approx(0, abs=0.01)
+    assert row["previous_total"] == before["total"].iloc[0] and row["stage8_total"] == 44
+    assert row["total"] == pytest.approx(row["previous_total"] + 3.0, abs=0.01)
+    assert (row["version"], row["previous_version"]) == ("total-v3", "total-v2")
+    assert injury_rows(before, offense=6, defense=2.705).iloc[0]["offense_points"] < -2
+
+
+def test_injury_rows_only_log_changes_and_never_after_kickoff():
+    before = total_rows({}, {})
+    log = injury_rows(before)
+    assert injury_rows(before, log).empty
+    assert len(injury_rows(before, log, defense=3.0)) == 1
+    assert injury_rows(before, now=pd.Timestamp(KICKOFF)).empty
+
+
+def test_the_injury_total_is_the_one_shown_and_only_the_total_changes():
+    before = total_rows({}, {})
+    old, new = show_card(before), show_card(shown_totals(before, injury_rows(before)))
+    assert "Missing defenders: +3 points" in new and "Missing defenders" not in old
+    assert "Total: <strong>44</strong>" not in new and "Total: <strong>47</strong>" in new
+    for same in ["Bees −5", "70%"]:
+        assert same in old and same in new
+    assert shown_totals(before, None) is before
+
+
+def test_games_from_before_it_took_over_keep_the_total_they_showed():
+    before = pd.concat([total_rows({}, {}), total_rows({}, {}).assign(game_id="old")])
+    shown = totals_that_count(shown_totals(before, injury_rows(before)))
+    assert (shown["g1"]["version"], shown["old"]["version"]) == ("total-v3", "total-v2")
+    assert describe_moves(shown["old"]) == ""  # its injury columns are blank
+
+
+@pytest.mark.parametrize(
+    "offense, defense, text",
+    [
+        (0.2, 2.9, "Missing defenders: +3 points"),
+        (-2.1, 0.0, "Missing offensive players: −2 points"),
+        (1.6, 1.4, "Healthier offenses than usual and missing defenders: +3 points"),
+        (0.6, 0.3, ""),
+        (-1.5, 1.4, ""),  # they cancel out
+    ],
+)
+def test_the_injury_line(offense, defense, text):
+    assert describe_moves(details(offense_points=offense, defense_points=defense)) == text
+
+
+def many_games(count, ours, previous):
+    games = [f"g{number:03}" for number in range(count)]
+    log = pd.DataFrame(
+        {"game_id": games, "logged_at_utc": FIRST, "kickoff_utc": KICKOFF, "total": ours,
+         "previous_total": previous}
+    )  # fmt: skip
+    return log, {game: (20, 20) for game in games}
+
+
+def test_it_switches_back_only_after_100_games_with_a_higher_miss():
+    assert compare_with_previous(None, {})["games"] == 0
+    assert not compare_with_previous(*many_games(99, 50, 44))["switch_back"]
+    worse = compare_with_previous(*many_games(100, 50, 44))
+    assert worse["switch_back"] and (worse["injury"], worse["previous"]) == (10, 4)
+    assert not compare_with_previous(*many_games(100, 42, 44))["switch_back"]
+    assert compare_with_previous(*many_games(130, 50, 44))["games"] == 100
+    assert "switching back" in draw_total_comparison(worse)
+    few = draw_total_comparison(compare_with_previous(*many_games(3, 50, 44)))
+    assert "Too early to judge: 3 of 100 games" in few and "failed our own test" in few

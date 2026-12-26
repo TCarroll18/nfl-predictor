@@ -153,7 +153,7 @@ learn and to show employers, so I need to be able to explain every part of it.
   rainy or windy games. Show one total, never two. The winner and spread never change because
   of it, and the player projections keep using the stage 8 total.
 - The Track record page keeps one live total record, with the date any new total took over.
-- Stage 12's total passed on 2018–2022 and is frozen in `outputs/stage12_total.json`. The Track
+- Stage 12's total passed on 2018–2022 and is frozen in `outputs/stage12_total.json`. Stage 18 now adds to it. The Track
   record page counts the last total logged before kickoff, with the line saved with it.
 - A card says what moved the total in one short line: weather when it lowers the total by a
   point or more, and a QB change of a point or more only when a team has a new starter.
@@ -170,6 +170,19 @@ learn and to show employers, so I need to be able to explain every part of it.
 - Stage 14 passed for receiving yards and catches and is closed. That version is frozen in
   `outputs/stage14_models.json`. Rushing and passing yards keep the stage 10 version. The replaced
   version is still logged in the background, in `predictions/props_old_log.csv`, and never shown.
+- Stage 18 tested counting missing players in the total, by `outputs/stage18_definitions.md`. **It failed
+  its rule** on 2018–2022: a gain of 0.06 points, a 95% range of −0.01 to +0.12, 4 of 5 seasons, and 0 of
+  20 other draws above zero. The owner chose to use it anyway on December 26, 2026 (`total-v3`, frozen in
+  `outputs/stage18_total.json`). Always describe it that way, never as passed. It isn't a precedent, and
+  no other setting is tried.
+- The stage 18 total is the only total shown, and the score uses it. It is logged in
+  `predictions/total_injury_log.csv`. The stage 12 total (`total-v2`) is still logged in the background, in
+  `predictions/total_log.csv`, and the Track record page compares the two.
+- After the stage 18 total's first 100 finished live games, by kickoff, if its average miss is higher than
+  the stage 12 total's on the same games, switch back by setting `in_use` to false in
+  `outputs/stage18_total.json`. Games that already showed the stage 18 total keep it in the record.
+- A card says when injuries on both teams together move the total by a point or more, such as "Missing
+  defenders: +3 points".
 - Stage 16 tested whether a receiver is in his first two seasons, by `outputs/stage16_definitions.md`.
   It passed for receiving yards (`props-v3`) and failed for catches. It is closed.
 - Stage 17 tested a Role Score for receivers, then a factor for teams out of the race, by
@@ -215,3 +228,4 @@ learn and to show employers, so I need to be able to explain every part of it.
 14. Better player volume: less pulling to average, recent trends and quality of chances (there is no 13)
 16. Player experience, for receivers in their first two seasons
 17. Role Score: a receiver's expected targets from his recent snaps, targets and yards
+18. Missing players in the total (failed its rule, used by the owner's decision)

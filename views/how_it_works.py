@@ -179,6 +179,7 @@ else:
 margin_inside = tested["margin"]["likely_range"]["share_inside"]
 total_inside = tested["total"]["likely_range"]["share_inside"]
 newer = read_json("outputs/stage12_results.json")["versions"]["together"]["all_games"]
+injuries = read_json("outputs/stage18_results.json")["versions"]["together"]["all_games"]
 st.html(
     draw_panel(
         "<p>The margin comes from the win chance, so it always favors the pick. The total "
@@ -198,14 +199,26 @@ st.html(
         "<p>The likely ranges are meant to hold 8 games in 10. In the test they held "
         f"{margin_inside:.0%} of margins and {total_inside:.0%} of totals.</p>"
         "<p><strong>Weather and quarterback changes.</strong> The table above tested our earlier "
-        "total. The one we show now adds three things to it: forecast wind above 10 mph, the "
+        "total. The next one added three things to it: forecast wind above 10 mph, the "
         "forecast chance of rain, and how each starting quarterback compares with his team’s recent "
         f"ones. On 2018 to 2022 it cut the average miss from {newer['stage_8_miss']:.2f} to "
         f"{newer['new_miss']:.2f} points and was better in {newer['seasons_won']} of 5 seasons. The "
         "market’s was 10.60. It hasn’t been tested on 2023 to 2026. Forecasts come out about a day "
         "and a half before kickoff, and until then it assumes average weather. Snow and cold aren’t "
         "counted, because there were too few games to learn from. The winner and spread don’t use "
-        "weather.</p>",
+        "weather.</p>"
+        "<p><strong>Missing players: failed our test, used anyway.</strong> We tested counting players "
+        "who are newly missing from either team’s offense or defense, each by his usual share of the "
+        f"snaps. On 2018 to 2022 the average miss fell by only {injuries['gain']:.2f} points a game (95% "
+        f"range −{abs(injuries['low']):.2f} to +{injuries['high']:.2f}), and it was better in "
+        f"{injuries['seasons_won']} of 5 seasons. The range includes zero, so the gain could be luck, and "
+        "our rule said not to use it. The site’s owner chose to use it anyway on December 26, 2026. The "
+        "rule and the result haven’t changed. We still log the previous total, and the Track record page "
+        "compares the two. If the injury version has the higher average miss after 100 live games, we "
+        "switch back. The winner and spread don’t use it.</p>"
+        "<p>A game’s total moves up when more defenders than usual are newly missing, or fewer offensive "
+        "players, and down for the opposite. An absence counts less with each game he misses, because "
+        "his team’s results already show it.</p>",
     )
 )
 

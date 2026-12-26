@@ -13,7 +13,7 @@ import pandas as pd
 from src.lines import GAPS, find_gap, find_result, name_side
 from src.live import format_utc
 from src.live_props import ACTIVE, EXPANDED, last_rows
-from src.live_totals import INDOORS
+from src.live_totals import INDOORS, injury_points, name_injuries
 from src.picks import picks_for_week, size_effects, to_half
 from src.prop_cards import most_common_lines
 from src.prop_reasons import reasons_for
@@ -136,6 +136,9 @@ def total_reason(saved, is_over, gap):
         (passers, f"This week’s quarterbacks {'add' if passers > 0 else 'take'} {about(passers)}"
                   f"{'' if passers > 0 else ' off'}"),
     ]  # fmt: skip
+    for name, points in name_injuries(*injury_points(saved)):
+        text = f"{name[0].upper()}{name[1:]} {'add' if points > 0 else 'take'} {about(points)}"
+        moves.append((points, text if points > 0 else f"{text} off"))
     return biggest(moves, is_over, max(0.5, gap / 3)) or "From both teams’ scoring and efficiency"
 
 
