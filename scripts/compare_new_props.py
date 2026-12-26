@@ -178,7 +178,7 @@ def check_stat(tables, stat):
         "beat_by_quarter": [float(v) for v in (actual > main["projection"]).groupby(quarter).mean()],
         "settings_used": settings, "final_settings": vars(final),
     }  # fmt: skip
-    if market is QB_RUSHING:
+    if market == QB_RUSHING:
         starts = main["last8_starts"].notna()
         gain = (main["last8_starts"] - actual).abs()[starts] - miss[starts]
         low, high = bootstrap_games(gain, main["game_id"][starts])

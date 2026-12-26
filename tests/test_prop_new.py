@@ -128,3 +128,14 @@ def test_running_backs_need_two_targets_and_receivers_never_count():
     for stat in STATS[:2]:
         assert main_group(rows, stat.market).tolist() == [True, False, False, False]
     assert describe_starts(pd.DataFrame(columns=["player_id", "kickoff", *RUNS.columns]), 0.2).empty
+
+
+def test_the_qb_method_is_still_used_after_a_stat_is_sent_to_another_process():
+    import pickle
+
+    from src.prop_new import fit_stat, project_stat
+
+    stat, rows = pickle.loads(pickle.dumps(STATS[2])), make_rows()
+    model = fit_stat(rows, stat, Settings(0.2, 4))
+    assert set(model["parts"]) == set(PARTS)
+    assert "kneel_yards" in project_stat(rows, stat, model)

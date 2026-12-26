@@ -230,16 +230,16 @@ def project_qb(rows, model):
 
 def settings_for(stat):
     """Most cautious first, because a tie goes to the earlier one."""
-    if stat.market is QB_RUSHING:
+    if stat.market == QB_RUSHING:
         return [Settings(w, pull) for pull, w in product(QB_RUSHING.pulls, SHARE_WEIGHTS)]
     return list_settings(stat.market)
 
 
 def fit_stat(rows, stat, settings):
-    if stat.market is QB_RUSHING:
+    if stat.market == QB_RUSHING:
         return fit_qb(rows, stat.market, settings)
     return fit_market(rows, stat.market, settings, extra=BACK_INPUTS)
 
 
 def project_stat(rows, stat, model):
-    return project_qb(rows, model) if stat.market is QB_RUSHING else project(rows, stat.market, model)
+    return project_qb(rows, model) if stat.market == QB_RUSHING else project(rows, stat.market, model)
