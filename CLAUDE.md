@@ -206,7 +206,9 @@ learn and to show employers, so I need to be able to explain every part of it.
 - They have their own files: `predictions/props_new_log.csv`, `props_new_details.json` and
   `prop_new_results.json`. They never change the first four stats. A QB shown as "QB unconfirmed" gets no
   rushing projection.
-- They are graded for games from December 27, 2026 on, Eastern time, by the same rules, and count in the
+- They are graded for games from December 26, 2026 on, Eastern time. That date was set before that night's
+  8:00 PM kickoff. Bengals at Colts, earlier that day, never counts, because its projections were never logged.
+  They are graded by the same rules, and count in the
   Player props box, which says when they joined. Their gaps are Medium from 0.3 to 0.6 for RB receptions,
   3 to 6 for RB receiving yards and 2 to 4 for QB rushing yards. Both ends are included.
 - They stay out of Quick picks until they have 100 graded results. Adding them then needs approval.
