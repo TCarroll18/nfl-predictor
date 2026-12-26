@@ -60,14 +60,15 @@ def find_first_out(name, out_last_game, earlier, logged_at):
 
 def list_missing(
     team, finished, snaps, statuses, reports, people, window,
-    last_statuses=None, earlier=(), logged_at=None,
+    last_statuses=None, earlier=(), logged_at=None, by_hand=None,
 ):  # fmt: skip
     """Return the players who are out or in doubt, biggest role first.
 
     It lists anyone who averaged a third of the snaps in the recent games he played.
     `counted` is how much the model counts him as missing, from 0 to 1. The model
     only counts regulars, who averaged at least half. `last_statuses` holds the
-    statuses for the team's last game.
+    statuses for the team's last game. `by_hand` maps players to the (status, reason) someone
+    set. They are always listed, even if active.
     """
     played = finished[(finished["home_team"] == team) | (finished["away_team"] == team)]
     recent = played.tail(window)
@@ -76,7 +77,8 @@ def list_missing(
     for player, rows in mine.groupby("player_id"):
         usual = rows["share"].mean()
         out = statuses.get(player, 0)
-        if out == 0 or usual < LISTED_SHARE:
+        set_status = (by_hand or {}).get(player)
+        if not set_status and (out == 0 or usual < LISTED_SHARE):
             continue
         last = recent[recent["game_id"].isin(rows["game_id"])].iloc[-1]
         report = reports.get(player)
@@ -89,13 +91,15 @@ def list_missing(
             {
                 "name": name,
                 "position": position,
-                "status": report if report in REPORT_WEIGHTS else "On a reserve list",
+                "status": set_status[0] if set_status
+                else report if report in REPORT_WEIGHTS else "On a reserve list",
                 "usual_share": round(float(usual), 3),
                 "counted": out if usual >= REGULAR_SHARE else 0.0,
                 "first_out_at_utc": first_out,
                 "last_season": int(last["season"]),
                 "last_week": int(last["week"]),
             }
+            | ({"set_by_hand": set_status[1]} if set_status else {})
         )
     return sorted(players, key=lambda player: -player["usual_share"])
 
@@ -111,14 +115,14 @@ def statuses_last_game(team, finished, statuses):
 
 def build_details(
     predicted, logged, finished, snaps, statuses, injuries, roster, settings,
-    updated=None, earlier=None,
+    updated=None, by_hand=None, earlier=None,
 ):  # fmt: skip
     """Return {game: its reasons and missing players}, and the games left out.
 
     `predicted` has the model's inputs, and `logged` the rows from the log. A game
     is left out if its inputs don't give exactly the number that was logged.
-    `updated` says when nflverse last updated the injury and roster files, and
-    `earlier` is what this returned for the last update.
+    `updated` says when nflverse last updated the injury and roster files, `by_hand` maps
+    teams to the statuses set by hand, and `earlier` is what this returned for the last update.
     """
     predicted = predicted.set_index("game_id", drop=False)
     people = {
@@ -144,6 +148,7 @@ def build_details(
                     people, settings["challenger"]["window"],
                     last_statuses=statuses_last_game(team, finished, statuses),
                     earlier=before.get(team, []), logged_at=row["logged_at_utc"],
+                    by_hand=(by_hand or {}).get(team),
                 )  # fmt: skip
                 for team in [game["away_team"], game["home_team"]]
             },

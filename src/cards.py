@@ -231,7 +231,7 @@ def draw_caution(pick, extra):
             )
     if not pick.final_injuries:
         lines.append("Final injury reports weren’t out for both teams when this was logged.")
-    if has_total and (pick.away.missing or pick.home.missing):
+    if has_total and not pick.forecast.counts_injuries and (pick.away.missing or pick.home.missing):
         lines.append("Our total doesn’t account for missing players.")
     if not lines:
         return ""

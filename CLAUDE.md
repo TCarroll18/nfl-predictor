@@ -59,6 +59,10 @@ learn and to show employers, so I need to be able to explain every part of it.
 - An invalid correction is ignored and its team shown as "QB unconfirmed". The other
   picks are logged, and the run shows as failed. A corrected QB who is Out, Doubtful
   or on reserve is replaced by the next available QB, shown as "QB unconfirmed".
+- `player_status_overrides.csv` sets a player's status by hand, for news the injury file doesn't have yet.
+  Status is only Out or Active, for that week only, and QBs aren't allowed: they go in `qb_overrides.csv`. It
+  feeds everything that uses injuries, and those players show "Set by hand". A bad row is ignored with a
+  warning and never blocks or fails the update. It never changes a game that has started.
 - Never log a prediction after kickoff, or edit or delete a logged one.
 - Never label anything as a bet or recommend one.
 - Cards show "Our side" of the market's spread and total, such as "Eagles +6.5". It is always the

@@ -59,6 +59,7 @@ from src.live_scores import (
     predict_live_totals,
 )
 from src.overrides import OVERRIDES, apply_corrections, check_rows, read_rows
+from src.player_overrides import load_set_by_hand, set_statuses
 from src.players import FIRST_PLAYER_SEASON, combine_statuses, load_snaps
 from src.qb import FIRST_HISTORY_SEASON
 
@@ -405,6 +406,11 @@ def run(dry_run, auto=False):
     statuses = combine_statuses(
         pd.concat(older_rosters + [roster]), injuries, pd.concat([finished, upcoming])
     )
+    by_hand, warnings = load_set_by_hand(season, week, upcoming, week_teams, week_roster)
+    for warning in warnings:
+        show_warning(warning)
+    print(f"Player statuses set by hand: {sum(len(p) for p in by_hand.values())}")
+    statuses = set_statuses(statuses, by_hand, season, week)
     predictions = predict(finished, upcoming, plays, snaps, statuses, settings)
 
     shown = predictions[["away_team", "home_team"]].assign(
@@ -417,7 +423,7 @@ def run(dry_run, auto=False):
     )
     print(f"\nHome win probabilities, week {week}:")
     print(shown.to_string(index=False))
-    reason_data = (finished, snaps, statuses, injuries, roster, settings, sources)
+    reason_data = (finished, snaps, statuses, injuries, roster, settings, sources, by_hand)
     if dry_run:
         rows = predictions.assign(logged_at_utc=format_utc(utc_now()))
         try:
@@ -462,6 +468,14 @@ def show_on_github(message):
     if os.environ.get("GITHUB_ACTIONS"):
         text = message.replace("%", "%25").replace("\n", "%0A")
         print(f"::error::{text}")
+
+
+def show_warning(message):
+    """Print a warning. On GitHub Actions, it also shows on the run's page. The run goes on."""
+    print(f"WARNING: {message}")
+    if os.environ.get("GITHUB_ACTIONS"):
+        text = message.replace("%", "%25").replace("\n", "%0A")
+        print(f"::warning::{text}")
 
 
 def show_notice(message):
