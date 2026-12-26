@@ -22,6 +22,7 @@ from src.live import (
     standard_team_codes,
     use_play_by_play_starters,
 )
+from src.player_overrides import load_set_by_hand, set_statuses
 from src.players import FIRST_PLAYER_SEASON, combine_statuses, load_snaps
 from src.qb import FIRST_HISTORY_SEASON
 
@@ -65,10 +66,15 @@ def main():
     statuses = combine_statuses(
         pd.concat(rosters), injuries, pd.concat([finished, upcoming])
     )
+    week = int(log["week"].iloc[0])
+    week_roster = standard_team_codes(roster)
+    week_roster = week_roster[week_roster["week"] == week]
+    by_hand, _ = load_set_by_hand(season, week, upcoming, set(week_roster["team"]), week_roster)
+    statuses = set_statuses(statuses, by_hand, season, week)
     predicted = predict(finished, upcoming, plays, snaps, statuses, settings)
     details, left_out = build_details(
         predicted, log, finished, snaps, statuses, injuries, roster, settings,
-        sources, earlier=read_details(),
+        sources, by_hand, earlier=read_details(),
     )  # fmt: skip
     save_details(details)
     print(f"Saved the reasons for {len(details)} of {len(log)} predictions.")

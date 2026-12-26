@@ -60,6 +60,7 @@ from src.live_props import (
 )
 from src.live_scores import SCORE_LOG, scores_that_count
 from src.live_signals import latest_winds, pick_games
+from src.player_overrides import load_set_by_hand, set_statuses
 from src.players import combine_statuses
 from src.prop_reasons import DETAILS, add_games, explain_players, ordinary_values
 from src.prop_role import add_role_scores, combine_roles, load_injured, load_rosters
@@ -85,7 +86,12 @@ def load_players_and_stats(season):
 
 
 def load_statuses(season, week, upcoming, now):
-    """Return who is out this week, from rosters and the injury report."""
+    """Return who is out this week, from rosters, the injury report and the hand-set file."""
+    return load_statuses_and_hand(season, week, upcoming, now)[0]
+
+
+def load_statuses_and_hand(season, week, upcoming, now):
+    """Return (who is out this week, {team: the players set by hand})."""
     injuries = nfl.load_injuries([season])
     check_age("injury", updated_at(injuries), now)
     injuries = standard_team_codes(injuries.to_pandas())
@@ -96,7 +102,10 @@ def load_statuses(season, week, upcoming, now):
     roster = standard_team_codes(roster.to_pandas())
     roster = roster[roster["week"] == week]
     check_rosters_are_out(upcoming, upcoming, roster, now)
-    return combine_statuses(roster, injuries[injuries["week"] == week], upcoming)
+    statuses = combine_statuses(roster, injuries[injuries["week"] == week], upcoming)
+    # The picks already warned about any mistakes in this file.
+    by_hand, _ = load_set_by_hand(season, week, upcoming, set(roster["team"]), roster)
+    return set_statuses(statuses, by_hand, season, week), by_hand
 
 
 def find_injured_lately(season):
@@ -199,11 +208,12 @@ def run(dry_run):
     check_age("depth chart", updated_at(depth), now)
     forecasts = read(FORECAST_LOG)
     all_models = [*models["with_lines"].values(), *models["without_lines"].values()]
+    statuses, by_hand = load_statuses_and_hand(season, week, upcoming, now)
     tables = build_live_tables(
         finished,
         upcoming,
         player_games,
-        statuses=load_statuses(season, week, upcoming, now),
+        statuses=statuses,
         charts=pick_dated_charts(depth.to_pandas(), this_season),
         qbs={
             (game["game_id"], game[f"{side}_team"]): game[f"{side}_qb_id"]
@@ -228,6 +238,8 @@ def run(dry_run):
         roles[roles["game_id"].isin(finished["game_id"])],
         json.loads(STAGE17.read_text())["role_score"],
     )
+    hand_set = {player for players in by_hand.values() for player in players}
+    tables = {w: t.assign(set_by_hand=t["player_id"].isin(hand_set)) for w, t in tables.items()}
     shown, versions, replaced, old_versions = pick_versions(models, newer)
     usual = usual_rates(player_games, finished, season)
     projected = project_players(tables, shown, usual)
