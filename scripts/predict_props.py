@@ -18,7 +18,8 @@ import pandas as pd
 from nflreadpy.config import update_config
 
 from scripts.compare_prop_totals import FROZEN as POINTS
-from scripts.freeze_prop_volume import FROZEN as NEW_MODELS
+from scripts.freeze_prop_experience import FROZEN as STAGE16
+from scripts.freeze_prop_volume import FROZEN as STAGE14
 from scripts.freeze_props import FROZEN as MODELS
 from scripts.log_signals import read, save
 from scripts.predict_live import (
@@ -60,7 +61,7 @@ from src.live_scores import SCORE_LOG, scores_that_count
 from src.live_signals import latest_winds, pick_games
 from src.players import combine_statuses
 from src.prop_reasons import DETAILS, add_games, explain_players, ordinary_values
-from src.prop_volume import find_snap_shares, latest_records
+from src.prop_volume import find_snap_shares, find_young, latest_records
 from src.props import (
     FIRST_HISTORY_SEASON,
     FIRST_SNAP_SEASON,
@@ -71,6 +72,7 @@ from src.props import (
 
 
 PROPS_RUN = Path("predictions/props_run.json")
+NEWER = [STAGE14, STAGE16]  # each one replaces what came before it, for the stats it has
 
 
 def load_players_and_stats(season):
@@ -115,17 +117,24 @@ def save_reasons(tables, models, player_games, finished, upcoming, dry_run):
 
 
 def pick_versions(models, newer):
-    """Return (the models in use, which version each market uses, the replaced models)."""
-    shown = models["with_lines"] | newer["models"]
-    versions = {m: newer["version"] if m in newer["models"] else models["version"] for m in shown}
-    return shown, versions, {m: models["with_lines"][m] for m in newer["models"]}
+    """Return the models in use, the version of each, and the same for what each one replaced.
+
+    `newer` lists the later frozen files, oldest first. Only the last replaced one is kept.
+    """
+    shown = dict(models["with_lines"])
+    versions = dict.fromkeys(shown, models["version"])
+    old_models, old_versions = {}, {}
+    for file in newer:
+        for market, model in file["models"].items():
+            old_models[market], old_versions[market] = shown[market], versions[market]
+            shown[market], versions[market] = model, file["version"]
+    return shown, versions, old_models, old_versions
 
 
-def save_old_version(tables, models, usual, names, upcoming, version, commit, now, dry_run):
-    """Keep logging what stage 14 replaced, in the background. A problem only shows a warning."""
+def save_old_version(tables, models, usual, names, upcoming, versions, commit, now, dry_run):
+    """Keep logging the version each stat used before. A problem only shows a warning."""
     try:
         projected = project_players(tables, models, usual)
-        versions = dict.fromkeys(models, version)
         rows = make_player_rows(projected, names, read(OLD_LOG), upcoming, versions, commit, now)
         save(OLD_LOG, rows, "Log the replaced player projections in the background", dry_run)
     except Exception as error:  # the projections in use are already logged
@@ -150,7 +159,7 @@ def run(dry_run):
     if not dry_run:
         check_code_is_committed()
     update_config(cache_mode="off")
-    newer = json.loads(NEW_MODELS.read_text())
+    newer = [json.loads(path.read_text()) for path in NEWER]
     models, points = json.loads(MODELS.read_text()), json.loads(POINTS.read_text())
     now = utc_now()
     games, updated = load_schedule()
@@ -194,8 +203,13 @@ def run(dry_run):
         weights=sorted({model["share_weight"] for model in all_models}),
     )
     records = latest_records(finished, player_games, find_snap_shares(snaps, players))
-    tables = {weight: table.join(records, on="player_id") for weight, table in tables.items()}
-    shown, versions, replaced = pick_versions(models, newer)
+    rookies = players.dropna(subset=["gsis_id"]).drop_duplicates("gsis_id")
+    rookies = rookies.set_index("gsis_id")["rookie_season"]
+    tables = {
+        weight: table.join(records, on="player_id").assign(young=find_young(table, rookies))
+        for weight, table in tables.items()
+    }
+    shown, versions, replaced, old_versions = pick_versions(models, newer)
     usual = usual_rates(player_games, finished, season)
     projected = project_players(tables, shown, usual)
     totals = project_totals(tables, models["without_lines"], points["points"], finished, upcoming)
@@ -220,7 +234,7 @@ def run(dry_run):
     save(TOTAL_LOG, total_rows, f"Log player-based totals for week {week}", dry_run)
     save_reasons(tables, shown, player_games, finished, upcoming, dry_run)
     save_old_version(
-        tables, replaced, usual, names, upcoming, models["version"], commit, now, dry_run
+        tables, replaced, usual, names, upcoming, old_versions, commit, now, dry_run
     )
     return problems
 

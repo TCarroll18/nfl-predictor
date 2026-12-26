@@ -16,7 +16,7 @@ from src.scores import RECENT_GAMES
 
 PROPS_LOG = Path("predictions/props_log.csv")
 TOTAL_LOG = Path("predictions/props_total_log.csv")
-OLD_LOG = Path("predictions/props_old_log.csv")  # the version stage 14 replaced, for comparison
+OLD_LOG = Path("predictions/props_old_log.csv")  # the version each stat used before, for comparison
 MAIN, EXPANDED = "main", "expanded role"
 ACTIVE, REMOVED = "active", "removed"
 CLEAR_EXTRA = 0.05  # worth a mention: 5% of the team's work, from missing teammates

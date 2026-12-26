@@ -227,6 +227,7 @@ volume = read_json("outputs/stage14_results.json")
 newest = {
     name: r["ideas"]["Recent trends"]["final"]["after"] for name, r in volume.items() if r["passed"]
 }
+experience = read_json("outputs/stage16_results.json")["receiving_yards"]
 matchups = read_json("outputs/stage10_matchups.json")
 kept = sum(len(result["kept"]) for result in matchups.values())
 tests = sum(len(result["ideas"]) for result in matchups.values())
@@ -264,6 +265,14 @@ st.html(
         "Stars still beat our number slightly more than half the time. Nothing helped rushing or passing "
         "yards enough, and the quality of chances helped no stat, so none of that is used. The table "
         "above shows the version before this change.</p>"
+        "<p><strong>Young receivers: 1 of 2 stats passed.</strong> We projected too little for "
+        "receivers in their first two seasons. Counting their experience passed for receiving yards, "
+        f"from {experience['final']['before']:.2f} to {experience['final']['after']:.2f} yards on "
+        f"average, and players in years 1 and 2 went from beating our number "
+        f"{experience['years_1_2']['before']['beat_us']:.1%} of the time to "
+        f"{experience['years_1_2']['after']['beat_us']:.1%}. It failed for catches, which don’t use "
+        "it. The pattern was found on the same seasons that tested it, so the real gain may be "
+        "smaller. The <strong>Rising young receiver</strong> tag is information only.</p>"
         "<p><strong>A game total built from the players</strong> missed by "
         f"{players_total['players']:.2f} points on average, against {players_total['stage8']:.2f} "
         "for our main total. It is logged, but not used.</p>"

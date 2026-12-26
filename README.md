@@ -116,8 +116,8 @@ it fails, the picks are still logged. It does three things:
   player drops out. The last row before kickoff counts. What drives each one (recent
   workload and efficiency, injuries, game script, opponent and wind) is saved after that, in
   `predictions/props_details.json`, for the matchup labels. The labels don't change a
-  projection or a pick. Receiving yards and catches use the stage 14 version, and the one it
-  replaced is still logged in `predictions/props_old_log.csv`, for comparison only.
+  projection or a pick. Receiving yards use the stage 16 version and catches the stage 14 one.
+  The version each used before is still logged in `predictions/props_old_log.csv`, for comparison only.
 - **Saves the quick picks** for the first page in `predictions/quick_picks_log.csv`: the most
   confident winners, and the biggest gaps from the market divided by each number's usual miss on
   2018–2022. The rules were set before the first list (`outputs/quick_picks_rules.md`). The public

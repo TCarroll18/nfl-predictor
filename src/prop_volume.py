@@ -14,6 +14,8 @@ from src.props import RATE_FADE, RATES, RECENT
 
 SHORT = 3  # games in a recent trend
 USUAL_LENGTH = 8  # a record this long counts half
+YOUNG_SEASONS = 2  # stage 16: his first two seasons
+TARGETS_JUMP = 1.5  # last 3 games over last 8, for the "Rising young receiver" tag
 CLOSE = 10  # yards from the goal line
 CHANCES = {"targets": "air", "attempts": "pass_air", "carries": "close_carries"}
 
@@ -111,10 +113,12 @@ class History:
         self.games = 0
         self.recent = {volume: deque(maxlen=RECENT) for volume in CHANCES}
         self.snaps = deque(maxlen=RECENT)
+        self.targets = deque(maxlen=RECENT)  # the count, for the tag. The model uses shares
         self.faded = dict.fromkeys(CHANCES.values(), 0.0)
 
     def describe(self):
         row = {"length": self.games / (self.games + USUAL_LENGTH), "snap_trend": trend(self.snaps)}
+        row["targets_jump"] = trend(self.targets)
         row["usual_attempts"] = np.mean(self.recent["attempts"]) if self.games else np.nan
         for volume, chance in CHANCES.items():
             row[f"steady_{volume}"] = steadiness(self.recent[volume])
@@ -129,6 +133,7 @@ class History:
         if not is_start:
             return
         self.games += 1
+        self.targets.append(row["targets"])
         for volume in CHANCES:  # a QB's passes are counted, everyone else's share is used
             value = row["attempts"] if volume == "attempts" else row[f"part_{volume}"]
             self.recent[volume].append(value)
@@ -159,8 +164,32 @@ def pull_inputs(rows, volume, averages):
 
 
 def add_frozen_inputs(rows, volume, averages):
-    """The inputs of the frozen version, which doesn't use any for QBs."""
-    return rows.assign(**pull_inputs(rows, volume, averages), own_trend=rows[f"trend_{volume}"])
+    """The inputs of the frozen versions, which don't use any for QBs."""
+    rows = rows.assign(**pull_inputs(rows, volume, averages), own_trend=rows[f"trend_{volume}"])
+    return add_experience(rows, volume) if "young" in rows else rows
+
+
+# --- Stage 16: experience ---------------------------------------------------
+
+
+def find_young(rows, rookie_seasons):
+    """1 for a player in his first two seasons. `rookie_seasons` maps each player to his first."""
+    seasons = rows["season"] - rows["player_id"].map(rookie_seasons)
+    return seasons.between(0, YOUNG_SEASONS - 1).astype(float)  # not known counts as no
+
+
+def add_experience(rows, volume):
+    """Let a recent trend count differently for young players. The model has both already."""
+    return rows.assign(young_x_trend=rows["young"] * rows[f"trend_{volume}"])
+
+
+EXPERIENCE_INPUTS = [("share", "young"), ("share", "young_x_trend")]
+
+
+def is_rising(rows):
+    """A young receiver whose last-3 targets are well above his last 8. Only a tag uses this."""
+    is_receiver = rows["position"].isin(["WR", "TE"])
+    return is_receiver & (rows["young"] == 1) & (rows["targets_jump"] >= TARGETS_JUMP)
 
 
 def add_inputs(rows, market, pull, is_training):

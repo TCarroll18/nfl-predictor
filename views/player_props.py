@@ -39,6 +39,9 @@ an average defense, in an even game with no wind and nobody out. Then it adds th
 at a time. No wind effect can mean calm, indoors or no forecast yet.</p>
 <p><strong>Expanded role</strong> means he usually does less, but is expected to start because
 someone ahead of him is out. Those projections are less certain.</p>
+<p><strong>Rising young receiver</strong> means he is in his first two seasons, and his last 3 games
+averaged at least 1.5 more targets than his last 8. It’s information only. It isn’t a pick, and it
+doesn’t change the order.</p>
 <p><strong>Lines</strong> are saved from about noon ET on the day of the game. Early afternoon games
 are saved the evening before, when a run happens, and again that morning. Before that they say
 None. Tap a player to see when his line was saved. It may have moved since.</p></details>"""

@@ -162,20 +162,33 @@ else:
 
 # --- Live player props ---
 
-def note_new_version():
-    """Say when stage 14's version took over, once it has been logged."""
-    since = replaced_on(read_csv(PROPS_LOG), read_json("outputs/stage14_models.json").get("version"))
-    if since is not None:
-        st.caption(
-            f"Since {since:%B} {since.day}, {since.year}, receiving yards and catches use a newer "
-            "version that looks at recent trends and how long and steady a player’s record is. The "
-            "gain in testing was small. Earlier games count with the projection we showed then."
-        )
+NEWER = {
+    "outputs/stage14_models.json": (
+        "receiving yards and catches use a newer version that looks at recent trends and how long "
+        "and steady a player’s record is"
+    ),
+    "outputs/stage16_models.json": (
+        "receiving yards also count whether a player is in his first two seasons"
+    ),
+}
+
+
+def note_new_versions():
+    """Say when each newer version took over, once it has been logged."""
+    log, notes = read_csv(PROPS_LOG), []
+    for name, what in NEWER.items():
+        since = replaced_on(log, read_json(name).get("version"))
+        if since is not None:
+            notes.append(f"Since {since:%B} {since.day}, {since.year}, {what}.")
+    if notes:
+        gains = "The gain in testing was small." if len(notes) == 1 else "Both gains in testing were small."
+        ending = "Earlier games count with the projection we showed then."
+        st.caption(" ".join([*notes, gains, ending]))
 
 
 st.subheader("Live: player props")
 try:
-    note_new_version()
+    note_new_versions()
     show_player_props()
 except Exception:  # whatever went wrong, the other results still show
     st.info("Player results aren’t available right now.")
