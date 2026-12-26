@@ -19,6 +19,7 @@ from nflreadpy.config import update_config
 
 from scripts.compare_prop_totals import FROZEN as POINTS
 from scripts.freeze_prop_experience import FROZEN as STAGE16
+from scripts.freeze_prop_role import FROZEN as STAGE17
 from scripts.freeze_prop_volume import FROZEN as STAGE14
 from scripts.freeze_props import FROZEN as MODELS
 from scripts.log_signals import read, save
@@ -61,6 +62,7 @@ from src.live_scores import SCORE_LOG, scores_that_count
 from src.live_signals import latest_winds, pick_games
 from src.players import combine_statuses
 from src.prop_reasons import DETAILS, add_games, explain_players, ordinary_values
+from src.prop_role import add_role_scores, combine_roles, load_injured, load_rosters
 from src.prop_volume import find_snap_shares, find_young, latest_records
 from src.props import (
     FIRST_HISTORY_SEASON,
@@ -72,7 +74,7 @@ from src.props import (
 
 
 PROPS_RUN = Path("predictions/props_run.json")
-NEWER = [STAGE14, STAGE16]  # each one replaces what came before it, for the stats it has
+NEWER = [STAGE14, STAGE16, STAGE17]  # each one replaces what came before it, for the stats it has
 
 
 def load_players_and_stats(season):
@@ -95,6 +97,16 @@ def load_statuses(season, week, upcoming, now):
     roster = roster[roster["week"] == week]
     check_rosters_are_out(upcoming, upcoming, roster, now)
     return combine_statuses(roster, injuries[injuries["week"] == week], upcoming)
+
+
+def find_injured_lately(season):
+    """Return who play-by-play names as injured. A problem only shows a warning."""
+    try:
+        seasons = [season - 1, season]
+        return load_injured(seasons, load_rosters(seasons))
+    except Exception as error:  # the score still works. It just counts those games as usual
+        show_warning(f"Players who left injured weren't found: {type(error).__name__}: {error}")
+        return set()
 
 
 def save_reasons(tables, models, player_games, finished, upcoming, dry_run):
@@ -209,6 +221,13 @@ def run(dry_run):
         weight: table.join(records, on="player_id").assign(young=find_young(table, rookies))
         for weight, table in tables.items()
     }
+    roles = combine_roles(player_games, stats, snaps, players, find_injured_lately(season))
+    tables = add_role_scores(
+        tables,
+        pd.concat([finished, upcoming], ignore_index=True),
+        roles[roles["game_id"].isin(finished["game_id"])],
+        json.loads(STAGE17.read_text())["role_score"],
+    )
     shown, versions, replaced, old_versions = pick_versions(models, newer)
     usual = usual_rates(player_games, finished, season)
     projected = project_players(tables, shown, usual)

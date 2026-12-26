@@ -170,6 +170,10 @@ NEWER = {
     "outputs/stage16_models.json": (
         "receiving yards also count whether a player is in his first two seasons"
     ),
+    "outputs/stage17_models.json": (
+        "receiving yards and catches also use a Role Score: the targets we expect from his recent "
+        "snaps, targets and yards"
+    ),
 }
 
 
@@ -181,7 +185,7 @@ def note_new_versions():
         if since is not None:
             notes.append(f"Since {since:%B} {since.day}, {since.year}, {what}.")
     if notes:
-        gains = "The gain in testing was small." if len(notes) == 1 else "Both gains in testing were small."
+        gains = "The gain in testing was small." if len(notes) == 1 else "The gains in testing were small."
         ending = "Earlier games count with the projection we showed then."
         st.caption(" ".join([*notes, gains, ending]))
 
