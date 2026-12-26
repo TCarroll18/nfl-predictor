@@ -20,6 +20,7 @@ from src.prop_models import (
     Market,
     Settings,
     apply_ridge,
+    expanded_group,
     fit_market,
     fit_ridge,
     list_settings,
@@ -243,3 +244,45 @@ def fit_stat(rows, stat, settings):
 
 def project_stat(rows, stat, model):
     return project_qb(rows, model) if stat.market == QB_RUSHING else project(rows, stat.market, model)
+
+
+# --- Upcoming games -------------------------------------------------------------
+
+
+def project_upcoming(tables, stats_models, games, upcoming, snap_shares, starts, unconfirmed):
+    """Return a projection for each player who qualifies in the upcoming games.
+
+    `tables` maps each share weight to stage 10's live rows. `unconfirmed` holds the (game, team)
+    pairs whose QB is in doubt: they get no QB projection.
+    """
+    kickoffs = dict(zip(games["game_id"], games["kickoff"]))
+    found = []
+    for stat in STATS:
+        model = stats_models.get(stat.name)
+        if model is None:
+            continue
+        rows, market = tables[model["share_weight"]], stat.market
+        rows = rows[rows["game_id"].isin(upcoming["game_id"]) & rows["position"].isin(market.positions)]
+        rows = rows.drop(columns=[c for c in SNAPS if c in rows]).reset_index(drop=True)
+        if market == QB_RUSHING:
+            doubtful = [key in unconfirmed for key in zip(rows["game_id"], rows["team"])]
+            rows = rows[~np.array(doubtful, dtype=bool)].reset_index(drop=True)
+            rows = add_qb_history(rows, games, starts, model["share_weight"])
+        else:
+            rows = add_snaps(rows, snap_shares, kickoffs)
+        is_main = main_group(rows, market)
+        keep = is_main | expanded_group(rows, market)
+        rows = rows.assign(group=np.where(is_main, "main", "expanded role"))[keep]
+        if rows.empty:
+            continue
+        rows = rows.join(project_stat(rows, stat, model))
+        found.append(
+            rows[["game_id", "team", "opponent", "player_id", "position", "group"]].assign(
+                market=stat.name,
+                projection=rows["projection"].round(1),
+                last8_average=rows[f"last8_{market.name}"].round(1),
+                last8_median=rows[f"last8_median_{market.name}"].round(1),
+                questionable=rows["questionable"] > 0,
+            )
+        )
+    return pd.concat(found, ignore_index=True) if found else pd.DataFrame()
