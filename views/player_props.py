@@ -17,10 +17,17 @@ from src.prop_cards import (
 )
 from src.prop_reasons import CUTOFFS, DETAILS
 from src.style import draw_panel
-from views.common import load_log, load_prop_lines, read_csv, read_json, show_last_updated
+from views.common import (
+    load_log,
+    load_prop_lines,
+    load_scores_or_warn,
+    read_csv,
+    read_json,
+    show_last_updated,
+)
 
 ALL_GAMES = "All games"
-VIEWS = {"all": "All players", "plus": "Plus matchups", "minus": "Minus matchups",
+VIEWS = {"all": "All players", "plus": "Easier matchups", "minus": "Tougher matchups",
          "gap": "Biggest gap from the line"}  # fmt: skip
 MOST_GAPS = 15
 HOW_TO_READ = """<details class="guide"><summary>How to read this</summary>
@@ -31,8 +38,9 @@ common sportsbook line, saved before kickoff.</p>
 tested on 2023 to 2026, so we don’t show a chance of going over yet. The Track record page grades
 them against real lines, from December 24, 2026 on.</p>
 <p><strong>The matchup label</strong> shows how much the opponent moves a projection, next to an
-average defense. On 2018 to 2022, the top 10% were Strong plus and the next 15% Plus. Minus works
-the same way. These effects are small: a rushing projection usually misses by about 27 yards. The
+average defense. It rates the opponent, not the line: a player can have an easier matchup and still
+be under his line. On 2018 to 2022, the top 10% were Much easier and the next 15% Easier. Tougher
+works the same way. These effects are small: a rushing projection usually misses by about 27 yards. The
 labels haven’t been tested on their own.</p>
 <p><strong>What drives it</strong> starts with his recent workload and efficiency against
 an average defense, in an even game with no wind and nobody out. Then it adds the real numbers one
@@ -75,7 +83,8 @@ game_column, week_column = st.columns([3, 1], vertical_alignment="bottom")
 season, week = week_column.selectbox(
     "Week", list_weeks(log), format_func=lambda choice: f"Week {choice[1]}, {choice[0]}"
 )
-picks = picks_for_week(load_log(), season, week, teams, {}, {}, pd.Timestamp.now(tz="UTC"))
+scores = load_scores_or_warn(season)
+picks = picks_for_week(load_log(), season, week, teams, {}, scores, pd.Timestamp.now(tz="UTC"))
 picks = {pick.game_id: pick for pick in sorted(picks, key=lambda pick: pick.kickoff)}
 games = [game for game in picks if game in set(log["game_id"])]
 chosen = game_column.selectbox(
@@ -92,6 +101,11 @@ market = st.segmented_control(
 
 view = st.segmented_control(
     "Matchups", list(VIEWS), default="all", format_func=VIEWS.get, required=True, wrap=True
+)
+
+st.caption(
+    "Matchup labels rate the opponent, not the line. A player can have an easier matchup and still "
+    "be under his line."
 )
 
 lines = load_prop_lines()
@@ -113,21 +127,43 @@ if search.strip():  # look through every game and every kind of projection
 
 props = list_props(log, season, week, market, teams, found, saved, cutoffs)
 shown = [game for game in games if game in props and chosen in (ALL_GAMES, game)]
-if view == "all":
-    for game in shown:
-        st.html(draw_panel(STYLE, draw_game(picks[game], props[game])))
-else:
-    chosen_props = filter_props({game: props[game] for game in shown}, view)
-    if view == "gap":
-        chosen_props = chosen_props[:MOST_GAPS]
-        st.write(
-            f"The {MOST_GAPS} projections furthest from the line, widest first. A wide gap "
-            "isn’t evidence that we’re right."
-        )
+EXPLAIN = {
+    "gap": f"The {MOST_GAPS} projections furthest from the line, widest first. A wide gap isn’t "
+    "evidence that we’re right.",
+    "matchup": "Biggest effect first, as a share of the projection. Much easier or tougher ones are included.",
+}
+if view != "all":
+    st.write(EXPLAIN["gap" if view == "gap" else "matchup"])
+
+
+def find_players(status):
+    """The games to show with this status, or for a filter, the players in them."""
+    these = [game for game in shown if picks[game].status == status]
+    if view == "all":
+        return these
+    found_players = filter_props({game: props[game] for game in these}, view)
+    return found_players[:MOST_GAPS] if view == "gap" else found_players
+
+
+def show(found_players):
+    if view == "all":
+        for game in found_players:
+            st.html(draw_panel(STYLE, draw_game(picks[game], props[game])))
     else:
-        st.write("Biggest effect first, as a share of the projection. Strong ones are included.")
-    shown = chosen_props
-    if shown:
-        st.html(draw_panel(STYLE, draw_list(chosen_props, picks)))
-if not shown:
+        st.html(draw_panel(STYLE, draw_list(found_players, picks)))
+
+
+# As on the Picks page: games to play, then started, then finished ones out of the way.
+upcoming, started, finished = map(find_players, ["upcoming", "started", "final"])
+if upcoming:
+    show(upcoming)
+if started:
+    st.subheader("Started")
+    show(started)
+if finished:
+    count = len({game if view == "all" else game.game_id for game in finished})
+    # Open if there is nothing else to see, such as in a past week.
+    with st.expander(f"Finished games ({count})", expanded=not (upcoming or started)):
+        show(finished)
+if not (upcoming or started or finished):
     st.html(draw_panel("<p>No players here for this choice.</p>"))

@@ -1,6 +1,7 @@
 """Tests for what drives each projection, and the matchup labels. No internet."""
 
 import json
+from dataclasses import replace
 
 import pandas as pd
 import pytest
@@ -8,6 +9,8 @@ import pytest
 from scripts import predict_props
 from src.live_props import ACTIVE, MAIN
 from src.prop_cards import (
+    Prop,
+    compare_with_line,
     draw_badge,
     draw_key_matchups,
     draw_reasons,
@@ -150,9 +153,9 @@ def show(log, details, market="rushing_yards", lines=None):
 def test_a_label_always_shows_its_number():
     log, details = make_props({"a": ("rushing_yards", 3.24, 0.05), "b": ("receptions", -0.12, -0.04)})
     prop = show(log, details)[0]
-    assert ">Plus, +3.2 yards<" in draw_badge(prop)
+    assert ">Easier matchup, +3.2 yards<" in draw_badge(prop)
     assert prop.note.startswith("The Texans usually allow more rushing than average.")
-    assert ">Strong minus, −0.12 catches<" in draw_badge(show(log, details, "receptions")[0])
+    assert ">Much tougher matchup, −0.12 catches<" in draw_badge(show(log, details, "receptions")[0])
 
 
 def test_reasons_are_hidden_unless_they_match_the_logged_number():
@@ -200,7 +203,7 @@ def test_without_a_strong_one_the_smaller_ones_are_listed():
             code, nick = "HOU", "Texans"
 
     html = draw_key_matchups(Pick, {"PHI": (stands_out, props)})
-    assert html.index("No standout matchups") < html.index("Neutral, +1.0 yards")
+    assert html.index("No standout matchups") < html.index("Average matchup, +1.0 yards")
     assert "don’t change the pick" in html and "Texans" not in html
     assert draw_key_matchups(Pick, None) == ""
 
@@ -229,3 +232,21 @@ def test_a_problem_with_the_reasons_only_warns(monkeypatch, capsys):
 def test_games_that_started_keep_their_reasons():
     saved = json.loads(add_games({"old": 1, "next": 1}, {"next": 2}))
     assert saved == {"old": 1, "next": 2}
+
+
+@pytest.mark.parametrize(
+    "opponent, projection, label, text",
+    [
+        (2.7, 42.0, "Strong plus", "The matchup adds 2.7 yards, but our number is still 7.5 below his line."),
+        (2.7, 52.0, "Plus", "The matchup adds 2.7 yards, and our number is 2.5 above his line."),
+        (-2.7, 42.0, "Minus", "The matchup takes 2.7 yards off, and our number is 7.5 below his line."),
+        (-2.7, 52.0, "Strong minus", "The matchup takes 2.7 yards off, but our number is still 2.5 above his line."),
+        (2.7, 49.5, "Plus", "The matchup adds 2.7 yards, and our number is about the same as his line."),
+        (0.1, 42.0, "Neutral", ""),
+    ],
+)
+def test_the_matchup_is_compared_with_the_line_in_words(opponent, projection, label, text):
+    prop = Prop("A", "MIN", "WR", "receiving_yards", projection, 54.0, 49.5, 5, False, "",
+                reasons={"opponent": opponent}, label=label)  # fmt: skip
+    assert compare_with_line(prop) == text
+    assert compare_with_line(replace(prop, line=None)) == ""
