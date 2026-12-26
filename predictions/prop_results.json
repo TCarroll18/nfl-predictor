@@ -73,5 +73,198 @@
    "receptions": 0,
    "passing_yards": 114
   }
+ },
+ "2026_16_GB_CHI": {
+  "00-0040236": {
+   "rushing_yards": 54,
+   "receiving_yards": 9,
+   "receptions": 2,
+   "passing_yards": 0
+  },
+  "00-0036275": {
+   "rushing_yards": 63,
+   "receiving_yards": 17,
+   "receptions": 2,
+   "passing_yards": 0
+  },
+  "00-0035700": {
+   "rushing_yards": 29,
+   "receiving_yards": 7,
+   "receptions": 2,
+   "passing_yards": 0
+  },
+  "00-0040735": {
+   "rushing_yards": 0,
+   "receiving_yards": 22,
+   "receptions": 3,
+   "passing_yards": 0
+  },
+  "00-0040126": {
+   "rushing_yards": 0,
+   "receiving_yards": 22,
+   "receptions": 3,
+   "passing_yards": 0
+  },
+  "00-0032464": {
+   "rushing_yards": 0,
+   "receiving_yards": 7,
+   "receptions": 2,
+   "passing_yards": 0
+  },
+  "00-0039919": {
+   "rushing_yards": 0,
+   "receiving_yards": 16,
+   "receptions": 2,
+   "passing_yards": 0
+  },
+  "00-0033858": {
+   "rushing_yards": 0,
+   "receiving_yards": 35,
+   "receptions": 5,
+   "passing_yards": 0
+  },
+  "00-0038124": {
+   "rushing_yards": 0,
+   "receiving_yards": 57,
+   "receptions": 4,
+   "passing_yards": 9
+  },
+  "00-0040667": {
+   "rushing_yards": 0,
+   "receiving_yards": 65,
+   "receptions": 4,
+   "passing_yards": 0
+  },
+  "00-0039918": {
+   "rushing_yards": 6,
+   "receiving_yards": 0,
+   "receptions": 0,
+   "passing_yards": 120
+  },
+  "00-0036264": {
+   "rushing_yards": 4,
+   "receiving_yards": 0,
+   "receptions": 0,
+   "passing_yards": 270
+  }
+ },
+ "2026_16_BUF_DEN": {
+  "00-0041496": {
+   "rushing_yards": 30,
+   "receiving_yards": 22,
+   "receptions": 3,
+   "passing_yards": 0
+  },
+  "00-0037248": {
+   "rushing_yards": 56,
+   "receiving_yards": 40,
+   "receptions": 4,
+   "passing_yards": 0
+  },
+  "00-0034348": {
+   "rushing_yards": 0,
+   "receiving_yards": 8,
+   "receptions": 1,
+   "passing_yards": 0
+  },
+  "00-0036613": {
+   "rushing_yards": 0,
+   "receiving_yards": 49,
+   "receptions": 5,
+   "passing_yards": 0
+  },
+  "00-0040134": {
+   "rushing_yards": 0,
+   "receiving_yards": 131,
+   "receptions": 10,
+   "passing_yards": 0
+  },
+  "00-0038933": {
+   "rushing_yards": 0,
+   "receiving_yards": 51,
+   "receptions": 7,
+   "passing_yards": 0
+  },
+  "00-0039901": {
+   "rushing_yards": 0,
+   "receiving_yards": 12,
+   "receptions": 1,
+   "passing_yards": 0
+  },
+  "00-0034827": {
+   "rushing_yards": 0,
+   "receiving_yards": 70,
+   "receptions": 3,
+   "passing_yards": 0
+  },
+  "00-0037261": {
+   "rushing_yards": 0,
+   "receiving_yards": 103,
+   "receptions": 7,
+   "passing_yards": 0
+  },
+  "00-0039732": {
+   "rushing_yards": 0,
+   "receiving_yards": 0,
+   "receptions": 0,
+   "passing_yards": 311
+  },
+  "00-0034857": {
+   "rushing_yards": 25,
+   "receiving_yards": 0,
+   "receptions": 0,
+   "passing_yards": 291
+  }
+ },
+ "2026_16_LA_SEA": {
+  "00-0038797": {
+   "rushing_yards": 113,
+   "receiving_yards": 6,
+   "receptions": 2,
+   "passing_yards": 0
+  },
+  "00-0039165": null,
+  "00-0037840": {
+   "rushing_yards": 14,
+   "receiving_yards": 32,
+   "receptions": 6,
+   "passing_yards": 0
+  },
+  "00-0039738": {
+   "rushing_yards": 56,
+   "receiving_yards": 9,
+   "receptions": 3,
+   "passing_yards": 0
+  },
+  "00-0038543": {
+   "rushing_yards": 1,
+   "receiving_yards": 121,
+   "receptions": 9,
+   "passing_yards": 0
+  },
+  "00-0036244": {
+   "rushing_yards": 0,
+   "receiving_yards": 30,
+   "receptions": 4,
+   "passing_yards": 0
+  },
+  "00-0040590": {
+   "rushing_yards": 0,
+   "receiving_yards": 73,
+   "receptions": 6,
+   "passing_yards": 0
+  },
+  "00-0034869": {
+   "rushing_yards": 3,
+   "receiving_yards": 0,
+   "receptions": 0,
+   "passing_yards": 173
+  },
+  "00-0026498": {
+   "rushing_yards": 0,
+   "receiving_yards": 0,
+   "receptions": 0,
+   "passing_yards": 191
+  }
  }
 }
