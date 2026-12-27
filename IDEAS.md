@@ -30,3 +30,11 @@ Things to try later. Any new model must be chosen on seasons before 2023, and th
   - A hint for the spread: favorites by 3 to 7 gained 8.51 yards per target against our 8.18, and underdogs by 7 or
     more gained 7.38 against our 7.51. The same seasons would be used to test it, so a pass would be weaker evidence.
     It needs its own definition first, one version, and no betting lines.
+- **Do our totals run low for indoor games? (stage 22, stopped before any test)** The live total already adjusts for
+  this, so stage 22 stopped, as its instructions said. Compared with an outdoor stadium, the frozen stage 8 model
+  adds 3.4 points for a fixed dome and 2.3 for a roof that opens, learned from 2016–2022. That is separate from the
+  weather adjustment. Still untested: whether those amounts are enough. That would compare our predicted and actual
+  totals for indoor and outdoor games on 2018–2022, with no betting lines, and 2023–2026 isn't scored.
+- **Freezing overs, 85°F unders, and Denver, Giants and Buffalo unders.** *Checked, didn't hold up.* The owner checked
+  these outside this project on 2006–2022, and they didn't hold up across both periods. They weren't tested here, so
+  there is no report or code for them.
