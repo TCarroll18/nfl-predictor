@@ -266,5 +266,124 @@
    "receptions": 0,
    "passing_yards": 191
   }
+ },
+ "2026_16_CIN_IND": {
+  "00-0036223": {
+   "rushing_yards": 62,
+   "receiving_yards": 3,
+   "receptions": 1,
+   "passing_yards": 0
+  },
+  "00-0038597": null,
+  "00-0040128": {
+   "rushing_yards": 0,
+   "receiving_yards": 83,
+   "receptions": 7,
+   "passing_yards": 0
+  },
+  "00-0036410": {
+   "rushing_yards": 0,
+   "receiving_yards": 3,
+   "receptions": 1,
+   "passing_yards": 0
+  },
+  "00-0036900": {
+   "rushing_yards": 0,
+   "receiving_yards": 30,
+   "receptions": 5,
+   "passing_yards": 0
+  },
+  "00-0039164": {
+   "rushing_yards": 83,
+   "receiving_yards": 0,
+   "receptions": 0,
+   "passing_yards": 203
+  },
+  "00-0036442": {
+   "rushing_yards": 8,
+   "receiving_yards": 0,
+   "receptions": 0,
+   "passing_yards": 117
+  },
+  "00-0033526": {
+   "rushing_yards": 137,
+   "receiving_yards": 29,
+   "receptions": 3,
+   "passing_yards": 0
+  }
+ },
+ "2026_16_WAS_MIN": {
+  "00-0037525": {
+   "rushing_yards": 52,
+   "receiving_yards": 13,
+   "receptions": 2,
+   "passing_yards": 0
+  },
+  "00-0033293": {
+   "rushing_yards": 71,
+   "receiving_yards": 24,
+   "receptions": 3,
+   "passing_yards": 0
+  },
+  "00-0040242": {
+   "rushing_yards": 128,
+   "receiving_yards": 14,
+   "receptions": 1,
+   "passing_yards": 0
+  },
+  "00-0038994": {
+   "rushing_yards": -2,
+   "receiving_yards": 24,
+   "receptions": 5,
+   "passing_yards": 0
+  },
+  "00-0035229": {
+   "rushing_yards": 0,
+   "receiving_yards": 54,
+   "receptions": 6,
+   "passing_yards": 0
+  },
+  "00-0036322": {
+   "rushing_yards": 0,
+   "receiving_yards": 59,
+   "receptions": 6,
+   "passing_yards": 0
+  },
+  "00-0031588": {
+   "rushing_yards": 0,
+   "receiving_yards": 7,
+   "receptions": 1,
+   "passing_yards": 0
+  },
+  "00-0037809": {
+   "rushing_yards": 0,
+   "receiving_yards": 26,
+   "receptions": 2,
+   "passing_yards": 0
+  },
+  "00-0041040": {
+   "rushing_yards": 0,
+   "receiving_yards": 103,
+   "receptions": 5,
+   "passing_yards": 0
+  },
+  "00-0029604": {
+   "rushing_yards": 1,
+   "receiving_yards": 0,
+   "receptions": 0,
+   "passing_yards": 231
+  },
+  "00-0039910": {
+   "rushing_yards": 7,
+   "receiving_yards": 0,
+   "receptions": 0,
+   "passing_yards": 218
+  },
+  "00-0036415": {
+   "rushing_yards": 0,
+   "receiving_yards": 0,
+   "receptions": 0,
+   "passing_yards": 0
+  }
  }
 }
