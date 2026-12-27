@@ -129,10 +129,17 @@ class Prop:
     is_rising: bool = False  # a young receiver with a jump in targets. Information only
     left_injured: bool = False  # he left his last game injured, so it isn't in his Role Score
     set_by_hand: bool = False  # someone set him as active, in player_status_overrides.csv
+    hand: float | None = None  # a number set by hand, from hand_projections.csv. Never graded
+    hand_reason: str = ""
+
+    @property
+    def shown(self):
+        """The number on the page: the one set by hand, or else the model's."""
+        return self.projection if self.hand is None else self.hand
 
     @property
     def gap(self):
-        """How far we are from the line, or None."""
+        """How far the model is from the line, or None."""
         return None if self.line is None else self.projection - self.line
 
 
@@ -224,7 +231,8 @@ def filter_props(props, view):
     """Return one list for a filter, the clearest first. `props` is {game: its props}."""
     everyone = [prop for game in props.values() for prop in game]
     if view == "gap":
-        return sorted([p for p in everyone if p.line is not None], key=lambda p: -abs(p.gap))
+        model_only = [p for p in everyone if p.line is not None and p.hand is None]
+        return sorted(model_only, key=lambda p: -abs(p.gap))
     wanted = PLUSES if view == "plus" else MINUSES
     chosen = [prop for prop in everyone if prop.label in wanted]
     return sorted(chosen, key=lambda prop: -abs(prop.reasons["opponent_share"]))
@@ -313,7 +321,7 @@ def draw_badge(prop):
 
 def compare_with_line(prop):
     """Say what the matchup does next to where that leaves our number against his line."""
-    if prop.reasons is None or prop.line is None or prop.label == NEUTRAL:
+    if prop.reasons is None or prop.line is None or prop.label == NEUTRAL or prop.hand is not None:
         return ""
     helps = prop.reasons["opponent"] > 0
     size = show_change(abs(prop.reasons["opponent"]), prop.market).lstrip("+")
@@ -339,9 +347,10 @@ def draw_reasons(prop):
         for key, name in REASON_NAMES.items()
     )  # fmt: skip
     unit = "catches" if prop.market in CATCHES else "yards"
+    whose = "Our projection" if prop.hand is None else "The model’s projection"
     return (
         f"<h4>What drives it</h4><table>{rows}"
-        f"<tr><td>Our projection</td><td>{prop.reasons['total']:.{places}f} {unit}</td></tr>"
+        f"<tr><td>{whose}</td><td>{prop.reasons['total']:.{places}f} {unit}</td></tr>"
         "</table>"
     )
 
@@ -369,6 +378,14 @@ def draw_prop(prop, where="", is_open=False):
         rising += '<span class="left">Left last game injured</span>'
     if prop.set_by_hand:
         rising += '<span class="left">Active (Set by hand)</span>'
+    by_hand = ""
+    if prop.hand is not None:
+        model = show_number(prop.projection, prop.market)
+        rising += f'<span class="left">Set by hand. Model: {model}</span>'
+        by_hand = (
+            f"<p><strong>Set by hand:</strong> {escape(prop.hand_reason)}. The model says {model}, "
+            "and that is the number we grade.</p>"
+        )
     where = f'<span class="where">{where}</span>' if where else ""
     badge = draw_badge(prop) if prop.reasons else ""
     compared = compare_with_line(prop)
@@ -376,10 +393,10 @@ def draw_prop(prop, where="", is_open=False):
     return (
         f'<details class="prop"{" open" if is_open else ""}><summary><span class="who"><strong>{escape(prop.player)}</strong> '
         f"<small>{escape(prop.team)} {escape(prop.position)}{role}</small>{rising}{where}{badge}</span>"
-        f'<strong class="number">{show_number(prop.projection, prop.market)}</strong>'
+        f'<strong class="number">{show_number(prop.shown, prop.market)}</strong>'
         f'<span class="number">{show_number(prop.last8, prop.market)}</span>'
         f'<span class="number">{line}</span></summary>'
-        f'<div class="inside"><p>{escape(prop.note)}</p>{compared}<p class="note">{source}</p>'
+        f'<div class="inside">{by_hand}<p>{escape(prop.note)}</p>{compared}<p class="note">{source}</p>'
         f"{draw_reasons(prop)}</div></details>"
     )
 
