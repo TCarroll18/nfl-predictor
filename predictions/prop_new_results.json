@@ -1,0 +1,28 @@
+{
+ "2026_16_WAS_MIN": {
+  "00-0033293": {
+   "rushing_yards": 71,
+   "receiving_yards": 24,
+   "receptions": 3,
+   "passing_yards": 0
+  },
+  "00-0033699": {
+   "rushing_yards": 9,
+   "receiving_yards": 16,
+   "receptions": 1,
+   "passing_yards": 0
+  },
+  "00-0029604": {
+   "rushing_yards": 1,
+   "receiving_yards": 0,
+   "receptions": 0,
+   "passing_yards": 231
+  },
+  "00-0039910": {
+   "rushing_yards": 7,
+   "receiving_yards": 0,
+   "receptions": 0,
+   "passing_yards": 218
+  }
+ }
+}
