@@ -1,8 +1,8 @@
 {
- "saved_at_utc": "2026-12-26T23:35:30Z",
+ "saved_at_utc": "2026-12-27T12:29:31Z",
  "season": 2026,
  "week": 16,
- "last_game_date": "2026-12-25",
+ "last_game_date": "2026-12-26",
  "teams": {
   "ARI": {
    "elo": 1314.49,
@@ -35,9 +35,9 @@
    "defense": 0.01043
   },
   "CIN": {
-   "elo": 1545.29,
-   "offense": 0.08688,
-   "defense": 0.07096
+   "elo": 1562.94,
+   "offense": 0.1029,
+   "defense": 0.05078
   },
   "CLE": {
    "elo": 1472.84,
@@ -70,9 +70,9 @@
    "defense": -0.06224
   },
   "IND": {
-   "elo": 1382.58,
-   "offense": -0.0729,
-   "defense": -0.0197
+   "elo": 1364.93,
+   "offense": -0.07151,
+   "defense": 0.0123
   },
   "JAX": {
    "elo": 1641.25,
@@ -105,9 +105,9 @@
    "defense": 0.08603
   },
   "MIN": {
-   "elo": 1607.12,
-   "offense": -0.05286,
-   "defense": -0.05106
+   "elo": 1573.28,
+   "offense": -0.05422,
+   "defense": -0.02856
   },
   "NE": {
    "elo": 1578.21,
@@ -160,9 +160,9 @@
    "defense": 0.11231
   },
   "WAS": {
-   "elo": 1451.07,
-   "offense": 0.00281,
-   "defense": 0.01801
+   "elo": 1484.91,
+   "offense": 0.01724,
+   "defense": 0.00602
   }
  },
  "qbs": {
@@ -198,8 +198,8 @@
   },
   "IND": {
    "name": "Anthony Richardson",
-   "rating": -0.0626,
-   "recent_dropbacks": 352.2
+   "rating": -0.07772,
+   "recent_dropbacks": 375.2
   },
   "BAL": {
    "name": "Jacoby Brissett",
@@ -258,8 +258,8 @@
   },
   "CIN": {
    "name": "Joe Burrow",
-   "rating": 0.0881,
-   "recent_dropbacks": 989.5
+   "rating": 0.09163,
+   "recent_dropbacks": 975.5
   },
   "TB": {
    "name": "Baker Mayfield",
@@ -278,8 +278,8 @@
   },
   "MIN": {
    "name": "Kirk Cousins",
-   "rating": 0.02188,
-   "recent_dropbacks": 901.3
+   "rating": 0.01651,
+   "recent_dropbacks": 902.1
   },
   "GB": {
    "name": "Jordan Love",
@@ -303,8 +303,8 @@
   },
   "WAS": {
    "name": "Jayden Daniels",
-   "rating": 0.01404,
-   "recent_dropbacks": 693.3
+   "rating": 0.01767,
+   "recent_dropbacks": 690.9
   },
   "NYG": {
    "name": "J.J. McCarthy",
