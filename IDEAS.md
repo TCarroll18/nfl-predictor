@@ -13,6 +13,12 @@ Things to try later. Any new model must be chosen on seasons before 2023, and th
   2018–2022 these players came in below our numbers (they beat us 39% of the time in yards and 41% in
   catches, over 104 games), so the rule may push them too high. It stays as committed, because changing
   it now would be tuning on the results. A new rule would need its own definition, written down first.
+- **Backups when a workhorse back is out (for Tuesday, December 29, untested).** Do backups gain more when the missing back
+  averaged 15 or more carries? The model passes on the same part of the missing work whoever is out. With Bijan
+  Robinson out on December 27, 2026, it gave Brian Robinson 2.9 more carries (6.4 to 9.2), out of about 17 we had
+  projected for Bijan. It isn't a bug: his status and games were read correctly. Write the definition first, as one
+  version, and test it on 2018–2022 only. Two cautions: stages 20 and 23 already studied backups on those seasons, and
+  this question came from one live game, so its result must not shape the test.
 - **Missing cornerbacks and receivers' projections.** *Checked, no gain found.* The idea was to raise opposing
   receivers when starting cornerbacks are out. The owner checked it outside this project on December 27, 2026. It
   wasn't tested here, so there is no report or code for it.
