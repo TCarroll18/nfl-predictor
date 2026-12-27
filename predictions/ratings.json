@@ -1,23 +1,23 @@
 {
- "saved_at_utc": "2026-12-27T17:10:01Z",
+ "saved_at_utc": "2026-12-27T23:36:54Z",
  "season": 2026,
  "week": 16,
- "last_game_date": "2026-12-26",
+ "last_game_date": "2026-12-27",
  "teams": {
   "ARI": {
-   "elo": 1314.49,
-   "offense": -0.09415,
-   "defense": 0.09618
+   "elo": 1292.36,
+   "offense": -0.11936,
+   "defense": 0.1161
   },
   "ATL": {
-   "elo": 1386.04,
-   "offense": -0.05312,
-   "defense": 0.04189
+   "elo": 1357.85,
+   "offense": -0.08147,
+   "defense": 0.05823
   },
   "BAL": {
-   "elo": 1429.17,
-   "offense": -0.03768,
-   "defense": 0.02183
+   "elo": 1443.67,
+   "offense": -0.05214,
+   "defense": -0.00122
   },
   "BUF": {
    "elo": 1732.4,
@@ -25,9 +25,9 @@
    "defense": 0.02796
   },
   "CAR": {
-   "elo": 1526.04,
-   "offense": 0.13498,
-   "defense": 0.06977
+   "elo": 1554.59,
+   "offense": 0.09503,
+   "defense": 0.00491
   },
   "CHI": {
    "elo": 1668.35,
@@ -40,9 +40,9 @@
    "defense": 0.05078
   },
   "CLE": {
-   "elo": 1472.84,
-   "offense": 0.00089,
-   "defense": 0.01392
+   "elo": 1458.34,
+   "offense": -0.01902,
+   "defense": -0.00828
   },
   "DAL": {
    "elo": 1430.35,
@@ -90,9 +90,9 @@
    "defense": -0.01418
   },
   "LAC": {
-   "elo": 1374.08,
-   "offense": -0.04416,
-   "defense": 0.05892
+   "elo": 1383.39,
+   "offense": -0.03038,
+   "defense": 0.03519
   },
   "LV": {
    "elo": 1359.19,
@@ -100,9 +100,9 @@
    "defense": 0.12481
   },
   "MIA": {
-   "elo": 1297.04,
-   "offense": -0.08243,
-   "defense": 0.08603
+   "elo": 1287.74,
+   "offense": -0.08495,
+   "defense": 0.08028
   },
   "MIN": {
    "elo": 1573.28,
@@ -110,14 +110,14 @@
    "defense": -0.02856
   },
   "NE": {
-   "elo": 1578.21,
-   "offense": 0.01003,
-   "defense": -0.01097
+   "elo": 1524.4,
+   "offense": -0.03888,
+   "defense": 0.02474
   },
   "NO": {
-   "elo": 1387.79,
-   "offense": -0.01177,
-   "defense": 0.03896
+   "elo": 1409.92,
+   "offense": 0.02435,
+   "defense": -0.00622
   },
   "NYG": {
    "elo": 1494.89,
@@ -125,9 +125,9 @@
    "defense": 0.06318
   },
   "NYJ": {
-   "elo": 1397.08,
-   "offense": -0.00356,
-   "defense": 0.03897
+   "elo": 1450.89,
+   "offense": 0.03104,
+   "defense": -0.01428
   },
   "PHI": {
    "elo": 1354.34,
@@ -135,9 +135,9 @@
    "defense": 0.0567
   },
   "PIT": {
-   "elo": 1552.14,
-   "offense": -0.06818,
-   "defense": -0.05215
+   "elo": 1523.59,
+   "offense": -0.11235,
+   "defense": -0.06403
   },
   "SEA": {
    "elo": 1684.57,
@@ -150,9 +150,9 @@
    "defense": -0.03875
   },
   "TB": {
-   "elo": 1423.42,
-   "offense": -0.01395,
-   "defense": 0.00411
+   "elo": 1451.62,
+   "offense": 0.01076,
+   "defense": -0.03282
   },
   "TEN": {
    "elo": 1330.18,
@@ -173,8 +173,8 @@
   },
   "NE": {
    "name": "Tommy DeVito",
-   "rating": -0.089,
-   "recent_dropbacks": 354.2
+   "rating": -0.10579,
+   "recent_dropbacks": 355.2
   },
   "LA": {
    "name": "Matthew Stafford",
@@ -188,13 +188,13 @@
   },
   "PIT": {
    "name": "Will Howard",
-   "rating": -0.07479,
-   "recent_dropbacks": 0.0
+   "rating": -0.21736,
+   "recent_dropbacks": 28.0
   },
   "ATL": {
    "name": "Daniel Jones",
-   "rating": -0.10378,
-   "recent_dropbacks": 854.5
+   "rating": -0.11103,
+   "recent_dropbacks": 857.3
   },
   "IND": {
    "name": "Anthony Richardson",
@@ -203,8 +203,8 @@
   },
   "BAL": {
    "name": "Jacoby Brissett",
-   "rating": -0.05039,
-   "recent_dropbacks": 896.0
+   "rating": -0.05384,
+   "recent_dropbacks": 904.1
   },
   "HOU": {
    "name": "C.J. Stroud",
@@ -218,8 +218,8 @@
   },
   "CAR": {
    "name": "Bryce Young",
-   "rating": 0.00495,
-   "recent_dropbacks": 839.7
+   "rating": 0.00573,
+   "recent_dropbacks": 846.1
   },
   "CHI": {
    "name": "Caleb Williams",
@@ -233,8 +233,8 @@
   },
   "CLE": {
    "name": "Shedeur Sanders",
-   "rating": -0.08806,
-   "recent_dropbacks": 309.9
+   "rating": -0.1034,
+   "recent_dropbacks": 344.8
   },
   "DET": {
    "name": "Jared Goff",
@@ -243,8 +243,8 @@
   },
   "NO": {
    "name": "Spencer Rattler",
-   "rating": -0.0983,
-   "recent_dropbacks": 463.3
+   "rating": -0.07855,
+   "recent_dropbacks": 474.7
   },
   "TEN": {
    "name": "Cam Ward",
@@ -253,8 +253,8 @@
   },
   "NYJ": {
    "name": "Geno Smith",
-   "rating": -0.02112,
-   "recent_dropbacks": 833.7
+   "rating": -0.0168,
+   "recent_dropbacks": 802.4
   },
   "CIN": {
    "name": "Joe Burrow",
@@ -263,18 +263,18 @@
   },
   "TB": {
    "name": "Baker Mayfield",
-   "rating": -0.01111,
-   "recent_dropbacks": 906.9
+   "rating": -0.00065,
+   "recent_dropbacks": 904.5
   },
   "LAC": {
    "name": "Justin Herbert",
-   "rating": -0.03152,
-   "recent_dropbacks": 916.7
+   "rating": -0.02694,
+   "recent_dropbacks": 918.8
   },
   "ARI": {
    "name": "Carson Beck",
-   "rating": -0.15038,
-   "recent_dropbacks": 47.9
+   "rating": -0.22807,
+   "recent_dropbacks": 83.9
   },
   "MIN": {
    "name": "Kirk Cousins",
@@ -293,8 +293,8 @@
   },
   "MIA": {
    "name": "Malik Willis",
-   "rating": -0.0432,
-   "recent_dropbacks": 361.9
+   "rating": -0.05388,
+   "recent_dropbacks": 382.5
   },
   "PHI": {
    "name": "Tanner McKee",
