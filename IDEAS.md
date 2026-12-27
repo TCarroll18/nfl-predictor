@@ -13,6 +13,10 @@ Things to try later. Any new model must be chosen on seasons before 2023, and th
   2018–2022 these players came in below our numbers (they beat us 39% of the time in yards and 41% in
   catches, over 104 games), so the rule may push them too high. It stays as committed, because changing
   it now would be tuning on the results. A new rule would need its own definition, written down first.
+- **A bigger bump when a star is out.** *Tested as stage 24, all three failed* ([results](outputs/stage24_report.md)). For
+  rushing yards it came close: with a back averaging 15 or more carries out, the main backup beat our number 60.7% of
+  the time on 2018–2022, but the gain's range included zero. Don't try other cutoffs on those seasons. After the season,
+  look at the same group using only games graded live.
 - **Missing cornerbacks and receivers' projections.** *Checked, no gain found.* The idea was to raise opposing
   receivers when starting cornerbacks are out. The owner checked it outside this project on December 27, 2026. It
   wasn't tested here, so there is no report or code for it.

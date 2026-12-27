@@ -200,6 +200,8 @@ learn and to show employers, so I need to be able to explain every part of it.
 - Stage 23 tested a Role Score for running backs, by `outputs/stage23_definitions.md`. It passed for RB rushing
   yards, which use `outputs/stage23_models.json` (`props-v5`). It is closed. `props_old_log.csv` logs `props-v1`
   for rushing yards.
+- Stage 24 tested a separate bump when a star is out (15+ carries or 8+ targets), by `outputs/stage24_definitions.md`.
+  It failed for rushing yards, receiving yards and catches, and isn't used. It is closed. Don't try other cutoffs.
 - The "Left last game injured" tag marks a receiver or running back whose last game is left out of his Role Score. It is
   information only.
 - The "Rising young receiver" tag marks a WR or TE in his first two seasons whose last-3 targets are 1.5
@@ -255,3 +257,4 @@ learn and to show employers, so I need to be able to explain every part of it.
 19. Three more player props: RB receptions, RB receiving yards and QB rushing yards
 20. Backup running backs and easier matchups (nothing used)
 23. Role Score for running backs, for rushing yards (21 and 22 stopped before any test)
+24. A bigger bump when a star is out (failed)
