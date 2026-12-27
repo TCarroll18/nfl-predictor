@@ -16,6 +16,7 @@ from src.prop_cards import (
     most_common_lines,
     search_props,
 )
+from src.prop_hand import HAND_FILE, add_hand, read_hand
 from src.prop_new import MEASURED
 from src.prop_new_live import lines_for_new, merge_details
 from src.prop_reasons import CUTOFFS, DETAILS
@@ -59,6 +60,9 @@ averaged at least 1.5 more targets than his last 8. It’s information only. It 
 doesn’t change the order.</p>
 <p><strong>Left last game injured</strong> means the play-by-play named him as injured, and he played
 much less than usual. That game is left out of his Role Score, the work we expect from his recent games, so his number may be too high.</p>
+<p><strong>Set by hand</strong> means we replaced the model’s number on this page, and says why. The
+model’s number is still the one we grade and use in Quick picks. Hand-set players are left out of
+“Biggest gap from the line”.</p>
 <p><strong>Lines</strong> are saved from about noon ET on the day of the game. Early afternoon games
 are saved the evening before, when a run happens, and again that morning. Before that they say
 None. Tap a player to see when his line was saved. It may have moved since.</p></details>"""
@@ -127,10 +131,18 @@ if lines is not None and new_log is not None:
     found |= most_common_lines(lines_for_new(last_saved_lines(lines)))
 saved = merge_details(read_json(DETAILS), new_details)
 cutoffs = read_json(CUTOFFS) | new_cutoffs
+try:
+    hand = read_hand(read_csv(HAND_FILE), season, week)
+except (OSError, ValueError):  # a damaged file only loses the hand-set numbers
+    hand = {}
+
+
+def list_market(name):
+    return add_hand(list_props(log, season, week, name, teams, found, saved, cutoffs), hand)
+
+
 if search.strip():  # look through every game and every kind of projection
-    by_market = {
-        name: list_props(log, season, week, name, teams, found, saved, cutoffs) for name in markets
-    }
+    by_market = {name: list_market(name) for name in markets}
     matches = [prop for prop in search_props(by_market, search) if prop.game_id in picks]
     st.write("Searching every game and stat this week. Clear the search to use the filters.")
     if matches:
@@ -139,7 +151,7 @@ if search.strip():  # look through every game and every kind of projection
         st.html(draw_panel("<p>No player with a projection this week matches that name.</p>"))
     st.stop()
 
-props = list_props(log, season, week, market, teams, found, saved, cutoffs)
+props = list_market(market)
 shown = [game for game in games if game in props and chosen in (ALL_GAMES, game)]
 EXPLAIN = {
     "gap": f"The {MOST_GAPS} projections furthest from the line, widest first. A wide gap isn’t "

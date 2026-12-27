@@ -70,6 +70,17 @@ The status is Out or Active. It changes the missing regulars, the total, the pla
 injury report, for that week only and never after kickoff. A row with a mistake is ignored with a
 warning, and the update goes on.
 
+**To show a player projection set by hand,** add a row to
+[hand_projections.csv](hand_projections.csv) before kickoff and push it to `main`. It needs no update:
+
+```
+season,week,team,player,market,projection,reason
+2026,16,SF,Jordan Watkins,receptions,2.3,"Halfway between the model and his average in 2 games without Evans and Deebo (3.5 catches)"
+```
+
+It changes only the Player props page, which shows the model's number beside it. The model's number is
+still the one that is logged, graded and used in Quick picks.
+
 **To correct a quarterback,** add a row to [qb_overrides.csv](qb_overrides.csv) and
 push it to `main`:
 
