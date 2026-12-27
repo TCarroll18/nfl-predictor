@@ -242,6 +242,7 @@ newest = {
 }
 experience = read_json("outputs/stage16_results.json")["receiving_yards"]
 role = read_json("outputs/stage17_results.json")
+backs = read_json("outputs/stage23_results.json")
 newer = read_json("outputs/stage19_results.json")
 matchups = read_json("outputs/stage10_matchups.json")
 kept = sum(len(result["kept"]) for result in matchups.values())
@@ -277,7 +278,7 @@ st.html(
         f"to {newest['receiving_yards']:.2f} yards and "
         f"{props['receptions']['main_group']['final']['model']:.3f} to {newest['receptions']:.3f} catches on "
         "2018 to 2022, the same seasons where we found the problem, so the real gain may be smaller. "
-        "Stars still beat our number slightly more than half the time. Nothing helped rushing or passing "
+        "Stars still beat our number slightly more than half the time. Nothing in that test helped rushing or passing "
         "yards enough, and the quality of chances helped no stat, so none of that is used. The table "
         "above shows the version before this change.</p>"
         "<p><strong>Young receivers: 1 of 2 stats passed.</strong> We projected too little for "
@@ -300,6 +301,13 @@ st.html(
         "injured</strong>, that game is left out of his score. This didn’t help those players in "
         "testing, so be careful with their numbers. A factor for teams out of the race failed and "
         "isn’t used.</p>"
+        "<p><strong>Role Score for running backs: passed for rushing yards.</strong> It works the same way, "
+        "with carries in place of targets. On 2018 to 2022 the average miss went from "
+        f"{backs['main_group']['before']:.2f} to {backs['main_group']['after']:.2f} yards. When a team’s lead "
+        f"back was out, the next back’s went from {backs['next_back']['before']:.2f} to "
+        f"{backs['next_back']['after']:.2f}. He still beat our number {backs['next_back']['new']['beat_us']:.0%} of "
+        "the time, so we may still be a little low on him. We had already studied backups on those same seasons, "
+        "so the real gain may be smaller.</p>"
         "<p><strong>Three newer stats: all passed.</strong> Running backs use the same method, with "
         "their recent snaps and our spread added. A quarterback’s rushing is projected in three parts: "
         "designed runs, scrambles and kneel-downs, which count as rushing yards.</p>",

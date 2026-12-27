@@ -120,14 +120,16 @@ def test_only_the_stats_that_passed_get_the_new_version():
     models = {"version": "props-v1", "with_lines": {m.name: m.name for m in MARKETS}}
     newer = [json.loads(path.read_text()) for path in predict_props.NEWER]
     shown, versions, replaced, old_versions = predict_props.pick_versions(models, newer)
-    assert versions == {"rushing_yards": "props-v1", "receiving_yards": "props-v4",
+    assert versions == {"rushing_yards": "props-v5", "receiving_yards": "props-v4",
                         "receptions": "props-v4", "passing_yards": "props-v1"}  # fmt: skip
     # The version each one used before keeps being logged in the background.
-    stage14, stage16, stage17 = [file["models"] for file in newer]
-    assert old_versions == {"receiving_yards": "props-v3", "receptions": "props-v2"}
-    assert replaced == {"receiving_yards": stage16["receiving_yards"], "receptions": stage14["receptions"]}
+    stage14, stage16, stage17, stage23 = [file["models"] for file in newer]
+    assert old_versions == {"receiving_yards": "props-v3", "receptions": "props-v2",
+                            "rushing_yards": "props-v1"}  # fmt: skip
+    assert replaced == {"receiving_yards": stage16["receiving_yards"], "receptions": stage14["receptions"],
+                        "rushing_yards": "rushing_yards"}  # fmt: skip
     assert {name: shown[name] for name in stage17} == stage17
-    assert shown["rushing_yards"] == "rushing_yards" and shown["passing_yards"] == "passing_yards"
+    assert shown["rushing_yards"] == stage23["rushing_yards"] and shown["passing_yards"] == "passing_yards"
 
 
 def test_a_problem_with_the_old_version_only_warns(monkeypatch):

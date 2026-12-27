@@ -134,7 +134,8 @@ it fails, the picks are still logged. It does three things:
   player drops out. The last row before kickoff counts. What drives each one (recent
   workload and efficiency, injuries, game script, opponent and wind) is saved after that, in
   `predictions/props_details.json`, for the matchup labels. The labels don't change a
-  projection or a pick. Receiving yards and catches use the stage 17 version.
+  projection or a pick. Receiving yards and catches use the stage 17 version, and rushing
+  yards the stage 23 one.
   The version each used before is still logged in `predictions/props_old_log.csv`, for comparison only.
 - **Saves the quick picks** for the first page in `predictions/quick_picks_log.csv`: the most
   confident winners, and the biggest gaps from the market divided by each number's usual miss on
@@ -230,6 +231,8 @@ They run slightly high: players beat them about 46% of the time, not half. They 
 December 26, 2026 on, a date set before that night's 8:00 PM kickoff. Bengals at Colts, earlier that day,
 doesn't count, because its projections were never logged.
 
+- **A Role Score for running backs passed** on 2018–2022, cutting the rushing yards miss from 27.23 to 26.85
+  ([results](outputs/stage23_report.md)). Those seasons had already been used to study backups.
 - **No matchup idea helped.** Five ideas were tested in four markets, and
   [none of the 20 tests passed](outputs/stage10_matchups.md).
 - **The game total built from players ties the main one:** both miss by 10.97 points.
