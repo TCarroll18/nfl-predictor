@@ -1,8 +1,19 @@
+import json
+
 import numpy as np
 import pandas as pd
 import pytest
 
-from src.prop_back_role import add_carry_share, describe_back, describe_backs
+from scripts import predict_props
+from src.prop_back_role import (
+    INPUTS,
+    add_back_scores,
+    add_carry_share,
+    back_score,
+    describe_back,
+    describe_backs,
+)
+from views import common
 
 
 def game(carries, pct=0.5, snaps=30, part=0.4, injured=False):
@@ -39,3 +50,28 @@ def test_only_earlier_games_count():
     assert np.isnan(found.loc[("g1", "a"), "usual_carries"])
     assert found.loc[("g2", "a"), "usual_carries"] == 5
     assert found.loc[("g2", "a"), "share_1"] == 1  # his team's only carries
+
+
+def test_the_live_score_is_the_same_as_the_backtests():
+    """The receivers' score already uses some of the same column names."""
+    games = pd.DataFrame({"game_id": ["g1", "g2"], "home_team": "ATL", "away_team": "TB"})
+    past = [{"game_id": "g1", "team": "ATL", "player_id": "a"} | game(15), {"game_id": "g1", "team": "ATL", "player_id": "b"} | game(5)]
+    model = json.loads(predict_props.STAGE23.read_text())["back_score"]
+    table = pd.DataFrame({"game_id": "g2", "team": "ATL", "player_id": ["a", "b", "w"], "position": ["RB", "RB", "WR"],
+                          "young": 0.0, "team_carries": 25.0, "share_1": 0.1, "left_injured": False})  # fmt: skip
+    live = add_back_scores({0.3: table}, games, pd.DataFrame(past), model)[0.3]
+    assert live["share_1"].tolist() == [0.1] * 3  # the receivers' columns are left alone
+    assert live["back_role"].iloc[0] > live["back_role"].iloc[1]
+    assert np.isnan(live["back_role"].iloc[2]) and live["left_injured"].dtype == bool
+    rows = describe_backs(games, add_carry_share(pd.DataFrame(past)), {("g2", "ATL"): ["a"]})
+    expected = back_score(rows.assign(young=0.0, team_usual=25.0), model).iloc[0]
+    assert live["back_role"].iloc[0] == pytest.approx(expected)
+
+
+def test_the_frozen_version_is_the_one_that_passed():
+    frozen = json.loads(predict_props.STAGE23.read_text())
+    results = json.loads((common.FOLDER / "outputs/stage23_results.json").read_text())
+    assert results["passed"] and all(results["rule"].values())
+    assert frozen["version"] == "props-v5" and set(frozen["models"]) == {"rushing_yards"}
+    assert frozen["models"]["rushing_yards"]["extra"] == [["share", "back_role"]]
+    assert set(frozen["back_score"]["inputs"]) == set(INPUTS)

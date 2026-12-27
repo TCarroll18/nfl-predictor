@@ -76,3 +76,21 @@ def back_score(rows, model):
     """His expected share of the team's carries. A missing input counts as average."""
     centers = {name: value["center"] for name, value in model["inputs"].items()}
     return apply_ridge(model, rows[list(centers)].fillna(centers)) / rows["team_usual"]
+
+
+def add_back_scores(tables, games, roles, model):
+    """Add the frozen score to live tables' running backs, and who left his last game injured.
+
+    `games` has the finished games and then the upcoming ones. `roles` has the finished ones.
+    Everyone else keeps a blank score, which nothing uses. The tables need `young`.
+    """
+    found = describe_backs(games, add_carry_share(roles), list_backs(next(iter(tables.values()))))
+    result = {}
+    for weight, table in tables.items():
+        # Only what the score needs, because the receivers' score uses some of the same names.
+        rows = table[["game_id", "player_id", "position", "young"]].join(found, on=["game_id", "player_id"])
+        rows = rows.assign(team_usual=table["team_carries"])
+        is_back = rows["position"] == "RB"
+        left = table["left_injured"] | rows["left_injured"].eq(True)
+        result[weight] = table.assign(back_role=back_score(rows, model).where(is_back), left_injured=left)
+    return result

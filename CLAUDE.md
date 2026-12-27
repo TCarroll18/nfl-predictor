@@ -173,7 +173,7 @@ learn and to show employers, so I need to be able to explain every part of it.
   also beat our projection closer to 50% of the time, and neither middle quarter moves more than 2
   percentage points further away. The owner sees every result before anything goes live.
 - Stage 14 passed for receiving yards and catches and is closed. That version is frozen in
-  `outputs/stage14_models.json`. Rushing and passing yards keep the stage 10 version. The replaced
+  `outputs/stage14_models.json`. Passing yards keep the stage 10 version, as rushing yards did until stage 23. The replaced
   version is still logged in the background, in `predictions/props_old_log.csv`, and never shown.
 - Stage 18 tested counting missing players in the total, by `outputs/stage18_definitions.md`. **It failed
   its rule** on 2018–2022: a gain of 0.06 points, a 95% range of −0.01 to +0.12, 4 of 5 seasons, and 0 of
@@ -195,7 +195,12 @@ learn and to show employers, so I need to be able to explain every part of it.
   `outputs/stage17_models.json` (`props-v4`). The late-season factor failed for both and isn't used. It is
   closed. `props_old_log.csv` logs the version each stat used before: `props-v3` for receiving yards and
   `props-v2` for catches.
-- The "Left last game injured" tag marks a receiver whose last game is left out of his Role Score. It is
+- Stage 20 tested raising backup running backs and easier matchups, by `outputs/stage20_definitions.md`. Backups
+  failed. Only RB receiving yards passed for matchups, by lowering them, and the owner left it out. It is closed.
+- Stage 23 tested a Role Score for running backs, by `outputs/stage23_definitions.md`. It passed for RB rushing
+  yards, which use `outputs/stage23_models.json` (`props-v5`). It is closed. `props_old_log.csv` logs `props-v1`
+  for rushing yards.
+- The "Left last game injured" tag marks a receiver or running back whose last game is left out of his Role Score. It is
   information only.
 - The "Rising young receiver" tag marks a WR or TE in his first two seasons whose last-3 targets are 1.5
   or more above his last-8 average. It is information only, and never changes a projection or a ranking.
@@ -248,3 +253,5 @@ learn and to show employers, so I need to be able to explain every part of it.
 17. Role Score: a receiver's expected targets from his recent snaps, targets and yards
 18. Missing players in the total (failed its rule, used by the owner's decision)
 19. Three more player props: RB receptions, RB receiving yards and QB rushing yards
+20. Backup running backs and easier matchups (nothing used)
+23. Role Score for running backs, for rushing yards (21 and 22 stopped before any test)

@@ -18,6 +18,7 @@ import pandas as pd
 from nflreadpy.config import update_config
 
 from scripts.compare_prop_totals import FROZEN as POINTS
+from scripts.freeze_back_role import FROZEN as STAGE23
 from scripts.freeze_prop_experience import FROZEN as STAGE16
 from scripts.freeze_prop_role import FROZEN as STAGE17
 from scripts.freeze_prop_volume import FROZEN as STAGE14
@@ -62,6 +63,7 @@ from src.live_scores import SCORE_LOG, scores_that_count
 from src.live_signals import latest_winds, pick_games
 from src.player_overrides import load_set_by_hand, set_statuses
 from src.players import combine_statuses
+from src.prop_back_role import add_back_scores
 from src.prop_reasons import DETAILS, add_games, explain_players, ordinary_values
 from src.prop_role import add_role_scores, combine_roles, load_injured, load_rosters
 from src.prop_volume import find_snap_shares, find_young, latest_records
@@ -75,7 +77,7 @@ from src.props import (
 
 
 PROPS_RUN = Path("predictions/props_run.json")
-NEWER = [STAGE14, STAGE16, STAGE17]  # each one replaces what came before it, for the stats it has
+NEWER = [STAGE14, STAGE16, STAGE17, STAGE23]  # each one replaces what came before it, for the stats it has
 
 
 def load_players_and_stats(season):
@@ -232,12 +234,10 @@ def run(dry_run):
         for weight, table in tables.items()
     }
     roles = combine_roles(player_games, stats, snaps, players, find_injured_lately(season))
-    tables = add_role_scores(
-        tables,
-        pd.concat([finished, upcoming], ignore_index=True),
-        roles[roles["game_id"].isin(finished["game_id"])],
-        json.loads(STAGE17.read_text())["role_score"],
-    )
+    roles = roles[roles["game_id"].isin(finished["game_id"])]
+    both = pd.concat([finished, upcoming], ignore_index=True)
+    tables = add_role_scores(tables, both, roles, json.loads(STAGE17.read_text())["role_score"])
+    tables = add_back_scores(tables, both, roles, json.loads(STAGE23.read_text())["back_score"])
     hand_set = {player for players in by_hand.values() for player in players}
     tables = {w: t.assign(set_by_hand=t["player_id"].isin(hand_set)) for w, t in tables.items()}
     shown, versions, replaced, old_versions = pick_versions(models, newer)

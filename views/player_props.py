@@ -58,7 +58,7 @@ someone ahead of him is out. Those projections are less certain.</p>
 averaged at least 1.5 more targets than his last 8. It’s information only. It isn’t a pick, and it
 doesn’t change the order.</p>
 <p><strong>Left last game injured</strong> means the play-by-play named him as injured, and he played
-much less than usual. That game is left out of his Role Score, so his number may be too high.</p>
+much less than usual. That game is left out of his Role Score, the work we expect from his recent games, so his number may be too high.</p>
 <p><strong>Lines</strong> are saved from about noon ET on the day of the game. Early afternoon games
 are saved the evening before, when a run happens, and again that morning. Before that they say
 None. Tap a player to see when his line was saved. It may have moved since.</p></details>"""

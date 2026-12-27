@@ -210,6 +210,10 @@ NEWER = {
         "receiving yards and catches also use a Role Score: the targets we expect from his recent "
         "snaps, targets and yards"
     ),
+    "outputs/stage23_models.json": (
+        "RB rushing yards also use a Role Score: the carries we expect from his recent snaps, "
+        "carries and yards"
+    ),
 }
 
 
