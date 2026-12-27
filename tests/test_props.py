@@ -367,3 +367,16 @@ def test_nothing_after_2022_is_used():
     assert compare_props.LAST_SEASON == 2022
     lines = pd.read_csv(compare_props.LINES)
     assert lines["season"].max() == 2022 and lines["season"].min() == 2017
+
+
+def test_only_a_missing_star_counts_as_one():
+    league = make_league()
+    stats = league["player_games"]
+    league["statuses"][2018, 12, "A"]["Arb1"] = 1.0
+    for carries, is_star in [(15.0, True), (14.0, False)]:
+        stats.loc[stats["player_id"] == "Arb1", "carries"] = carries
+        rows = rows_for(league)
+        row = rows[(rows["player_id"] == "Arb2") & (rows["week"] == 12)].iloc[0]
+        assert row["extra_carries"] > 0
+        assert row["star_carries"] == (pytest.approx(row["extra_carries"]) if is_star else 0)
+        assert (rows[rows["week"] < 12]["star_carries"] == 0).all()  # he played in those

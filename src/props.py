@@ -25,6 +25,8 @@ VOLUMES = ["carries", "targets", "attempts"]
 # Which positions share each kind of volume.
 SHARED_BY = {"carries": ["RB"], "targets": ["RB", "WR", "TE"], "attempts": ["QB"]}
 POSITIONS = ["QB", "RB", "WR", "TE"]
+# Stage 24: a missing teammate is a star from this much work a game over his last 8.
+STARS = {"carries": 15, "targets": 8}
 
 # Efficiency: what is gained, and the volume it is gained on.
 RATES = {
@@ -184,6 +186,10 @@ class Player:
         """His usual share of the team's volume, in games he played."""
         return self.shares[volume] / self.share_games if self.share_games else 0.0
 
+    def usual(self, volume):
+        """His average over his last 8 games."""
+        return sum(game[volume] for game in self.recent) / len(self.recent)
+
     def add_game(self, stats, team_volumes, share_weight):
         self.games += 1
         self.recent.append(stats)
@@ -288,7 +294,9 @@ def build_rows(
                     return sum(
                         lately[p][volume] for p in group if players[p].position in positions
                     )
-                shared[volume] = (add_up(gone), add_up(available & set(lately)))
+                least = STARS.get(volume, np.inf)
+                stars = {p for p in gone if lately[p][f"usual_{volume}"] >= least}
+                shared[volume] = (add_up(gone), add_up(available & set(lately)), add_up(stars))
 
             home_margin, total = lines.get(game.game_id, (np.nan, np.nan))
             about_game = {
@@ -322,13 +330,15 @@ def build_rows(
                         player, chart, old_charts[team], unavailable, usual_share
                     ),
                 }
-                for volume, (missing, present) in shared.items():
+                for volume, (missing, present, stars) in shared.items():
                     share = state.share(volume)
                     row[f"share_{volume}"] = share
                     # His part of the missing teammates' work, if split by usual shares.
                     # Someone who hasn't played lately joins those who have.
                     splitting = present + (0.0 if player in lately else share)
                     row[f"extra_{volume}"] = missing * share / splitting if splitting else 0.0
+                    if volume in STARS:  # the same, counting only the stars
+                        row[f"star_{volume}"] = stars * share / splitting if splitting else 0.0
                 rows.append(row | state.describe())
 
         # Only now look at what happened, for use in later games.
@@ -345,6 +355,7 @@ def build_rows(
             lineups[team].append(
                 {
                     row["player_id"]: {v: players[row["player_id"]].share(v) for v in VOLUMES}
+                    | {f"usual_{v}": players[row["player_id"]].usual(v) for v in VOLUMES}
                     for row in stats
                 }
             )
