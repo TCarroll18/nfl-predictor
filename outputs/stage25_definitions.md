@@ -23,32 +23,29 @@ One more input in the share step: 1 for these players, and 0 for everyone else. 
 share of the work from earlier seasons. Yards per carry, yards per target and catch rate stay the same. So do all other
 inputs and settings.
 
-## The test
+## The test (option A)
+
+The first version of these rules asked for 2013–2022. That test never ran, because 2013–2017 can't be tested without leaks
+([stage25_data_check.md](stage25_data_check.md)). The rules below replaced it on December 28, 2026, before any test code was written.
 
 RB rushing yards (against `props-v5`), WR/TE receiving yards and WR/TE catches (against `props-v4`), each on its own. The seasons are
-2013 to 2022, each predicted from earlier ones only. A stat passes only if all of these are true:
+2018 to 2022, each predicted from earlier ones only. A stat passes only if all of these are true:
 
-1. For the players who get the boost, the average miss is lower.
-2. It is lower in at least 7 of 10 seasons.
+1. For the players who get the boost, among those we project (main group and expanded role), the average miss is lower.
+2. It is lower in 5 of 5 seasons.
 3. The 98% range for that gain excludes zero, drawing whole games (10,000 draws, seed 0).
-4. It is also lower in 2013–2017 on its own.
-5. For everyone we project in that stat, the average miss is no higher.
+4. For everyone we project in that stat, the average miss is no higher.
 
-One version, with no retuning. 2023–2026 isn't scored, and no betting lines or prop credits are used.
+It runs once, in one version, with no retuning. 2023–2026 isn't scored, and no betting lines or prop credits are used. Before
+anything is scored, a test scrambles a week's results and every later one, and checks that the new input doesn't change.
 
-## First: can 2013–2017 be tested without leaks?
-
-Before anything is scored, each part of the current versions is checked for each season from 2013 to 2017:
-
-- **The data exists:** player stats, snaps, injury reports, weekly rosters, depth charts and wind forecasts, for that season and
-  for at least one earlier season to learn from.
-- **Our own spread and total exist,** made from earlier seasons only.
-- **Nothing in the model learned from that season or a later one,** including the Role Scores.
-- **The settings used** weren't chosen on that season or a later one.
-
-If any of these fails, the test stops there and nothing is scored. The owner decides what to do next.
+**The pattern was found on these same seasons, so even a pass is weak evidence.** Live games would be the real test.
 
 ## If a stat passes
 
 It is logged in the background on live games first. Nothing shown on the site is replaced. The report repeats where the
 pattern was found.
+
+## If a stat fails
+
+It is written up and not used. Replacements aren't tested again on 2018–2022.
