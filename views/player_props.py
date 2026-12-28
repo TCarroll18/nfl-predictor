@@ -55,6 +55,10 @@ an average defense, in an even game with no wind and nobody out. Then it adds th
 at a time. No wind effect can mean calm, indoors or no forecast yet.</p>
 <p><strong>Expanded role</strong> means he usually does less, but is expected to start because
 someone ahead of him is out. Those projections are less certain.</p>
+<p><strong>Stepping in for a main starter</strong> means that and more: the player who is out has the most
+carries a game of the team’s backs, or the most targets of its wide receivers and tight ends. We have
+been too low on these players more often than not. A fix we tested didn’t make the projections more
+accurate, so they stay as they are.</p>
 <p><strong>Rising young receiver</strong> means he is in his first two seasons, and his last 3 games
 averaged at least 1.5 more targets than his last 8. It’s information only. It isn’t a pick, and it
 doesn’t change the order.</p>

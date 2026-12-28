@@ -207,6 +207,9 @@ learn and to show employers, so I need to be able to explain every part of it.
   It failed for rushing yards, receiving yards and catches, and isn't used. It is closed. Don't try other cutoffs.
 - The "Left last game injured" tag marks a receiver or running back whose last game is left out of his Role Score. It is
   information only.
+- From December 28, 2026, rushing and receiving yards show a "Stepping in for a main starter" warning on expanded role
+  players whose team's main back or receiver is out (most carries or targets a game). It says how often such players beat our
+  number on 2018–2022: 62% for rushing yards and 56% for receiving yards. They stay out of Quick picks. It never changes a projection.
 - The "Rising young receiver" tag marks a WR or TE in his first two seasons whose last-3 targets are 1.5
   or more above his last-8 average. It is information only, and never changes a projection or a ranking.
 - Stage 19 added RB receptions, RB receiving yards and QB rushing yards, by
