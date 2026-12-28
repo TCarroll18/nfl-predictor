@@ -123,6 +123,9 @@ def test_the_breakdown_shows_both_and_still_adds_up():
     assert found["corners"] + found["top_out"] + 59.6 == pytest.approx(63.4)
     page = draw_reasons(make_player(found, 63.4))
     assert "Top receiver out: +2.4 yards (+3.9%)" in page and "Opponent missing 2+ starting corners" in page
+    # The total is the logged number, 250.54 less 2.1%, and not 250.5 less 2.1%.
+    exact = add_adjustments(reasons | {"total": 250.5}, 0.0, -0.021, "passing_yards", 250.54)
+    assert exact["total"] == 245.3 and exact["top_out"] == -5.2
     lower = add_adjustments(reasons | {"total": 250.0}, 0.0, -0.021, "passing_yards")
     assert "Top receiver out: −5.2 yards (−2.1%)" in draw_reasons(make_player(lower, 244.8))
 

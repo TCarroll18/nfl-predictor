@@ -90,10 +90,16 @@ def is_stepping_in(rows, market):
     return expanded_group(rows, market) & rows[column].astype(bool)
 
 
-def add_adjustments(reasons, corners, top_out, market_name):
-    """Add what missing cornerbacks and his team's missing top receiver change, if they apply."""
+def add_adjustments(reasons, corners, top_out, market_name, exact=None):
+    """Add what missing cornerbacks and his team's missing top receiver change, if they apply.
+
+    `exact` is his projection before either, unrounded, so the total matches the logged number.
+    """
+    if not corners and not top_out:
+        return reasons
     places, start = decimals(market_name), reasons["total"]
-    total = round(start * (1 + corners) * (1 + top_out), places)
+    exact = start if exact is None else exact
+    total = round(exact * (1 + corners) * (1 + top_out), places)
     result = reasons | {"total": total}
     if corners:
         added = round(start * corners if top_out else total - start, places)
@@ -116,17 +122,18 @@ def explain_players(tables, models, ordinary, adjustments=Adjustments()):
             continue
         reasons = explain(rows, market, model, ordinary)
         shares = adjustments.find(rows, market.name, main_group(rows, market))
-        logged = (project(rows, market, model)["projection"] * multiply(shares)).round(1)  # as in the log
+        exact = project(rows, market, model)["projection"]
+        logged = (exact * multiply(shares)).round(1)  # as in the log
         rising = is_rising(rows) if "young" in rows else [False] * len(rows)
         left = rows["left_injured"] if "left_injured" in rows else [False] * len(rows)
         hand = rows["set_by_hand"] if "set_by_hand" in rows else [False] * len(rows)
-        for game, player, projection, corners, top_out, row, *tags in zip(
-            rows["game_id"], rows["player_id"], logged, shares["corners"], shares["top_out"], reasons.to_dict("records"), rising, left, hand,
+        for game, player, projection, before, corners, top_out, row, *tags in zip(
+            rows["game_id"], rows["player_id"], logged, exact, shares["corners"], shares["top_out"], reasons.to_dict("records"), rising, left, hand,
             is_stepping_in(rows, market),
         ):  # fmt: skip
             found.setdefault(game, {}).setdefault(market.name, {})[player] = {
                 "projection": projection,
-                **add_adjustments(round_reasons(row, market.name), corners, top_out, market.name),
+                **add_adjustments(round_reasons(row, market.name), corners, top_out, market.name, before),
                 "opponent_share": round(row["opponent_share"], 4) + 0.0,
             } | {name: True for name, tagged in zip(TAGS, tags) if tagged}
     return found
