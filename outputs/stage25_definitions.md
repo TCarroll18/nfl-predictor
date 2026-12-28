@@ -4,8 +4,7 @@ Committed on December 28, 2026, before any stage 25 code was run.
 
 **Where the idea came from.** On December 28, a read-only check of 2018–2022 found that players stepping in for a team's
 main receiver or main back were projected too low, by about 5 yards on average. When only role players were out, the
-receivers' gap was about 1 yard. So the pattern was found on five of the seasons tested here. A simplified check of 2012–2017, done
-outside this project, also found these players projected too low, but with only a small, unproven accuracy gain.
+receivers' gap was about 1 yard. So the pattern was found on five of the seasons tested here.
 
 ## Who gets it
 
