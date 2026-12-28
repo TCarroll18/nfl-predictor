@@ -8,6 +8,7 @@ from pathlib import Path
 
 import pandas as pd
 
+from src.corners import find_boost
 from src.live import LiveDataError, format_utc
 from src.prop_models import MARKETS, expanded_group, main_group, project
 from src.prop_totals import add_teams, add_up_yards, predict_points
@@ -63,8 +64,11 @@ def usual_rates(player_games, games, season):
     return {rate: float(teams[f"off_{rate}"].mean()) for rate in RATES}
 
 
-def project_players(tables, models, usual):
-    """Return a projection for each player in the main or expanded group."""
+def project_players(tables, models, usual, boost=None, missing=None):
+    """Return a projection for each player in the main or expanded group.
+
+    `boost` holds the missing cornerbacks boost, and `missing` each team's missing starting corners.
+    """
     found = []
     for market in MARKETS:
         if market.name not in models:
@@ -77,6 +81,7 @@ def project_players(tables, models, usual):
         if rows.empty:
             continue
         rows = rows.join(project(rows, market, model))
+        rows["projection"] *= 1 + find_boost(rows, market.name, boost, missing)
         found.append(
             pd.DataFrame(
                 {
@@ -155,10 +160,14 @@ def make_player_rows(players, names, log, upcoming, version, code_commit, now):
     """Return a row for each new or changed projection, and each player who dropped out.
 
     `version` maps each market to the version that projects it. A new version counts as a change.
+    Boosted players come with a version of their own.
     """
     players = players.assign(player=players["player_id"].map(names).fillna(players["player_id"]))
     players = players[players["game_id"].isin(upcoming["game_id"])]
     versions = players["market"].map(version)
+    if "own_version" in players:
+        versions = players["own_version"].fillna(versions)
+        players = players.drop(columns="own_version")
     rows = add_run_details(players, upcoming, versions, code_commit, now)
     if log is None:
         return rows

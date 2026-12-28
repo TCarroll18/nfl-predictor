@@ -8,6 +8,7 @@ from pathlib import Path
 
 import pandas as pd
 
+from src.corners import VERSION as BOOSTED
 from src.evaluate import moneyline_to_probability
 from src.lines import find_result, find_share
 from src.live_props import ACTIVE, EXPANDED, last_rows
@@ -160,6 +161,31 @@ def grade_props(log, results, lines, details, cutoffs):
     table = pd.DataFrame(rows, columns=COLUMNS)
     numbers = ["ours", "last8", "line", "actual", "break_even"]
     return table.astype(dict.fromkeys(numbers, float))
+
+
+def compare_boost(log, unboosted, results):
+    """The boosted and unboosted average misses, on the boosted props of players who played.
+
+    A line isn't needed. Returns (player games, {stat: its props and both misses}).
+    """
+    keys = ["game_id", "player_id", "market"]
+    if log is None or unboosted is None:
+        return 0, {}
+    last = last_rows(log, keys)
+    last = last[(last["version"] == BOOSTED) & (last["status"] == ACTIVE)]
+    plain = last_rows(unboosted, keys)
+    plain = plain[plain["status"] == ACTIVE].set_index(keys)["projection"]
+    rows = last.join(plain.rename("plain"), on=keys).dropna(subset=["plain"])
+    found = [results.get(game, {}).get(player) for game, player in zip(rows["game_id"], rows["player_id"])]
+    rows = rows[pd.Series([numbers is not None for numbers in found], index=rows.index, dtype=bool)]
+    actual = [numbers[market] for numbers, market in zip(filter(None, found), rows["market"])]
+    rows = rows.assign(actual=actual)
+    stats = {
+        market: {"props": len(some), "boosted": float((some["projection"] - some["actual"]).abs().mean()),
+                 "unboosted": float((some["plain"] - some["actual"]).abs().mean())}
+        for market, some in rows.groupby("market")
+    }  # fmt: skip
+    return len(rows.drop_duplicates(["game_id", "player_id"])), stats
 
 
 def grade_new_props(log, results, lines, details, cutoffs):

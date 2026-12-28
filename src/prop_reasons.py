@@ -10,6 +10,7 @@ from pathlib import Path
 
 import pandas as pd
 
+from src.corners import find_boost
 from src.prop_models import MARKETS, expanded_group, main_group, project
 from src.prop_volume import is_rising
 from src.props import RATES, VOLUMES
@@ -89,7 +90,16 @@ def is_stepping_in(rows, market):
     return expanded_group(rows, market) & rows[column].astype(bool)
 
 
-def explain_players(tables, models, ordinary):
+def add_boost(reasons, share, market_name):
+    """Add what the missing cornerbacks boost gives him, if he has it."""
+    if not share:
+        return reasons
+    total = round(reasons["total"] * (1 + share), decimals(market_name))
+    added = round(total - reasons["total"], decimals(market_name))
+    return reasons | {"corners": added, "corners_share": share, "total": total}
+
+
+def explain_players(tables, models, ordinary, boost=None, missing=None):
     """Return {game: {market: {player: his reasons}}} for everyone who is projected."""
     found = {}
     for market in MARKETS:
@@ -101,17 +111,18 @@ def explain_players(tables, models, ordinary):
         if rows.empty:
             continue
         reasons = explain(rows, market, model, ordinary)
-        logged = project(rows, market, model)["projection"].round(1)  # as in the log
+        shares = find_boost(rows, market.name, boost, missing)
+        logged = (project(rows, market, model)["projection"] * (1 + shares)).round(1)  # as in the log
         rising = is_rising(rows) if "young" in rows else [False] * len(rows)
         left = rows["left_injured"] if "left_injured" in rows else [False] * len(rows)
         hand = rows["set_by_hand"] if "set_by_hand" in rows else [False] * len(rows)
-        for game, player, projection, row, *tags in zip(
-            rows["game_id"], rows["player_id"], logged, reasons.to_dict("records"), rising, left, hand,
+        for game, player, projection, share, row, *tags in zip(
+            rows["game_id"], rows["player_id"], logged, shares, reasons.to_dict("records"), rising, left, hand,
             is_stepping_in(rows, market),
         ):  # fmt: skip
             found.setdefault(game, {}).setdefault(market.name, {})[player] = {
                 "projection": projection,
-                **round_reasons(row, market.name),
+                **add_boost(round_reasons(row, market.name), share, market.name),
                 "opponent_share": round(row["opponent_share"], 4) + 0.0,
             } | {name: True for name, tagged in zip(TAGS, tags) if tagged}
     return found

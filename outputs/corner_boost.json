@@ -1,0 +1,51 @@
+{
+ "version": "props-v6",
+ "replaces": "props-v4",
+ "in_use": true,
+ "passed_our_test": false,
+ "used_because": "Owner's decision on December 28, 2026. It hasn't passed the usual test",
+ "worked_out_on": "2018-2022",
+ "rules": "outputs/corner_boost_rules.md",
+ "boosts": {
+  "receiving_yards": 0.024,
+  "receptions": 0.025
+ },
+ "details": {
+  "receiving_yards": {
+   "boosted": {
+    "players": 248,
+    "games": 79,
+    "actual": 49.403225806451616,
+    "projected": 41.10925328342103,
+    "ratio": 1.2017543949497
+   },
+   "others": {
+    "players": 8531,
+    "games": 1372,
+    "actual": 47.238072910561485,
+    "projected": 41.17894356739088,
+    "ratio": 1.1471414470178092
+   },
+   "full_boost": 0.04760785871164064,
+   "boost": 0.024
+  },
+  "receptions": {
+   "boosted": {
+    "players": 248,
+    "games": 79,
+    "actual": 4.024193548387097,
+    "projected": 3.553885706064297,
+    "ratio": 1.132336231725256
+   },
+   "others": {
+    "players": 8532,
+    "games": 1372,
+    "actual": 3.8034458509142053,
+    "projected": 3.5256454484754887,
+    "ratio": 1.078794197118953
+   },
+   "full_boost": 0.04963137060738143,
+   "boost": 0.025
+  }
+ }
+}

@@ -3,6 +3,7 @@
 import pandas as pd
 import streamlit as st
 
+from src.corners import UNBOOSTED_LOG
 from src.lines import TOO_FEW, find_share, list_live_games, summarize
 from src.live_props import PROPS_LOG, replaced_on
 from src.live_totals import compare_with_previous, started_on
@@ -10,8 +11,8 @@ from src.prop_cards import MARKET_NAMES
 from src.prop_new import MEASURED
 from src.prop_new_live import NEW_FIRST_DAY, NEW_RESULTS
 from src.prop_reasons import CUTOFFS, DETAILS
-from src.prop_record import RESULTS, games_to_grade, grade_new_props, grade_props, summarize_all_props, summarize_props
-from src.prop_record_cards import draw_expanded, draw_games, draw_props_box, draw_summary
+from src.prop_record import RESULTS, compare_boost, games_to_grade, grade_new_props, grade_props, summarize_all_props, summarize_props
+from src.prop_record_cards import draw_boost, draw_expanded, draw_games, draw_props_box, draw_summary
 from src.quick_cards import draw_graded, draw_record
 from src.quick_picks import QUICK_LOG, grade_lists
 from src.quick_picks import summarize as summarize_quick
@@ -242,6 +243,9 @@ st.subheader("Live: player props")
 try:
     note_new_versions()
     show_player_props()
+    unboosted = read_csv(UNBOOSTED_LOG)
+    if unboosted is not None:
+        st.html(draw_boost(*compare_boost(read_csv(PROPS_LOG), unboosted, read_json(RESULTS))))
 except Exception:  # whatever went wrong, the other results still show
     st.info("Player results aren’t available right now.")
 

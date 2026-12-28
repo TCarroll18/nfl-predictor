@@ -19,7 +19,8 @@ Things to try later. Any new model must be chosen on seasons before 2023, and th
   look at the same group using only games graded live.
 - **Missing cornerbacks and receivers' projections.** *Checked, no gain found.* The idea was to raise opposing
   receivers when starting cornerbacks are out. The owner checked it outside this project on December 27, 2026. It
-  wasn't tested here, so there is no report or code for it.
+  wasn't tested here, so there is no report or code for it. On December 28, 2026 the owner chose a small boost for games with two or
+  more starting cornerbacks out ([rules](outputs/corner_boost_rules.md)). It hasn't passed our usual test.
 - **The spread for yards and catches per throw (for Tuesday, December 29, untested).** Receiver projections use our
   predicted total for this part, but not our spread, so a team's expected points only partly reach it. Checked on
   2018–2022 with the existing season-by-season projections, nothing fitted or changed:

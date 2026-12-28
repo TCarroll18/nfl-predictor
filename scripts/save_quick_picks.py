@@ -18,6 +18,7 @@ import pandas as pd
 from scripts.log_signals import read, save
 from scripts.predict_live import LOG, check_code_is_committed, git, show_on_github, utc_now
 from scripts.save_rain import RAIN_LOG
+from src.corners import UNBOOSTED_LOG
 from src.forecasts import FORECAST_LOG
 from src.live_props import PROPS_LOG
 from src.live_scores import SCORE_LOG, scores_that_count
@@ -47,6 +48,7 @@ def load_saved():
         "winds": read(FORECAST_LOG),
         "rain": read(RAIN_LOG),
         "props": read(PROPS_LOG),
+        "unboosted": read(UNBOOSTED_LOG),
         "prop_details": read_json(DETAILS),
         "props_run": read_json(PROPS_RUN),
         "lines": read(PROP_LINES),
