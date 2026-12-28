@@ -439,3 +439,7 @@ logged_at_utc,scope,kind,kickoff_utc,season,week,game_id,player,player_id,side,o
 2026-12-27T23:39:23Z,week,receptions,2026-12-28T01:20:00Z,2026,16,2026_16_JAX_DAL,Jakobi Meyers,00-0034960,over,4.9,,2026-12-27T23:38:47Z,Mostly recent workload and efficiency: about 4.7 catches,,,,,quick-picks-v1,125d65cf275a49a358c523eb772e6fc768653088
 2026-12-27T23:39:23Z,week,receiving_yards,2026-12-28T01:20:00Z,2026,16,2026_16_JAX_DAL,Parker Washington,00-0038606,under,63.9,,2026-12-27T23:38:47Z,Mostly recent workload and efficiency: about 59 yards,,,,,quick-picks-v1,125d65cf275a49a358c523eb772e6fc768653088
 2026-12-27T23:39:23Z,week,winner,2026-12-29T01:15:00Z,2026,16,2026_16_NYG_DET,,,DET,0.72845,0.713979,,Better results and home field,,,,,quick-picks-v1,125d65cf275a49a358c523eb772e6fc768653088
+2026-12-28T12:44:50Z,today,summary,,2026,16,,,,,,,,,1.0,0.0,0.0,0.0,quick-picks-v1,fdba8927536bcdcbcf9531b9e37d11d78b0fee05
+2026-12-28T12:44:50Z,today,winner,2026-12-29T01:15:00Z,2026,16,2026_16_NYG_DET,,,DET,0.72845,0.736786,,Better results and home field,,,,,quick-picks-v1,fdba8927536bcdcbcf9531b9e37d11d78b0fee05
+2026-12-28T12:44:50Z,week,summary,,2026,16,,,,,,,,,1.0,0.0,0.0,0.0,quick-picks-v1,fdba8927536bcdcbcf9531b9e37d11d78b0fee05
+2026-12-28T12:44:50Z,week,winner,2026-12-29T01:15:00Z,2026,16,2026_16_NYG_DET,,,DET,0.72845,0.736786,,Better results and home field,,,,,quick-picks-v1,fdba8927536bcdcbcf9531b9e37d11d78b0fee05
