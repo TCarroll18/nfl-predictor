@@ -447,3 +447,11 @@ logged_at_utc,scope,kind,kickoff_utc,season,week,game_id,player,player_id,side,o
 2026-12-28T16:46:33Z,today,winner,2026-12-29T01:15:00Z,2026,16,2026_16_NYG_DET,,,DET,0.72845,0.733114,,Better results and home field,,,,,quick-picks-v1,d5e812c13083e9edf5f8dd9daa2cbb3791cdbedc
 2026-12-28T16:46:33Z,week,summary,,2026,16,,,,,,,,,1.0,0.0,0.0,0.0,quick-picks-v1,d5e812c13083e9edf5f8dd9daa2cbb3791cdbedc
 2026-12-28T16:46:33Z,week,winner,2026-12-29T01:15:00Z,2026,16,2026_16_NYG_DET,,,DET,0.72845,0.733114,,Better results and home field,,,,,quick-picks-v1,d5e812c13083e9edf5f8dd9daa2cbb3791cdbedc
+2026-12-28T17:12:08Z,today,summary,,2026,16,,,,,,,,,1.0,0.0,0.0,0.0,quick-picks-v1,7b0e14c01fc7ef0a51ffc00924da2dcfe664196b
+2026-12-28T17:12:08Z,today,winner,2026-12-29T01:15:00Z,2026,16,2026_16_NYG_DET,,,DET,0.72845,0.73297,,Better results and home field,,,,,quick-picks-v1,7b0e14c01fc7ef0a51ffc00924da2dcfe664196b
+2026-12-28T17:12:08Z,today,receptions,2026-12-29T01:15:00Z,2026,16,2026_16_NYG_DET,Amon-Ra St. Brown,00-0036963,under,5.7,,2026-12-28T17:11:32Z,Mostly recent workload and efficiency: about 5.8 catches,,,,,quick-picks-v1,7b0e14c01fc7ef0a51ffc00924da2dcfe664196b
+2026-12-28T17:12:08Z,today,receiving_yards,2026-12-29T01:15:00Z,2026,16,2026_16_NYG_DET,Malik Nabers,00-0039337,under,61.5,,2026-12-28T17:11:32Z,Mostly recent workload and efficiency: about 60 yards,,,,,quick-picks-v1,7b0e14c01fc7ef0a51ffc00924da2dcfe664196b
+2026-12-28T17:12:08Z,week,summary,,2026,16,,,,,,,,,1.0,0.0,0.0,0.0,quick-picks-v1,7b0e14c01fc7ef0a51ffc00924da2dcfe664196b
+2026-12-28T17:12:08Z,week,winner,2026-12-29T01:15:00Z,2026,16,2026_16_NYG_DET,,,DET,0.72845,0.73297,,Better results and home field,,,,,quick-picks-v1,7b0e14c01fc7ef0a51ffc00924da2dcfe664196b
+2026-12-28T17:12:08Z,week,receptions,2026-12-29T01:15:00Z,2026,16,2026_16_NYG_DET,Amon-Ra St. Brown,00-0036963,under,5.7,,2026-12-28T17:11:32Z,Mostly recent workload and efficiency: about 5.8 catches,,,,,quick-picks-v1,7b0e14c01fc7ef0a51ffc00924da2dcfe664196b
+2026-12-28T17:12:08Z,week,receiving_yards,2026-12-29T01:15:00Z,2026,16,2026_16_NYG_DET,Malik Nabers,00-0039337,under,61.5,,2026-12-28T17:11:32Z,Mostly recent workload and efficiency: about 60 yards,,,,,quick-picks-v1,7b0e14c01fc7ef0a51ffc00924da2dcfe664196b
