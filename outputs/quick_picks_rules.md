@@ -34,6 +34,12 @@ From the differences only: expanded role players, numbers exactly on the line, t
 the market, and totals and props in outdoor games until both forecasts, wind and rain, are saved and
 under 24 hours old. Spreads and winners don't use the weather, so they don't wait for it.
 
+**Players stepping in for a main starter** are left out of rushing yards and receiving yards, starting
+with games that kick off after this rule was added on December 28, 2026. They are the expanded role players
+whose team's main back or receiver is out. On 2018–2022 they beat our number 62% of the time for rushing
+yards and 56% for receiving yards. The expanded role rule above has left them out since the first list, so
+no list changes. They are still logged, and graded on the Track record page.
+
 **Small gaps** are left out of the differences too: anything the site already calls Toss-up or Small.
 A gap exactly on the cutoff stays in, as on the other pages.
 

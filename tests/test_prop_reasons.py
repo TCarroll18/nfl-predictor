@@ -13,6 +13,7 @@ from src.prop_cards import (
     compare_with_line,
     draw_badge,
     draw_key_matchups,
+    draw_prop,
     draw_reasons,
     filter_props,
     key_matchups,
@@ -27,6 +28,7 @@ from src.prop_reasons import (
     explain,
     explain_players,
     find_cutoffs,
+    is_stepping_in,
     label_matchup,
     ordinary_values,
     reasons_for,
@@ -250,3 +252,33 @@ def test_the_matchup_is_compared_with_the_line_in_words(opponent, projection, la
                 reasons={"opponent": opponent}, label=label)  # fmt: skip
     assert compare_with_line(prop) == text
     assert compare_with_line(replace(prop, line=None)) == ""
+
+
+# --- Stepping in for a main starter ---
+
+
+@pytest.mark.parametrize("main_out, moving_up, last8, expected", [
+    (True, True, 5.0, True),
+    (False, True, 5.0, False),  # only role players are out
+    (True, False, 5.0, False),  # he isn't taking a starting spot
+    (True, True, 9.0, False),  # he is in the main group
+])  # fmt: skip
+def test_who_is_stepping_in(main_out, moving_up, last8, expected):
+    rows = pd.DataFrame([{"position": "RB", "games": 10, "last8_carries": last8, "moving_up": moving_up,
+                          "main_out_carries": main_out}])  # fmt: skip
+    rushing = next(market for market in MARKETS if market.name == "rushing_yards")
+    assert is_stepping_in(rows, rushing).tolist() == [expected]
+
+
+@pytest.mark.parametrize("market, position, share", [
+    ("rushing_yards", "RB", "62% of the time for rushing yards"),
+    ("receiving_yards", "WR", "56% of the time for receiving yards"),
+])  # fmt: skip
+def test_the_warning_shows_only_that_stats_figure(market, position, share):
+    prop = Prop("A", "MIN", position, market, 31.2, 20.0, 40.5, 5, True, "")
+    assert "Stepping in" not in draw_prop(prop)
+    prop.stepping_in = True
+    html = draw_prop(prop)
+    assert f"Players like this beat our number {share} (2018–2022)." in html
+    assert html.count("% of the time") == 1
+    assert '<strong class="number">31<' in html  # the projection doesn't change

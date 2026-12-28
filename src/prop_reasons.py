@@ -27,7 +27,10 @@ STEPS = {
 }
 REASONS = ["role", *STEPS]
 CATCHES = ("receptions", "rb_receptions")  # counted in catches. The others are yards
-TAGS = ["rising", "left_injured", "set_by_hand"]  # information only. Each is saved only when it is true
+# Information only. Each is saved only when it is true.
+TAGS = ["rising", "left_injured", "set_by_hand", "stepping_in"]
+# How often players stepping in for a team's main back or receiver beat our number on 2018-2022, in %.
+STEPPING_IN = {"rushing_yards": 62, "receiving_yards": 56}
 
 STRONG_PLUS, PLUS, NEUTRAL = "Strong plus", "Plus", "Neutral"
 MINUS, STRONG_MINUS = "Minus", "Strong minus"
@@ -78,6 +81,14 @@ def round_reasons(reasons, market_name):
     return {"role": round(total - sum(shown.values()), places) + 0.0, **shown, "total": total}
 
 
+def is_stepping_in(rows, market):
+    """Expanded role players whose team's main back or receiver is out, for the stats with a warning."""
+    column = f"main_out_{market.volume}"
+    if market.name not in STEPPING_IN or column not in rows:
+        return pd.Series(False, index=rows.index)
+    return expanded_group(rows, market) & rows[column].astype(bool)
+
+
 def explain_players(tables, models, ordinary):
     """Return {game: {market: {player: his reasons}}} for everyone who is projected."""
     found = {}
@@ -95,8 +106,9 @@ def explain_players(tables, models, ordinary):
         left = rows["left_injured"] if "left_injured" in rows else [False] * len(rows)
         hand = rows["set_by_hand"] if "set_by_hand" in rows else [False] * len(rows)
         for game, player, projection, row, *tags in zip(
-            rows["game_id"], rows["player_id"], logged, reasons.to_dict("records"), rising, left, hand
-        ):
+            rows["game_id"], rows["player_id"], logged, reasons.to_dict("records"), rising, left, hand,
+            is_stepping_in(rows, market),
+        ):  # fmt: skip
             found.setdefault(game, {}).setdefault(market.name, {})[player] = {
                 "projection": projection,
                 **round_reasons(row, market.name),

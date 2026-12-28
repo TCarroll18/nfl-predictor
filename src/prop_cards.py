@@ -16,6 +16,7 @@ from src.prop_reasons import (
     MINUS,
     NEUTRAL,
     PLUS,
+    STEPPING_IN,
     STRONG_MINUS,
     STRONG_PLUS,
     decimals,
@@ -129,6 +130,7 @@ class Prop:
     is_rising: bool = False  # a young receiver with a jump in targets. Information only
     left_injured: bool = False  # he left his last game injured, so it isn't in his Role Score
     set_by_hand: bool = False  # someone set him as active, in player_status_overrides.csv
+    stepping_in: bool = False  # his team's main back or receiver is out, and he usually does less
     hand: float | None = None  # a number set by hand, from hand_projections.csv. Never graded
     hand_reason: str = ""
 
@@ -222,6 +224,7 @@ def list_props(log, season, week, market, teams, lines, details=None, cutoffs=No
                 bool(reasons and reasons.get("rising")),
                 bool(reasons and reasons.get("left_injured")),
                 bool(reasons and reasons.get("set_by_hand")),
+                bool(reasons and reasons.get("stepping_in")),
             )
         )  # fmt: skip
     return result
@@ -378,6 +381,14 @@ def draw_prop(prop, where="", is_open=False):
         rising += '<span class="left">Left last game injured</span>'
     if prop.set_by_hand:
         rising += '<span class="left">Active (Set by hand)</span>'
+    warning = ""
+    if prop.stepping_in:
+        rising += '<span class="left">Stepping in for a main starter</span>'
+        kind = "rushing" if prop.market == "rushing_yards" else "receiving"
+        warning = (
+            "<p><strong>Stepping in for a main starter.</strong> Players like this beat our number "
+            f"{STEPPING_IN[prop.market]}% of the time for {kind} yards (2018–2022).</p>"
+        )
     by_hand = ""
     if prop.hand is not None:
         model = show_number(prop.projection, prop.market)
@@ -396,7 +407,7 @@ def draw_prop(prop, where="", is_open=False):
         f'<strong class="number">{show_number(prop.shown, prop.market)}</strong>'
         f'<span class="number">{show_number(prop.last8, prop.market)}</span>'
         f'<span class="number">{line}</span></summary>'
-        f'<div class="inside">{by_hand}<p>{escape(prop.note)}</p>{compared}<p class="note">{source}</p>'
+        f'<div class="inside">{by_hand}{warning}<p>{escape(prop.note)}</p>{compared}<p class="note">{source}</p>'
         f"{draw_reasons(prop)}</div></details>"
     )
 
