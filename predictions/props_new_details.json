@@ -823,13 +823,13 @@
   "rb_receptions": {
    "00-0039139": {
     "projection": 3.5,
-    "role": 3.37,
+    "role": 3.36,
     "injuries": 0.02,
     "script": 0.16,
     "opponent": -0.06,
     "wind": 0.0,
-    "total": 3.49,
-    "opponent_share": -0.0182
+    "total": 3.48,
+    "opponent_share": -0.018
    },
    "00-0040715": {
     "projection": 1.6,
@@ -839,19 +839,19 @@
     "opponent": 0.09,
     "wind": 0.0,
     "total": 1.55,
-    "opponent_share": 0.0623
+    "opponent_share": 0.0627
    }
   },
   "rb_receiving_yards": {
    "00-0039139": {
     "projection": 27.2,
-    "role": 26.8,
+    "role": 26.7,
     "injuries": 0.2,
     "script": 0.3,
-    "opponent": -0.1,
+    "opponent": 0.0,
     "wind": 0.0,
     "total": 27.2,
-    "opponent_share": -0.0022
+    "opponent_share": -0.0014
    },
    "00-0040715": {
     "projection": 9.7,
@@ -861,19 +861,19 @@
     "opponent": 0.5,
     "wind": 0.0,
     "total": 9.7,
-    "opponent_share": 0.0515
+    "opponent_share": 0.0529
    }
   },
   "qb_rushing_yards": {
    "00-0033106": {
     "projection": 3.1,
-    "role": 3.2,
+    "role": 3.3,
     "injuries": 0.0,
     "script": 0.0,
-    "opponent": -0.1,
+    "opponent": -0.2,
     "wind": 0.0,
     "total": 3.1,
-    "opponent_share": -0.0455
+    "opponent_share": -0.0464
    },
    "00-0039923": {
     "projection": 12.3,
@@ -883,7 +883,7 @@
     "opponent": 0.0,
     "wind": 0.0,
     "total": 12.3,
-    "opponent_share": 0.0023
+    "opponent_share": 0.0019
    }
   }
  }
