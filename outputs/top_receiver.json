@@ -1,0 +1,139 @@
+{
+ "version": "props-v7",
+ "in_use": true,
+ "passed_our_test": false,
+ "used_because": "Owner's decision on December 28, 2026. It hasn't passed the usual test",
+ "worked_out_on": "2018-2022",
+ "rules": "outputs/top_receiver_rules.md",
+ "changes": {
+  "receiving_yards": {
+   "main": 0.039,
+   "expanded role": 0.102
+  },
+  "receptions": {
+   "main": 0.03,
+   "expanded role": 0.079
+  },
+  "passing_yards": {
+   "main": -0.021
+  }
+ },
+ "details": {
+  "receiving_yards": {
+   "main": {
+    "affected": {
+     "players": 228,
+     "games": 97,
+     "actual": 45.99122807017544,
+     "projected": 37.82124732283525,
+     "ratio": 1.21601563474633
+    },
+    "others": {
+     "players": 7599,
+     "games": 1366,
+     "actual": 50.21923937360179,
+     "projected": 44.512311673682454,
+     "ratio": 1.1282100948105445
+    },
+    "full_effect": 0.07782729505760222,
+    "range_95": [
+     -0.02649477243102347,
+     0.18816476595403303
+    ],
+    "change": 0.039
+   },
+   "expanded role": {
+    "affected": {
+     "players": 116,
+     "games": 80,
+     "actual": 28.25,
+     "projected": 15.180706754563609,
+     "ratio": 1.860914676552033
+    },
+    "others": {
+     "players": 836,
+     "games": 614,
+     "actual": 23.757177033492823,
+     "projected": 15.382056945276453,
+     "ratio": 1.5444733508666548
+    },
+    "full_effect": 0.20488623226021518,
+    "range_95": [
+     -0.046887594753297755,
+     0.4850756294894088
+    ],
+    "change": 0.102
+   }
+  },
+  "receptions": {
+   "main": {
+    "affected": {
+     "players": 228,
+     "games": 97,
+     "actual": 3.736842105263158,
+     "projected": 3.3152005260791264,
+     "ratio": 1.1271843364729148
+    },
+    "others": {
+     "players": 7599,
+     "games": 1366,
+     "actual": 4.031846295565206,
+     "projected": 3.7894643630235034,
+     "ratio": 1.0639620561963308
+    },
+    "full_effect": 0.05942155541016558,
+    "range_95": [
+     -0.022834503158092934,
+     0.14688164009384855
+    ],
+    "change": 0.03
+   },
+   "expanded role": {
+    "affected": {
+     "players": 116,
+     "games": 80,
+     "actual": 2.2413793103448274,
+     "projected": 1.4196328677764263,
+     "ratio": 1.5788443344901588
+    },
+    "others": {
+     "players": 837,
+     "games": 614,
+     "actual": 2.029868578255675,
+     "projected": 1.4880379859893857,
+     "ratio": 1.3641241671031872
+    },
+    "full_effect": 0.1574051487138044,
+    "range_95": [
+     -0.046767965044467154,
+     0.38445325296923094
+    ],
+    "change": 0.079
+   }
+  },
+  "passing_yards": {
+   "main": {
+    "affected": {
+     "players": 100,
+     "games": 96,
+     "actual": 232.37,
+     "projected": 240.038904058473,
+     "ratio": 0.9680514119636003
+    },
+    "others": {
+     "players": 2511,
+     "games": 1360,
+     "actual": 241.24611708482675,
+     "projected": 238.85631813942467,
+     "ratio": 1.0100051736710063
+    },
+    "full_effect": -0.04153816515109432,
+    "range_95": [
+     -0.10464477104100875,
+     0.02061415172774077
+    ],
+    "change": -0.021
+   }
+  }
+ }
+}
