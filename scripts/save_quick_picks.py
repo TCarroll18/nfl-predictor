@@ -25,6 +25,7 @@ from src.live_scores import SCORE_LOG, scores_that_count
 from src.live_totals import INJURY_LOG, TOTAL_LOG, shown_totals, use_totals
 from src.prop_reasons import DETAILS
 from src.quick_picks import PROPS, QUICK_LOG, load_settings, make_lists, make_log_rows
+from src.top_receiver import UNADJUSTED_LOG
 
 PROP_LINES = Path("props-data/prop_lines.csv")  # the private repo. Git ignores it here.
 PROPS_RUN = Path("predictions/props_run.json")
@@ -49,6 +50,7 @@ def load_saved():
         "rain": read(RAIN_LOG),
         "props": read(PROPS_LOG),
         "unboosted": read(UNBOOSTED_LOG),
+        "unadjusted": read(UNADJUSTED_LOG),
         "prop_details": read_json(DETAILS),
         "props_run": read_json(PROPS_RUN),
         "lines": read(PROP_LINES),

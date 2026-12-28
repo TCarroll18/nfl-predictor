@@ -13,7 +13,7 @@ from src.style import draw_panel, draw_table
 
 NEXT_DAY = "Props are usually graded the next day."
 
-BOOST_REVIEW = 50  # player games before the boost is reviewed
+REVIEW_AFTER = 50  # player games before an adjustment is reviewed
 
 
 def unit(market):
@@ -185,27 +185,34 @@ def draw_games(rows, market, teams, has_lines=True):
     return draw_panel(f"<h4>Every finished game: {MARKET_NAMES[market]}</h4>", *parts)
 
 
-def draw_boost(player_games, stats):
-    """The boosted numbers beside the unboosted ones, and what the review says."""
-    enough = player_games >= BOOST_REVIEW
+ADJUSTMENTS = {
+    "corners": ("Receivers facing two or more missing cornerbacks", "Their numbers get a small boost."),
+    "top_out": ("Teams whose top receiver has just gone out", "His teammates’ receiving numbers go up, and "
+                "the quarterback’s passing yards go down."),
+}  # fmt: skip
+
+
+def draw_adjustment(name, player_games, stats):
+    """The numbers with and without an adjustment, and what its review says."""
+    title, what = ADJUSTMENTS[name]
     rows, worse = [], []
     for market, found in stats.items():
-        boosted, plain = (show_miss(found[name], market) for name in ["boosted", "unboosted"])
-        rows.append((MARKET_NAMES[market], str(found["props"]), boosted, plain))
-        if found["unboosted"] < found["boosted"]:
+        numbers = (show_miss(found[key], market) for key in ["with", "without"])
+        rows.append((MARKET_NAMES[market], str(found["props"]), *numbers))
+        if found["without"] < found["with"]:
             worse.append(MARKET_NAMES[market])
-    result = draw_table(["Average miss", "Props", "With the boost", "Without"], rows) if rows else (
-        "<p>No finished games with the boost yet.</p>")  # fmt: skip
-    if not enough:
-        verdict = f"Too early to judge: {player_games} of {BOOST_REVIEW} player games."
+    result = draw_table(["Average miss", "Props", "With it", "Without"], rows) if rows else (
+        "<p>No finished games with it yet.</p>")  # fmt: skip
+    if player_games < REVIEW_AFTER:
+        verdict = f"Too early to judge: {player_games} of {REVIEW_AFTER} player games."
     elif worse:
-        verdict = f"Without the boost missed by less for {' and '.join(worse)}, so we recommend switching back."
+        verdict = f"The number without it missed by less for {' and '.join(worse)}, so we recommend switching back."
     else:
-        verdict = "Without the boost didn’t miss by less for either stat."
+        verdict = "The number without it didn’t miss by less for any stat."
     return draw_panel(
-        "<h4>Receivers facing two or more missing cornerbacks</h4>",
+        f"<h4>{title}</h4>",
         result,
         f"<p>{verdict}</p>",
-        '<p class="note">Their numbers get a small boost. This was the owner’s decision, and it hasn’t passed our '
-        "usual test. Only boosted players who played are compared here, with or without a line.</p>",
+        f'<p class="note">{what} This was the owner’s decision, and it hasn’t passed our usual test. Only '
+        "adjusted players who played are compared here, with or without a line.</p>",
     )

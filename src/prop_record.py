@@ -18,6 +18,7 @@ from src.prop_new import MEASURED
 from src.prop_new_live import NEW_FIRST_DAY, lines_for_new
 from src.prop_reasons import MINUS, NEUTRAL, PLUS, label_matchup, reasons_for
 from src.props import clean_player_games
+from src.top_receiver import VERSION as ADJUSTED
 
 RESULTS = Path("predictions/prop_results.json")
 FIRST_DAY = "2026-12-24"  # Eastern time. Earlier games belong to the one-time test.
@@ -163,29 +164,40 @@ def grade_props(log, results, lines, details, cutoffs):
     return table.astype(dict.fromkeys(numbers, float))
 
 
-def compare_boost(log, unboosted, results):
-    """The boosted and unboosted average misses, on the boosted props of players who played.
+def compare_adjustments(log, unboosted, unadjusted, results):
+    """The average misses with and without each adjustment, on the adjusted props of players who played.
 
-    A line isn't needed. Returns (player games, {stat: its props and both misses}).
+    A line isn't needed. Returns {"corners" or "top_out": (player games, {stat: its props and both
+    misses})}. If both apply to a player, each one is judged as if it were the only one.
     """
-    keys = ["game_id", "player_id", "market"]
-    if log is None or unboosted is None:
-        return 0, {}
-    last = last_rows(log, keys)
-    last = last[(last["version"] == BOOSTED) & (last["status"] == ACTIVE)]
-    plain = last_rows(unboosted, keys)
-    plain = plain[plain["status"] == ACTIVE].set_index(keys)["projection"]
-    rows = last.join(plain.rename("plain"), on=keys).dropna(subset=["plain"])
-    found = [results.get(game, {}).get(player) for game, player in zip(rows["game_id"], rows["player_id"])]
-    rows = rows[pd.Series([numbers is not None for numbers in found], index=rows.index, dtype=bool)]
-    actual = [numbers[market] for numbers, market in zip(filter(None, found), rows["market"])]
-    rows = rows.assign(actual=actual)
-    stats = {
-        market: {"props": len(some), "boosted": float((some["projection"] - some["actual"]).abs().mean()),
-                 "unboosted": float((some["plain"] - some["actual"]).abs().mean())}
-        for market, some in rows.groupby("market")
-    }  # fmt: skip
-    return len(rows.drop_duplicates(["game_id", "player_id"])), stats
+    keys, found = ["game_id", "player_id", "market"], {"corners": (0, {}), "top_out": (0, {})}
+    if log is None:
+        return found
+    rows = last_rows(log, keys)
+    rows = rows[rows["status"] == ACTIVE]
+    for name, table in {"unboosted": unboosted, "unadjusted": unadjusted}.items():
+        if table is None:
+            rows = rows.assign(**{name: float("nan")})
+            continue
+        table = last_rows(table, keys)
+        table = table[table["status"] == ACTIVE].set_index(keys)["projection"]
+        rows = rows.join(table.rename(name), on=keys)
+    numbers = [results.get(game, {}).get(player) for game, player in zip(rows["game_id"], rows["player_id"])]
+    actual = [his[market] if his else None for his, market in zip(numbers, rows["market"].replace(MEASURED))]
+    rows = rows.assign(actual=pd.Series(actual, index=rows.index, dtype=float)).dropna(subset=["actual"])
+    boosted = rows[rows["version"].isin([BOOSTED, ADJUSTED])]
+    adjusted = rows[rows["version"] == ADJUSTED]
+    adjusted = adjusted.assign(alone=adjusted["unboosted"].fillna(adjusted["projection"]))
+    for name, some, with_it, without in [("corners", boosted, "projection", "unboosted"),
+                                         ("top_out", adjusted, "alone", "unadjusted")]:  # fmt: skip
+        some = some.dropna(subset=[without])
+        stats = {
+            market: {"props": len(its), "with": float((its[with_it] - its["actual"]).abs().mean()),
+                     "without": float((its[without] - its["actual"]).abs().mean())}
+            for market, its in some.groupby("market")
+        }  # fmt: skip
+        found[name] = (len(some.drop_duplicates(["game_id", "player_id"])), stats)
+    return found
 
 
 def grade_new_props(log, results, lines, details, cutoffs):

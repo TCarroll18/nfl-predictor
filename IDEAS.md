@@ -16,7 +16,8 @@ Things to try later. Any new model must be chosen on seasons before 2023, and th
 - **A bigger bump when a star is out.** *Tested as stage 24, all three failed* ([results](outputs/stage24_report.md)). For
   rushing yards it came close: with a back averaging 15 or more carries out, the main backup beat our number 60.7% of
   the time on 2018–2022, but the gain's range included zero. Don't try other cutoffs on those seasons. After the season,
-  look at the same group using only games graded live.
+  look at the same group using only games graded live. On December 28, 2026 the owner chose a small adjustment for a top
+  receiver who has just gone out ([rules](outputs/top_receiver_rules.md)). It hasn't passed our usual test.
 - **Missing cornerbacks and receivers' projections.** *Checked, no gain found.* The idea was to raise opposing
   receivers when starting cornerbacks are out. The owner checked it outside this project on December 27, 2026. It
   wasn't tested here, so there is no report or code for it. On December 28, 2026 the owner chose a small boost for games with two or

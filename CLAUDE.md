@@ -215,6 +215,12 @@ learn and to show employers, so I need to be able to explain every part of it.
   isn't a precedent, and no other setting is tried. The unboosted number is logged in `predictions/props_unboosted_log.csv`. Quick picks need
   both numbers to clear the minimum gap. After 50 graded player games, show the owner both average misses, and recommend switching back
   (`in_use` to false) for a stat where the unboosted one is lower.
+- **Top receiver out (`props-v7`):** when a team's top WR/TE (7+ targets a game, played in one of its last 2 games) is Out, Doubtful or on reserve,
+  its other WR/TEs go up (main group: yards 3.9%, catches 3.0%; expanded role: 10.2% and 7.9%) and its QB's passing yards go down 2.1%, by
+  `outputs/top_receiver_rules.md`, locked in `outputs/top_receiver.json`. This was the owner's decision on December 28, 2026. **It hasn't passed our
+  usual test,** stages 24 and 25 failed on related ideas, and these seasons have been studied before. Always describe it that way. It isn't a
+  precedent, and no other setting is tried. If the cornerbacks boost also applies, multiply the two. `predictions/props_unadjusted_log.csv` logs
+  the number with neither. Quick picks need every number to clear the minimum gap. Review it after 50 graded player games, like the boost.
 - The "Left last game injured" tag marks a receiver or running back whose last game is left out of his Role Score. It is
   information only.
 - From December 28, 2026, rushing and receiving yards show a "Stepping in for a main starter" warning on expanded role

@@ -246,6 +246,7 @@ backs = read_json("outputs/stage23_results.json")
 newer = read_json("outputs/stage19_results.json")
 matchups = read_json("outputs/stage10_matchups.json")
 corners = read_json("outputs/corner_boost.json")
+top = read_json("outputs/top_receiver.json")["changes"]
 kept = sum(len(result["kept"]) for result in matchups.values())
 tests = sum(len(result["ideas"]) for result in matchups.values())
 players_total = read_json("outputs/stage10_total_results.json")["average_miss"]
@@ -316,6 +317,15 @@ st.html(
         f"{corners['details']['receiving_yards']['boosted']['games']} games. <strong>It hasn’t passed our usual "
         "test.</strong> The idea came from an outside check covering these same seasons, so they can’t confirm it. "
         "Both numbers are logged and graded on the Track record page, and reviewed after 50 player games.</p>"
+        "<p><strong>Top receiver out: the owner’s decision, not a pass.</strong> When a team’s top receiver, with 7 or "
+        "more targets a game, has just gone out, his teammates’ numbers change: "
+        f"{top['receiving_yards']['main']:+.1%} yards and {top['receptions']['main']:+.1%} catches for main group WRs and "
+        f"TEs, {top['receiving_yards']['expanded role']:+.1%} and {top['receptions']['expanded role']:+.1%} for expanded "
+        f"role ones, and −{abs(top['passing_yards']['main']):.1%} passing yards for the quarterback. That is half of what "
+        "we measured on 2018 to 2022, and every one of those effects could be zero. <strong>It hasn’t passed our usual "
+        "test.</strong> Two related ideas, a bigger bump when a star is out and a boost for replacements, were tested "
+        "and failed, and these seasons have been studied many times before. Both numbers are logged and graded, and "
+        "reviewed after 50 player games. If the cornerback boost also applies, the two are multiplied.</p>"
         "<p><strong>Three newer stats: all passed.</strong> Running backs use the same method, with "
         "their recent snaps and our spread added. A quarterback’s rushing is projected in three parts: "
         "designed runs, scrambles and kneel-downs, which count as rushing yards.</p>",

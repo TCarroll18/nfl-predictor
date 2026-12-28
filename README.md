@@ -149,6 +149,8 @@ it fails, the picks are still logged. It does three things:
   yards the stage 23 one.
   WRs and TEs get a small boost when the opponent is missing two or more starting cornerbacks. That was the owner's
   decision, not a tested result, and the unboosted number is logged in `predictions/props_unboosted_log.csv`.
+  A second one, when a team's top receiver has just gone out, also changes its QB's passing yards, and the number with
+  neither is logged in `predictions/props_unadjusted_log.csv`.
   The version each used before is still logged in `predictions/props_old_log.csv`, for comparison only.
 - **Saves the quick picks** for the first page in `predictions/quick_picks_log.csv`: the most
   confident winners, and the biggest gaps from the market divided by each number's usual miss on
