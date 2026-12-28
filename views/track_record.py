@@ -11,8 +11,8 @@ from src.prop_cards import MARKET_NAMES
 from src.prop_new import MEASURED
 from src.prop_new_live import NEW_FIRST_DAY, NEW_RESULTS
 from src.prop_reasons import CUTOFFS, DETAILS
-from src.prop_record import RESULTS, compare_boost, games_to_grade, grade_new_props, grade_props, summarize_all_props, summarize_props
-from src.prop_record_cards import draw_boost, draw_expanded, draw_games, draw_props_box, draw_summary
+from src.prop_record import RESULTS, compare_adjustments, games_to_grade, grade_new_props, grade_props, summarize_all_props, summarize_props
+from src.prop_record_cards import draw_adjustment, draw_expanded, draw_games, draw_props_box, draw_summary
 from src.quick_cards import draw_graded, draw_record
 from src.quick_picks import QUICK_LOG, grade_lists
 from src.quick_picks import summarize as summarize_quick
@@ -34,6 +34,7 @@ from src.record_cards import (
 )
 from src.signals import BREAK_EVEN
 from src.style import draw_panel
+from src.top_receiver import UNADJUSTED_LOG
 from views.common import (
     FOLDER,
     load_finished_or_warn,
@@ -243,9 +244,11 @@ st.subheader("Live: player props")
 try:
     note_new_versions()
     show_player_props()
-    unboosted = read_csv(UNBOOSTED_LOG)
-    if unboosted is not None:
-        st.html(draw_boost(*compare_boost(read_csv(PROPS_LOG), unboosted, read_json(RESULTS))))
+    logs = {"corners": read_csv(UNBOOSTED_LOG), "top_out": read_csv(UNADJUSTED_LOG)}
+    compared = compare_adjustments(read_csv(PROPS_LOG), *logs.values(), read_json(RESULTS))
+    for name, (player_games, stats) in compared.items():
+        if logs[name] is not None:  # it has applied at least once
+            st.html(draw_adjustment(name, player_games, stats))
 except Exception:  # whatever went wrong, the other results still show
     st.info("Player results aren’t available right now.")
 

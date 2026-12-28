@@ -26,6 +26,7 @@ from src.prop_record import (
     find_break_evens,
     find_gap_size,
 )
+from src.top_receiver import VERSION as ADJUSTED
 
 SETTINGS = Path("outputs/quick_picks_settings.json")
 QUICK_LOG = Path("predictions/quick_picks_log.csv")
@@ -280,17 +281,34 @@ def find_candidates(saved, teams, now, settings):
     return winners, [row for row in differences if is_big(row)], counts
 
 
-def clears_unboosted(row, line, unboosted):
-    """Whether the unboosted number also clears the smallest gap, on the same side of the line.
+def clears_without(row, line, reasons, unboosted, unadjusted):
+    """Whether his numbers without our adjustments clear the smallest gap too, on the same side.
 
-    So the missing cornerbacks boost can't create a pick by itself. Without that number, it can't.
+    So missing cornerbacks, or a top receiver who is out, can't create a pick by themselves. If a
+    number that should be there is missing, it doesn't clear.
     """
-    if row.get("version") != BOOSTED:
-        return True
-    plain = unboosted.get((row["game_id"], row["player_id"], row["market"]))
-    if plain is None or (plain > line) != (row["projection"] > line):
-        return False
-    return plain != line and find_gap_size(plain, line, row["market"]) != SMALL
+    key, version = (row["game_id"], row["player_id"], row["market"]), row.get("version")
+    numbers = []
+    if version == BOOSTED or (version == ADJUSTED and (key in unboosted or (reasons or {}).get("corners_share"))):
+        numbers.append(unboosted.get(key))
+    if version == ADJUSTED:
+        numbers.append(unadjusted.get(key))
+    return all(
+        number is not None
+        and number != line
+        and (number > line) == (row["projection"] > line)
+        and find_gap_size(number, line, row["market"]) != SMALL
+        for number in numbers
+    )
+
+
+def read_background(log):
+    """Return {(game, player, market): the last number before kickoff}, for those still active."""
+    if log is None:
+        return {}
+    keys = ["game_id", "player_id", "market"]
+    last = last_rows(log, keys)
+    return last[last["status"] == ACTIVE].set_index(keys)["projection"].to_dict()
 
 
 def find_props(saved, picks, teams, now, hours):
@@ -308,11 +326,7 @@ def find_props(saved, picks, teams, now, hours):
     last_save = lines[lines["matched"]].groupby("game_id")["saved_at_utc"].max()
     keys = ["game_id", "player_id", "market"]
     last = last_rows(saved["props"], keys)
-    unboosted = {}
-    if saved.get("unboosted") is not None:
-        plain = last_rows(saved["unboosted"], keys)
-        plain = plain[plain["status"] == ACTIVE]
-        unboosted = plain.set_index(keys)["projection"].to_dict()
+    unboosted, unadjusted = (read_background(saved.get(name)) for name in ["unboosted", "unadjusted"])
     rows = []
     for row in last.to_dict("records"):
         market, game = row["market"], row["game_id"]
@@ -321,10 +335,10 @@ def find_props(saved, picks, teams, now, hours):
             continue
         if row["status"] != ACTIVE or row["group"] == EXPANDED or row["projection"] == line:
             continue
-        if not is_fresh(last_save[game], now, hours) or not clears_unboosted(row, line, unboosted):
+        found = reasons_for(saved.get("prop_details") or {}, row)
+        if not is_fresh(last_save[game], now, hours) or not clears_without(row, line, found, unboosted, unadjusted):
             continue
         is_over = row["projection"] > line
-        found = reasons_for(saved.get("prop_details") or {}, row)
         rows.append(Row(market, game, picks[game].kickoff.tz_convert("UTC"), "over" if is_over else "under",
                         row["projection"], line,
                         prop_reason(found, market, teams[row["opponent"]]["nick"], is_over),

@@ -66,6 +66,9 @@ doesn’t change the order.</p>
 much less than usual. That game is left out of his Role Score, the work we expect from his recent games, so his number may be too high.</p>
 <p><strong>Opponent missing 2+ starting corners</strong> adds 2.4% to a WR or TE’s receiving yards and 2.5% to
 his catches. This was the owner’s decision, and it hasn’t passed our usual test.</p>
+<p><strong>Top receiver out</strong> means his team’s top receiver, with 7 or more targets a game, has just gone
+out. Main group WRs and TEs get 3.9% more yards and 3% more catches. Expanded role ones get 10.2% and 7.9% more. The
+quarterback’s passing yards go down 2.1%. This was also the owner’s decision, and it hasn’t passed our usual test.</p>
 <p><strong>Set by hand</strong> means we replaced the model’s number on this page, and says why. The
 model’s number is still the one we grade and use in Quick picks. Hand-set players are left out of
 “Biggest gap from the line”.</p>

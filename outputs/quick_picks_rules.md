@@ -43,6 +43,9 @@ no list changes. They are still logged, and graded on the Track record page.
 **Receivers with the missing cornerbacks boost,** from December 28, 2026, must clear the minimum gap below on the same side of the line
 with their boosted and unboosted numbers, so the boost can't create a pick by itself. This was the owner's decision. Past lists don't change.
 
+**Players adjusted because their team's top receiver has just gone out,** also from December 28, 2026, must clear it without that adjustment too,
+and without the cornerbacks boost if they have both. This was the owner's decision as well.
+
 **Small gaps** are left out of the differences too: anything the site already calls Toss-up or Small.
 A gap exactly on the cutoff stays in, as on the other pages.
 
