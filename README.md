@@ -135,11 +135,12 @@ it fails, the picks are still logged. It does three things:
   `ODDS_API_KEY`, and `PROPS_DATA_TOKEN` (which can write to that repo). Times are Eastern:
   - Every game is saved twice, with all four stats each time. The early save is by the 6:07 PM
     run the evening before. If there wasn't one, as for Thursday games, it is at noon that day.
-  - The late save depends on kickoff: the 11:03 AM run for games up to 2:00 PM, the noon one up to
-    3:30 PM, the 2:47 PM one up to 6:45 PM, and the 6:07 PM one after that. On weekdays, which have
+  - The late save depends on kickoff: the 12:08 PM run for games up to 3:30 PM, after the 1:00 PM
+    games' inactive players are out, the 2:47 PM one up to 6:45 PM, and the 6:07 PM one after that. On weekdays, which have
     no 2:47 PM run, games from 3:30 to 6:45 PM use the noon one. If a run is missed, the next one saves it.
+    Nothing is saved after kickoff: a game whose late save never happened is marked as missing it.
   - Games before 12:30 PM, such as in London, are saved once, the day before.
-  - A save costs 4 credits, and it stops at 450 a month. If credits run short, early saves are
+  - A save costs 4 credits, and it stops at 450 a month. The count resets on the 1st. If credits run short, early saves are
     skipped first, to keep enough for every game's late one.
   - A dry run costs 4 credits on a branch where this code changed, and otherwise none.
 - **Logs player projections** in `predictions/props_log.csv`, and a game total built from

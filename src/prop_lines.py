@@ -13,6 +13,7 @@ import pandas as pd
 import requests
 
 from src.live import LiveDataError, format_utc
+from src.status import clock
 
 URL = "https://api.the-odds-api.com/v4/sports/americanfootball_nfl"
 MARKETS = {
@@ -33,11 +34,13 @@ MARGIN = pd.Timedelta(minutes=5)  # leaves time to save before kickoff
 # time leaves room for that.
 MORNING_ENDS = time(12, 30)  # a game before this, such as in London, is only saved the day before
 LATE_FROM = [  # (kickoffs up to, late save from)
-    (time(14, 0), time(11, 0)),  # the 11:03 AM run, or the noon one if that is missed
-    (time(15, 30), time(12, 0)),  # the noon run
+    # The noon run. For 1:00 PM games, inactive players are announced around 11:30 AM.
+    (time(15, 30), time(12, 0)),
     (time(18, 45), time(14, 0)),  # the 2:47 PM run, on Saturdays and Sundays
     (time(23, 59), time(17, 0)),  # the 6:07 PM run
 ]
+# Games before this were saved by the old rules, so their late line is never called missing.
+TWO_SAVES_FROM = pd.Timestamp("2026-12-31", tz=EASTERN)
 AFTERNOON_RUN_DAYS = (5, 6)  # Saturday and Sunday. On other days, use the noon run instead
 FIRST_SAVE = time(11, 0)  # nothing is saved earlier in the day
 NOON, EVENING_FROM = time(12, 0), time(17, 0)
@@ -60,11 +63,6 @@ def late_start(kickoff):
     if start == time(14, 0) and local.day_of_week not in AFTERNOON_RUN_DAYS:
         start = NOON
     return at(local, start)
-
-
-def first_on_the_day(kickoff):
-    """When a game with nothing saved can first be saved on the day itself."""
-    return min(late_start(kickoff), at(kickoff.tz_convert(EASTERN), NOON))
 
 
 def find_save(kickoff, last_saved, now):
@@ -95,6 +93,25 @@ def has_save(kickoff, last_saved):
 
 def has_late_save(kickoff, last_saved):
     return last_saved is not None and last_saved >= late_start(kickoff)
+
+
+def late_is_missing(kickoff, last_saved, now):
+    """Whether it's too late for this game's late save, and it never happened."""
+    is_over = now + MARGIN >= kickoff >= TWO_SAVES_FROM
+    return is_over and not has_late_save(kickoff, last_saved)
+
+
+def describe_save(kickoff, last_saved, now):
+    """Say when a game's prop lines were saved, so an early line isn't taken for a current one."""
+    if last_saved is None:
+        return ""
+    local = last_saved.tz_convert(EASTERN)
+    when = f"{local:%a} {clock(local)}"
+    if late_is_missing(kickoff, last_saved, now):
+        return f"Late lines are missing. These are early lines, saved {when}."
+    if kickoff < TWO_SAVES_FROM or has_late_save(kickoff, last_saved):
+        return f"Lines saved {when}."
+    return f"Early lines, saved {when}. They may have moved since."
 
 
 # --- The budget -------------------------------------------------------------
@@ -145,6 +162,17 @@ def find_missed(games, saved, now):
         & (kickoff > min(saved.values()))
     ]
     return [game for game in recent["game_id"] if game not in saved]
+
+
+def find_missing_late(games, saved, now):
+    """Return games that kicked off in the last day with an early line but no late one."""
+    return [
+        game.game_id
+        for game in games.itertuples()
+        if game.kickoff_utc > now - pd.Timedelta(days=1)
+        and has_save(game.kickoff_utc, saved.get(game.game_id))
+        and late_is_missing(game.kickoff_utc, saved[game.game_id], now)
+    ]
 
 
 # --- Downloading ------------------------------------------------------------
@@ -219,7 +247,9 @@ def match_player(name, names):
 
 def make_rows(answer, game, names, now):
     """Return one row for each book, market, player and line."""
-    if now >= game["kickoff_utc"]:
+    # The API's own start time counts too, in case a game was moved up.
+    starts = pd.Timestamp(answer.get("commence_time") or game["kickoff_utc"])
+    if now >= min(starts, game["kickoff_utc"]):
         return []
     rows = {}
     for book in answer.get("bookmakers", []):

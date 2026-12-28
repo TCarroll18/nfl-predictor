@@ -17,6 +17,7 @@ from src.prop_cards import (
     search_props,
 )
 from src.prop_hand import HAND_FILE, add_hand, read_hand
+from src.prop_lines import describe_save, last_saves
 from src.prop_new import MEASURED
 from src.prop_new_live import lines_for_new, merge_details
 from src.prop_reasons import CUTOFFS, DETAILS
@@ -68,8 +69,9 @@ much less than usual. That game is left out of his Role Score, the work we expec
 model’s number is still the one we grade and use in Quick picks. Hand-set players are left out of
 “Biggest gap from the line”.</p>
 <p><strong>Lines</strong> are saved twice: the evening before the game, and again in the last few hours
-before kickoff. Thursday games are first saved around noon that day. Before that they say None. Tap
-a player to see when his line was saved. It may have moved since.</p></details>"""
+before kickoff. Thursday games are first saved around noon that day. Before that they say None. The day
+and time under each line are when it was saved, Eastern time. It may have moved since. If the late save
+didn’t happen, the game says its late lines are missing.</p></details>"""
 
 teams = read_json("outputs/teams.json")
 models = read_json("outputs/stage10_models.json")
@@ -133,6 +135,7 @@ if lines is None:
 found = {} if lines is None else most_common_lines(lines)
 if lines is not None and new_log is not None:
     found |= most_common_lines(lines_for_new(last_saved_lines(lines)))
+times = {} if lines is None else last_saves(last_saved_lines(lines))
 saved = merge_details(read_json(DETAILS), new_details)
 cutoffs = read_json(CUTOFFS) | new_cutoffs
 try:
@@ -175,10 +178,14 @@ def find_players(status):
     return found_players[:MOST_GAPS] if view == "gap" else found_players
 
 
+def when_saved(game):
+    return describe_save(picks[game].kickoff, times.get(game), pd.Timestamp.now(tz="UTC"))
+
+
 def show(found_players):
     if view == "all":
         for game in found_players:
-            st.html(draw_panel(STYLE, draw_game(picks[game], props[game])))
+            st.html(draw_panel(STYLE, draw_game(picks[game], props[game], when_saved(game))))
     else:
         st.html(draw_panel(STYLE, draw_list(found_players, picks)))
 

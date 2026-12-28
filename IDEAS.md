@@ -49,3 +49,6 @@ Things to try later. Any new model must be chosen on seasons before 2023, and th
 - **Freezing overs, 85°F unders, and Denver, Giants and Buffalo unders.** *Checked, didn't hold up.* The owner checked
   these outside this project on 2006–2022, and they didn't hold up across both periods. They weren't tested here, so
   there is no report or code for them.
+- **Holiday games and prop lines (for next season).** Every game gets an early and a late save of its prop lines, but early
+  afternoon Thursday games, such as Thanksgiving's, get only one, because there is no Wednesday evening update. Friday to
+  Sunday holidays aren't affected. An extra update the evening before would fix it, for 4 credits a game.

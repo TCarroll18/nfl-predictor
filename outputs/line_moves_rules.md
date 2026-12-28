@@ -13,7 +13,7 @@ private repo. Only totals are shown.
 
 - **A prop** is one player and one stat in one game, for all seven stats.
 - **Early and late lines:** the same sportsbook's first and last lines saved before kickoff, at least 2 hours apart. If a
-  sportsbook has several lines for a prop in one save, use the one whose over and under prices are closest.
+  sportsbook has several lines for a prop in one save, use the one whose over and under prices are closest, or the lower one if tied.
 - **A missing late line:** for games from December 31, 2026 on, the last line must come from the game's late save (from noon for 1:00 PM
   games). If that save didn't happen before kickoff, the game's late line is marked missing. It is counted and left out, and the
   early line is never used in its place. No line saved at or after kickoff ever counts.

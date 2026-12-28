@@ -24,6 +24,7 @@ from scripts.predict_live import (
     commit_and_push,
     git,
     show_on_github,
+    show_warning,
     utc_now,
 )
 from src.data import clean_games
@@ -33,6 +34,7 @@ from src.prop_lines import (
     EARLY,
     KINDS,
     LATE,
+    MARGIN,
     MARKETS,
     MOST_CREDITS,
     ask,
@@ -40,6 +42,7 @@ from src.prop_lines import (
     credits_to_reserve,
     find_events,
     find_missed,
+    find_missing_late,
     find_save,
     has_save,
     last_saves,
@@ -123,6 +126,9 @@ def collect(games, key, roster, team_names, kickoffs, saved, now):
         if game["game_id"] not in ids:
             problems.append(f"{game['game_id']} isn't listed by The Odds API")
             continue
+        if utc_now() + MARGIN >= game["kickoff_utc"]:  # checked again, just before paying
+            problems.append(f"Too close to kickoff to save {game['game_id']}")
+            continue
         if not can_afford(game["kind"], game["game_id"], kickoffs, saved, used, now):
             if has_save(game["kickoff_utc"], saved.get(game["game_id"])) or game["kind"] != LATE:
                 skipped[game["kind"]] += 1
@@ -204,6 +210,8 @@ def run(dry_run):
     path = FOLDER / LOG
     saved = last_saves(pd.read_csv(path)) if path.exists() else {}
     problems = [f"No lines were saved for {game}" for game in find_missed(games, saved, now)]
+    for game in find_missing_late(games, saved, now):
+        show_warning(f"The late line is missing for {game}")
     if not has_copy:
         problems.append(NO_COPY)
 

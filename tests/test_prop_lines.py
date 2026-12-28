@@ -17,7 +17,9 @@ from src.prop_lines import (
     LATE,
     can_afford,
     credits_to_reserve,
+    describe_save,
     find_missed,
+    find_missing_late,
     find_save,
     late_start,
     list_names,
@@ -56,16 +58,17 @@ def saves(kickoff, *runs):
 @pytest.mark.parametrize(
     "runs, expected",
     [
-        (["2026-12-26 18:07", "2026-12-27 11:03", "2026-12-27 12:08"], ["18:07", "11:03"]),
-        (["2026-12-26 18:07", "2026-12-26 23:50", "2026-12-27 11:03"], ["18:07", "11:03"]),
+        (["2026-12-26 18:07", "2026-12-27 11:03", "2026-12-27 12:08"], ["18:07", "12:08"]),
+        (["2026-12-26 18:07", "2026-12-26 23:50", "2026-12-27 12:08"], ["18:07", "12:08"]),
+        (["2026-12-26 18:07", "2026-12-27 12:03", "2026-12-27 12:08"], ["18:07", "12:03"]),  # 11:03 an hour late
         (["2026-12-26 18:07", "2026-12-27 12:08"], ["18:07", "12:08"]),  # 11:03 skipped
-        (["2026-12-27 11:03", "2026-12-27 12:08"], ["11:03"]),  # no run the evening before
+        (["2026-12-27 11:03", "2026-12-27 12:08"], ["12:08"]),  # no run the evening before
         (["2026-12-27 12:05", "2026-12-27 12:08"], ["12:05"]),  # 11:03 late
         (["2026-12-27 12:50"], ["12:50"]),  # both late, but in time
         (["2026-12-27 12:56"], []),  # too close to kickoff
         (["2026-12-27 13:05"], []),  # after kickoff
         (["2026-12-26 12:08", "2026-12-26 14:47", "2026-12-26 16:59"], []),  # not yet evening
-        (["2026-12-27 00:10", "2026-12-27 11:03"], ["11:03"]),  # evening run past midnight
+        (["2026-12-27 00:10", "2026-12-27 12:08"], ["12:08"]),  # evening run past midnight
     ],
 )
 def test_early_games_are_saved_the_evening_before_and_late_that_morning(runs, expected):
@@ -78,7 +81,7 @@ SUNDAY_RUNS = [f"2026-12-27 {clock}" for clock in ["07:00", "11:03", "12:08", "1
 
 @pytest.mark.parametrize(
     "kickoff, late",
-    [("13:00", "11:03"), ("14:00", "11:03"), ("14:01", "12:08"), ("15:00", "12:08"), ("15:30", "12:08"),
+    [("13:00", "12:08"), ("14:00", "12:08"), ("15:00", "12:08"), ("15:30", "12:08"),
      ("16:05", "14:47"), ("16:25", "14:47"), ("18:30", "14:47"), ("18:45", "14:47"),
      ("19:00", "18:07"), ("20:20", "18:07"), ("22:15", "18:07")],
 )  # fmt: skip
@@ -111,7 +114,7 @@ def test_a_missed_afternoon_run_leaves_the_early_save():
 
 def test_times_follow_eastern_time_in_summer_time_too():
     game = eastern("2026-10-18 13:00")
-    assert saves(game, "2026-10-18 10:59", "2026-10-18 11:03", "2026-10-18 12:08") == ["11:03"]
+    assert saves(game, "2026-10-18 11:59", "2026-10-18 12:00", "2026-10-18 12:08") == ["12:00"]
 
 
 def test_morning_games_are_saved_once_the_day_before():
@@ -240,7 +243,7 @@ def test_a_skipped_morning_run_still_leaves_every_game_saved():
 def test_a_game_with_nothing_saved_beats_a_second_save():
     games = {"has one": SUNDAY_1PM, "has none": SUNDAY_4PM}
     saved = {"has one": eastern("2026-12-26 18:07")}
-    now = eastern("2026-12-27 11:03")
+    now = eastern("2026-12-27 12:08")
     assert not can_afford(LATE, "has one", games, saved, 446, now)
     assert can_afford(LATE, "has one", games, saved, 442, now)
     assert can_afford(LATE, "has none", games, saved, 446, now)
@@ -336,6 +339,50 @@ def test_nothing_is_kept_from_after_kickoff():
     assert make_rows(answer(), GAME, {}, SUNDAY_1PM) == []
 
 
+def test_a_game_that_was_moved_up_is_never_saved_after_it_starts():
+    now = SUNDAY_1PM - pd.Timedelta(minutes=30)
+    assert make_rows(answer() | {"commence_time": "2026-12-27T17:00:00Z"}, GAME, {}, now) == []
+    assert make_rows(answer() | {"commence_time": "2026-12-27T18:00:00Z"}, GAME, {}, now)
+
+
+# --- Missing late lines, and when lines were saved ---
+
+NEXT_1PM, NEXT_SUNDAY = eastern("2027-01-03 13:00"), "2027-01-03"
+THE_DAY_BEFORE = eastern("2027-01-02 18:11")
+
+
+@pytest.mark.parametrize(
+    "kickoff, last, now, expected",
+    [
+        (NEXT_1PM, "2027-01-02 18:11", f"{NEXT_SUNDAY} 13:30", ["g"]),
+        (NEXT_1PM, "2027-01-02 18:11", f"{NEXT_SUNDAY} 12:56", ["g"]),  # too late to save it
+        (NEXT_1PM, "2027-01-02 18:11", f"{NEXT_SUNDAY} 12:20", []),  # still time
+        (NEXT_1PM, f"{NEXT_SUNDAY} 12:20", f"{NEXT_SUNDAY} 13:30", []),
+        (NEXT_1PM, "2027-01-02 18:11", "2027-01-04 18:07", []),  # only said for a day
+        (SUNDAY_1PM, "2026-12-26 18:11", "2026-12-27 13:30", []),  # saved by the old rules
+    ],
+)
+def test_a_missing_late_line_is_marked(kickoff, last, now, expected):
+    games = pd.DataFrame({"game_id": ["g"], "kickoff_utc": [kickoff]})
+    assert find_missing_late(games, {"g": eastern(last)}, eastern(now)) == expected
+
+
+def test_a_game_with_nothing_saved_is_reported_as_missed_instead():
+    games = pd.DataFrame({"game_id": ["g"], "kickoff_utc": [NEXT_1PM]})
+    assert find_missing_late(games, {}, eastern(f"{NEXT_SUNDAY} 13:30")) == []
+
+
+def test_early_lines_are_never_shown_as_current():
+    before, after = eastern(f"{NEXT_SUNDAY} 10:00"), eastern(f"{NEXT_SUNDAY} 15:00")
+    late = eastern(f"{NEXT_SUNDAY} 12:20")
+    early = describe_save(NEXT_1PM, THE_DAY_BEFORE, before)
+    assert early == "Early lines, saved Sat 6:11 PM ET. They may have moved since."
+    assert "missing" in describe_save(NEXT_1PM, THE_DAY_BEFORE, after)
+    assert describe_save(NEXT_1PM, late, after) == "Lines saved Sun 12:20 PM ET."
+    assert describe_save(NEXT_1PM, None, before) == ""
+    assert "missing" not in describe_save(SUNDAY_1PM, eastern("2026-12-26 18:11"), after)
+
+
 # --- Secrets ---
 
 
@@ -389,7 +436,7 @@ def setup(repo, monkeypatch):  # noqa: F811
     monkeypatch.setattr(save_prop_lines, "load_games", lambda season: games)
     monkeypatch.setattr(save_prop_lines, "load_roster", lambda season: ROSTER)
     monkeypatch.setattr(save_prop_lines, "code_changed", lambda: True)
-    monkeypatch.setattr(save_prop_lines, "utc_now", lambda: eastern("2026-12-27 11:30"))
+    monkeypatch.setattr(save_prop_lines, "utc_now", lambda: eastern("2026-12-27 12:10"))
     monkeypatch.setenv("ODDS_API_KEY", KEY)
     return repo, state
 
@@ -404,6 +451,15 @@ def test_a_run_saves_once_and_prints_no_lines_or_prices(setup, capsys):
     printed = capsys.readouterr().out
     for secret in [KEY, "77.5", "-115", "31.5", "Brown", "Nobody"]:
         assert secret not in printed
+
+
+def test_nothing_is_paid_for_if_kickoff_arrives_during_the_run(setup, monkeypatch):
+    folder, state = setup
+    times = iter([eastern("2026-12-27 12:50")])  # the run starts in time, then waits
+    monkeypatch.setattr(save_prop_lines, "utc_now", lambda: next(times, eastern("2026-12-27 12:56")))
+    problems = save_prop_lines.run(dry_run=False)
+    assert problems == ["Too close to kickoff to save 2026_16_HOU_PHI"]
+    assert state["calls"] == 0 and not (folder / "prop_lines.csv").exists()
 
 
 def test_a_dry_run_saves_nothing(setup):

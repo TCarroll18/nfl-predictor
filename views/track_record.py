@@ -6,7 +6,8 @@ import streamlit as st
 from src.lines import TOO_FEW, find_share, list_live_games, summarize
 from src.live_props import PROPS_LOG, replaced_on
 from src.live_totals import compare_with_previous, started_on
-from src.prop_cards import MARKET_NAMES
+from src.prop_cards import MARKET_NAMES, last_saved_lines
+from src.prop_lines import describe_save, last_saves
 from src.prop_new import MEASURED
 from src.prop_new_live import NEW_FIRST_DAY, NEW_RESULTS
 from src.prop_reasons import CUTOFFS, DETAILS
@@ -114,9 +115,13 @@ def show_player_props():
         )
         st.html(draw_games(rows, market, teams, has_lines=False))
         return
+    now = pd.Timestamp.now(tz="UTC")
+    times = last_saves(last_saved_lines(load_prop_lines()))
+    kickoffs = pd.to_datetime(rows.groupby("game_id")["kickoff_utc"].last(), utc=True)
+    saved = {game: describe_save(kickoff, times.get(game), now) for game, kickoff in kickoffs.items()}
     summary = summarize_props(rows, market)
     for part in [draw_summary(summary, market), draw_expanded(summary, market),
-                 draw_games(rows, market, teams)]:  # fmt: skip
+                 draw_games(rows, market, teams, saved=saved)]:  # fmt: skip
         st.html(part)
 
 
