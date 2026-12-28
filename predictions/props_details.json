@@ -2701,26 +2701,6 @@
    }
   },
   "receiving_yards": {
-   "00-0039065": {
-    "projection": 41.7,
-    "role": 40.8,
-    "injuries": 0.2,
-    "script": 0.5,
-    "opponent": 0.2,
-    "wind": 0.0,
-    "total": 41.7,
-    "opponent_share": 0.0057
-   },
-   "00-0037240": {
-    "projection": 59.1,
-    "role": 57.7,
-    "injuries": 0.2,
-    "script": 1.1,
-    "opponent": 0.1,
-    "wind": 0.0,
-    "total": 59.1,
-    "opponent_share": 0.0012
-   },
    "00-0036963": {
     "projection": 68.0,
     "role": 70.1,
@@ -2732,6 +2712,26 @@
     "opponent_share": 0.0031,
     "left_injured": true
    },
+   "00-0037240": {
+    "projection": 59.1,
+    "role": 57.7,
+    "injuries": 0.2,
+    "script": 1.1,
+    "opponent": 0.1,
+    "wind": 0.0,
+    "total": 59.1,
+    "opponent_share": 0.0012
+   },
+   "00-0039065": {
+    "projection": 41.7,
+    "role": 40.8,
+    "injuries": 0.2,
+    "script": 0.5,
+    "opponent": 0.2,
+    "wind": 0.0,
+    "total": 41.7,
+    "opponent_share": 0.0057
+   },
    "00-0037838": {
     "projection": 44.3,
     "role": 43.1,
@@ -2742,15 +2742,15 @@
     "total": 44.3,
     "opponent_share": 0.0319
    },
-   "00-0039337": {
-    "projection": 61.5,
-    "role": 59.8,
-    "injuries": 0.9,
-    "script": -1.1,
-    "opponent": 1.9,
+   "00-0041042": {
+    "projection": 40.1,
+    "role": 38.9,
+    "injuries": 0.5,
+    "script": -0.7,
+    "opponent": 1.4,
     "wind": 0.0,
-    "total": 61.5,
-    "opponent_share": 0.0322
+    "total": 40.1,
+    "opponent_share": 0.035
    },
    "00-0038938": {
     "projection": 4.7,
@@ -2762,38 +2762,18 @@
     "total": 4.7,
     "opponent_share": 0.0772
    },
-   "00-0041042": {
-    "projection": 40.1,
-    "role": 38.9,
-    "injuries": 0.5,
-    "script": -0.7,
-    "opponent": 1.4,
+   "00-0039337": {
+    "projection": 61.5,
+    "role": 59.8,
+    "injuries": 0.9,
+    "script": -1.1,
+    "opponent": 1.9,
     "wind": 0.0,
-    "total": 40.1,
-    "opponent_share": 0.035
+    "total": 61.5,
+    "opponent_share": 0.0322
    }
   },
   "receptions": {
-   "00-0039065": {
-    "projection": 4.0,
-    "role": 3.85,
-    "injuries": 0.01,
-    "script": 0.19,
-    "opponent": -0.08,
-    "wind": 0.0,
-    "total": 3.97,
-    "opponent_share": -0.0191
-   },
-   "00-0037240": {
-    "projection": 4.1,
-    "role": 3.97,
-    "injuries": 0.01,
-    "script": 0.2,
-    "opponent": -0.08,
-    "wind": 0.0,
-    "total": 4.1,
-    "opponent_share": -0.0191
-   },
    "00-0036963": {
     "projection": 5.7,
     "role": 5.84,
@@ -2805,6 +2785,26 @@
     "opponent_share": -0.0184,
     "left_injured": true
    },
+   "00-0037240": {
+    "projection": 4.1,
+    "role": 3.97,
+    "injuries": 0.01,
+    "script": 0.2,
+    "opponent": -0.08,
+    "wind": 0.0,
+    "total": 4.1,
+    "opponent_share": -0.0191
+   },
+   "00-0039065": {
+    "projection": 4.0,
+    "role": 3.85,
+    "injuries": 0.01,
+    "script": 0.19,
+    "opponent": -0.08,
+    "wind": 0.0,
+    "total": 3.97,
+    "opponent_share": -0.0191
+   },
    "00-0037838": {
     "projection": 4.7,
     "role": 4.26,
@@ -2815,15 +2815,15 @@
     "total": 4.65,
     "opponent_share": 0.0568
    },
-   "00-0039337": {
-    "projection": 5.5,
-    "role": 5.08,
-    "injuries": 0.07,
-    "script": 0.1,
-    "opponent": 0.29,
+   "00-0041042": {
+    "projection": 3.1,
+    "role": 2.81,
+    "injuries": 0.03,
+    "script": 0.06,
+    "opponent": 0.17,
     "wind": 0.0,
-    "total": 5.54,
-    "opponent_share": 0.0559
+    "total": 3.07,
+    "opponent_share": 0.0603
    },
    "00-0038938": {
     "projection": 0.6,
@@ -2835,15 +2835,15 @@
     "total": 0.61,
     "opponent_share": 0.0995
    },
-   "00-0041042": {
-    "projection": 3.1,
-    "role": 2.81,
-    "injuries": 0.03,
-    "script": 0.06,
-    "opponent": 0.17,
+   "00-0039337": {
+    "projection": 5.5,
+    "role": 5.08,
+    "injuries": 0.07,
+    "script": 0.1,
+    "opponent": 0.29,
     "wind": 0.0,
-    "total": 3.07,
-    "opponent_share": 0.0603
+    "total": 5.54,
+    "opponent_share": 0.0559
    }
   },
   "passing_yards": {
