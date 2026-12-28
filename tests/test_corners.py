@@ -6,6 +6,7 @@ import pandas as pd
 import pytest
 
 from scripts import predict_props
+from src.adjustments import Adjustments, find_versions
 from src.corners import (
     BOOST,
     UNBOOSTED_LOG,
@@ -17,9 +18,9 @@ from src.corners import (
 )
 from src.live_props import ACTIVE, REMOVED
 from src.prop_cards import draw_reasons
-from src.prop_reasons import add_boost
-from src.prop_record import compare_boost
-from src.prop_record_cards import draw_boost
+from src.prop_reasons import add_adjustments
+from src.prop_record import compare_adjustments
+from src.prop_record_cards import draw_adjustment
 from tests.test_live_props import KICKOFF, NOW, UPCOMING, player
 from tests.test_quick_picks import find, make_line, make_player, make_prop, with_props
 
@@ -104,7 +105,8 @@ def test_two_missing_corners_boost_only_the_chosen_stats():
 def test_both_numbers_are_logged_with_their_own_versions():
     plain = pd.DataFrame([player("p1", 68.0, market="receiving_yards"), player("p2", 250.0, market="passing_yards")])
     out = {("g", "HOU"): ["x", "y"]}
-    shown = predict_props.mark_boosted(plain.assign(projection=[69.6, 250.0]), LOCKED, out)
+    shares = Adjustments(LOCKED, out).find_all(plain, "main")
+    shown = plain.assign(projection=[69.6, 250.0], own_version=find_versions(shares))
     versions = {"receiving_yards": "props-v4", "passing_yards": "props-v1"}
     rows = predict_props.make_player_rows(shown, {}, None, UPCOMING, versions, "abc", NOW)
     assert rows[["projection", "version"]].values.tolist() == [[69.6, VERSION], [250.0, "props-v1"]]
@@ -113,7 +115,8 @@ def test_both_numbers_are_logged_with_their_own_versions():
     saved = {}
     old, predict_props.save = predict_props.save, lambda path, rows, *_: saved.update({path: rows})
     try:
-        predict_props.save_unboosted(plain, shown, {}, UPCOMING, versions, "abc", NOW, True)
+        wanted = shares["corners"] != 0
+        predict_props.save_background(UNBOOSTED_LOG, plain, wanted, {}, UPCOMING, versions, "abc", NOW, True)
     finally:
         predict_props.save = old
     assert saved[UNBOOSTED_LOG][["projection", "version"]].values.tolist() == [[68.0, "props-v4"]]
@@ -129,8 +132,8 @@ def test_a_problem_only_leaves_out_the_boost(monkeypatch):
 
 def test_the_breakdown_shows_the_real_numbers():
     reasons = {"role": 70.1, "injuries": -3.3, "script": 1.0, "opponent": 0.2, "wind": 0.0, "total": 68.0}
-    assert add_boost(reasons, 0.0, "receiving_yards") is reasons
-    boosted = add_boost(reasons, 0.024, "receiving_yards")
+    assert add_adjustments(reasons, 0.0, 0.0, "receiving_yards") == reasons
+    boosted = add_adjustments(reasons, 0.024, 0.0, "receiving_yards")
     assert (boosted["corners"], boosted["total"]) == (1.6, 69.6)
     page = draw_reasons(make_player(boosted, 69.6))
     assert "Opponent missing 2+ starting corners: +1.6 yards (+2.4%)" in page
@@ -168,13 +171,14 @@ def test_both_numbers_are_graded_on_the_same_players():
     plain = log.assign(projection=log["projection"] - 2, version="props-v4")
     results = {"g": {"p1": {"receiving_yards": 80, "receptions": 4}, "out": None,
                      "other": {"receiving_yards": 1, "receptions": 1}}}  # fmt: skip
-    games, stats = compare_boost(log, plain, results)
+    games, stats = compare_adjustments(log, plain, None, results)["corners"]
     assert games == 1 and stats == {
-        "receiving_yards": {"props": 1, "boosted": 10.0, "unboosted": 12.0},
-        "receptions": {"props": 1, "boosted": 2.0, "unboosted": 0.0},
+        "receiving_yards": {"props": 1, "with": 10.0, "without": 12.0},
+        "receptions": {"props": 1, "with": 2.0, "without": 0.0},
     }
-    assert "1 of 50 player games" in draw_boost(games, stats)
-    assert "for WR/TE receptions, so we recommend switching back" in draw_boost(50, stats)
-    assert compare_boost(log, plain.assign(status=REMOVED), results) == (0, {})
-    assert compare_boost(log, None, results) == (0, {}) and "No finished games" in draw_boost(0, {})
+    assert "1 of 50 player games" in draw_adjustment("corners", games, stats)
+    assert "for WR/TE receptions, so we recommend switching back" in draw_adjustment("corners", 50, stats)
+    assert compare_adjustments(log, plain.assign(status=REMOVED), None, results)["corners"] == (0, {})
+    assert compare_adjustments(log, None, None, results)["corners"] == (0, {})
+    assert "No finished games" in draw_adjustment("corners", 0, {})
     assert ACTIVE == log["status"].iloc[0]

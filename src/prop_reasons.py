@@ -10,7 +10,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from src.corners import find_boost
+from src.adjustments import Adjustments, multiply
 from src.prop_models import MARKETS, expanded_group, main_group, project
 from src.prop_volume import is_rising
 from src.props import RATES, VOLUMES
@@ -90,16 +90,26 @@ def is_stepping_in(rows, market):
     return expanded_group(rows, market) & rows[column].astype(bool)
 
 
-def add_boost(reasons, share, market_name):
-    """Add what the missing cornerbacks boost gives him, if he has it."""
-    if not share:
+def add_adjustments(reasons, corners, top_out, market_name, exact=None):
+    """Add what missing cornerbacks and his team's missing top receiver change, if they apply.
+
+    `exact` is his projection before either, unrounded, so the total matches the logged number.
+    """
+    if not corners and not top_out:
         return reasons
-    total = round(reasons["total"] * (1 + share), decimals(market_name))
-    added = round(total - reasons["total"], decimals(market_name))
-    return reasons | {"corners": added, "corners_share": share, "total": total}
+    places, start = decimals(market_name), reasons["total"]
+    exact = start if exact is None else exact
+    total = round(exact * (1 + corners) * (1 + top_out), places)
+    result = reasons | {"total": total}
+    if corners:
+        added = round(start * corners if top_out else total - start, places)
+        result |= {"corners": added, "corners_share": corners}
+    if top_out:
+        result |= {"top_out": round(total - start - result.get("corners", 0), places), "top_out_share": top_out}
+    return result
 
 
-def explain_players(tables, models, ordinary, boost=None, missing=None):
+def explain_players(tables, models, ordinary, adjustments=Adjustments()):
     """Return {game: {market: {player: his reasons}}} for everyone who is projected."""
     found = {}
     for market in MARKETS:
@@ -111,18 +121,19 @@ def explain_players(tables, models, ordinary, boost=None, missing=None):
         if rows.empty:
             continue
         reasons = explain(rows, market, model, ordinary)
-        shares = find_boost(rows, market.name, boost, missing)
-        logged = (project(rows, market, model)["projection"] * (1 + shares)).round(1)  # as in the log
+        shares = adjustments.find(rows, market.name, main_group(rows, market))
+        exact = project(rows, market, model)["projection"]
+        logged = (exact * multiply(shares)).round(1)  # as in the log
         rising = is_rising(rows) if "young" in rows else [False] * len(rows)
         left = rows["left_injured"] if "left_injured" in rows else [False] * len(rows)
         hand = rows["set_by_hand"] if "set_by_hand" in rows else [False] * len(rows)
-        for game, player, projection, share, row, *tags in zip(
-            rows["game_id"], rows["player_id"], logged, shares, reasons.to_dict("records"), rising, left, hand,
+        for game, player, projection, before, corners, top_out, row, *tags in zip(
+            rows["game_id"], rows["player_id"], logged, exact, shares["corners"], shares["top_out"], reasons.to_dict("records"), rising, left, hand,
             is_stepping_in(rows, market),
         ):  # fmt: skip
             found.setdefault(game, {}).setdefault(market.name, {})[player] = {
                 "projection": projection,
-                **add_boost(round_reasons(row, market.name), share, market.name),
+                **add_adjustments(round_reasons(row, market.name), corners, top_out, market.name, before),
                 "opponent_share": round(row["opponent_share"], 4) + 0.0,
             } | {name: True for name, tagged in zip(TAGS, tags) if tagged}
     return found

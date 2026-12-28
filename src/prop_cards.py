@@ -352,12 +352,15 @@ def draw_reasons(prop):
         + "</td></tr>"
         for key, name in REASON_NAMES.items()
     )  # fmt: skip
-    if prop.reasons.get("corners_share"):
-        added = f"{show_change(prop.reasons['corners'], prop.market)} (+{prop.reasons['corners_share']:.1%})"
-        rows += (
-            '<tr><td colspan="2"><details class="corners"><summary>Opponent missing 2+ starting corners: '
-            f"{added}</summary>Based on a small number of past games.</details></td></tr>"
-        )
+    for key, name in {"corners": "Opponent missing 2+ starting corners", "top_out": "Top receiver out"}.items():
+        share = prop.reasons.get(f"{key}_share")
+        if share:
+            size = f"{'+' if share > 0 else '−'}{abs(share):.1%}"
+            rows += (
+                f'<tr><td colspan="2"><details class="corners"><summary>{name}: '
+                f"{show_change(prop.reasons[key], prop.market)} ({size})</summary>"
+                "Based on a small number of past games.</details></td></tr>"
+            )
     unit = "catches" if prop.market in CATCHES else "yards"
     whose = "Our projection" if prop.hand is None else "The model’s projection"
     return (
