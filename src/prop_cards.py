@@ -97,7 +97,7 @@ STYLE = """<style>
 .prop .inside td { text-align: left; }
 .prop .inside td:last-child { text-align: right; }
 .prop .inside tr:last-child td { font-weight: 700; }
-.card .prop .corners { margin: 0; border: 0; }
+.card .prop .corners { margin: 0; border: 0; text-align: left; }
 .card .prop .corners > summary { padding: 0; font-size: inherit; font-weight: 400; }
 .badge { display: inline-block; border: 1.5px solid currentColor; border-radius: 99px;
   padding: 0 9px; font-size: 14px; font-weight: 650; }
