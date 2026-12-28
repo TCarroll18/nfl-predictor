@@ -443,3 +443,7 @@ logged_at_utc,scope,kind,kickoff_utc,season,week,game_id,player,player_id,side,o
 2026-12-28T12:44:50Z,today,winner,2026-12-29T01:15:00Z,2026,16,2026_16_NYG_DET,,,DET,0.72845,0.736786,,Better results and home field,,,,,quick-picks-v1,fdba8927536bcdcbcf9531b9e37d11d78b0fee05
 2026-12-28T12:44:50Z,week,summary,,2026,16,,,,,,,,,1.0,0.0,0.0,0.0,quick-picks-v1,fdba8927536bcdcbcf9531b9e37d11d78b0fee05
 2026-12-28T12:44:50Z,week,winner,2026-12-29T01:15:00Z,2026,16,2026_16_NYG_DET,,,DET,0.72845,0.736786,,Better results and home field,,,,,quick-picks-v1,fdba8927536bcdcbcf9531b9e37d11d78b0fee05
+2026-12-28T16:46:33Z,today,summary,,2026,16,,,,,,,,,1.0,0.0,0.0,0.0,quick-picks-v1,d5e812c13083e9edf5f8dd9daa2cbb3791cdbedc
+2026-12-28T16:46:33Z,today,winner,2026-12-29T01:15:00Z,2026,16,2026_16_NYG_DET,,,DET,0.72845,0.733114,,Better results and home field,,,,,quick-picks-v1,d5e812c13083e9edf5f8dd9daa2cbb3791cdbedc
+2026-12-28T16:46:33Z,week,summary,,2026,16,,,,,,,,,1.0,0.0,0.0,0.0,quick-picks-v1,d5e812c13083e9edf5f8dd9daa2cbb3791cdbedc
+2026-12-28T16:46:33Z,week,winner,2026-12-29T01:15:00Z,2026,16,2026_16_NYG_DET,,,DET,0.72845,0.733114,,Better results and home field,,,,,quick-picks-v1,d5e812c13083e9edf5f8dd9daa2cbb3791cdbedc
