@@ -6,7 +6,7 @@ from pathlib import Path
 import pandas as pd
 import pytest
 
-from src.cards import draw_card
+from src.cards import UPSET_GAMES, UPSET_RIGHT, draw_card
 from src.picks import (
     biggest_disagreements,
     biggest_line_gaps,
@@ -68,6 +68,23 @@ def test_disagreement_means_a_different_winner():
     assert not agrees.disagrees and "✓ Model agrees" in draw_card(agrees)
     assert disagrees.disagrees and "⚠ Model disagrees" in draw_card(disagrees)
     assert disagrees.favorite.nick == "Bees"
+
+
+def test_the_record_against_the_favorite_shows_only_when_we_disagree():
+    agrees, disagrees = make_picks(make_row("g1", 0.6), make_row("g2", 0.4))
+    note = "right 46% of the time (76 of 166 games, 2018–2022)"
+    assert note in draw_card(disagrees) and note not in draw_card(agrees)
+    assert disagrees.pick.chance == 60  # the pick and its chance don't change
+
+
+def test_the_record_against_the_favorite_matches_the_saved_predictions():
+    games = pd.read_csv("outputs/stage6_2018_2022_predictions.csv")
+    games = games[(games["neutral_site"] == 0) & (games["home_score"] != games["away_score"])]
+    games = games.dropna(subset=["Betting favorite"])
+    ours = games["Chosen: logistic, all inputs"] >= 0.5
+    upsets = games[ours != (games["Betting favorite"] >= 0.5)]
+    right = ours[upsets.index] == (upsets["home_score"] > upsets["away_score"])
+    assert (int(right.sum()), len(upsets)) == (UPSET_RIGHT, UPSET_GAMES)
 
 
 def test_a_missing_or_even_line_is_not_a_disagreement():

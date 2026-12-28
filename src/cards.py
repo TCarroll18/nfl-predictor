@@ -20,6 +20,9 @@ from src.style import CSS
 
 MOST_MISSING = 8  # players listed per team
 MOST_NAMES = 2  # newly out players named per team on the closed card
+# Our picks against the betting favorite on 2018-2022, from outputs/stage6_2018_2022_predictions.csv.
+# Ties and neutral-site games are left out.
+UPSET_RIGHT, UPSET_GAMES = 76, 166
 LIGHT, DARK = "#ffffff", "#1b1e25"  # the card's background in each mode
 
 
@@ -38,6 +41,8 @@ def draw_market(pick):
     if pick.disagrees:
         return (
             f'<p class="market no">⚠ Model disagrees. Betting favorite: {favorite}</p>'
+            '<p class="market">When we’ve picked against the favorite, we’ve been right '
+            f"{UPSET_RIGHT / UPSET_GAMES:.0%} of the time ({UPSET_RIGHT} of {UPSET_GAMES} games, 2018–2022).</p>"
         )
     return f'<p class="market">✓ Model agrees. Betting favorite: {favorite}</p>'
 
