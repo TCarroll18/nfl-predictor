@@ -2756,7 +2756,7 @@
   "roster_updated_at_utc": "2026-12-27T17:02:23Z"
  },
  "2026_16_NYG_DET": {
-  "logged_at_utc": "2026-12-27T23:36:35Z",
+  "logged_at_utc": "2026-12-28T12:42:13Z",
   "log_odds_parts": {
    "elo_log_odds": 0.753002,
    "qb_change": -0.073222,
@@ -3037,7 +3037,7 @@
    "NYG": -1.39,
    "DET": -0.32
   },
-  "injury_updated_at_utc": "2026-12-27T17:01:13Z",
-  "roster_updated_at_utc": "2026-12-27T17:02:23Z"
+  "injury_updated_at_utc": "2026-12-28T07:01:16Z",
+  "roster_updated_at_utc": "2026-12-28T07:02:30Z"
  }
 }
