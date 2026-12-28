@@ -205,6 +205,10 @@ learn and to show employers, so I need to be able to explain every part of it.
   for rushing yards.
 - Stage 24 tested a separate bump when a star is out (15+ carries or 8+ targets), by `outputs/stage24_definitions.md`.
   It failed for rushing yards, receiving yards and catches, and isn't used. It is closed. Don't try other cutoffs.
+- Stage 25 tested one boost for players stepping in when their team's main back or receiver is out, by
+  `outputs/stage25_definitions.md`. It failed for rushing yards, receiving yards and catches, and isn't used, live or in the
+  background. It is closed. Don't test replacements again on 2018–2022. Data before 2016 can't show who was on reserve at the
+  time, so don't use it to decide who was out.
 - The "Left last game injured" tag marks a receiver or running back whose last game is left out of his Role Score. It is
   information only.
 - The "Rising young receiver" tag marks a WR or TE in his first two seasons whose last-3 targets are 1.5
@@ -261,3 +265,4 @@ learn and to show employers, so I need to be able to explain every part of it.
 20. Backup running backs and easier matchups (nothing used)
 23. Role Score for running backs, for rushing yards (21 and 22 stopped before any test)
 24. A bigger bump when a star is out (failed)
+25. A boost for replacements when the main player is out (failed)

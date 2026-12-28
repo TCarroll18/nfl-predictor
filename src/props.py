@@ -25,6 +25,8 @@ VOLUMES = ["carries", "targets", "attempts"]
 # Which positions share each kind of volume.
 SHARED_BY = {"carries": ["RB"], "targets": ["RB", "WR", "TE"], "attempts": ["QB"]}
 POSITIONS = ["QB", "RB", "WR", "TE"]
+# Whose usual work decides who a team's main player is, for each kind of volume.
+MAIN_AMONG = {"carries": ["RB"], "targets": ["WR", "TE"]}
 # Stage 24: a missing teammate is a star from this much work a game over his last 8.
 STARS = {"carries": 15, "targets": 8}
 
@@ -298,6 +300,16 @@ def build_rows(
                 stars = {p for p in gone if lately[p][f"usual_{volume}"] >= least}
                 shared[volume] = (add_up(gone), add_up(available & set(lately)), add_up(stars))
 
+            # Whether the back or receiver with the most work a game is out. No fixed cutoff.
+            main_out = {}
+            for volume, positions in MAIN_AMONG.items():
+                def most(group):
+                    return max(
+                        (lately[p][f"usual_{volume}"] for p in group
+                         if players[p].position in positions), default=0.0,
+                    )  # fmt: skip
+                main_out[f"main_out_{volume}"] = most(gone) > most(available & set(lately))
+
             home_margin, total = lines.get(game.game_id, (np.nan, np.nan))
             about_game = {
                 "game_id": game.game_id,
@@ -309,7 +321,7 @@ def build_rows(
                 "our_margin": home_margin if side == "home" else -home_margin,
                 "our_total": total,
                 "wind": wind.get(game.game_id, 0.0),  # indoors and abroad count as calm
-            } | ratings[game.game_id, team]
+            } | main_out | ratings[game.game_id, team]
 
             def usual_share(name):
                 if name not in players:

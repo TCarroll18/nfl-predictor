@@ -380,3 +380,22 @@ def test_only_a_missing_star_counts_as_one():
         assert row["extra_carries"] > 0
         assert row["star_carries"] == (pytest.approx(row["extra_carries"]) if is_star else 0)
         assert (rows[rows["week"] < 12]["star_carries"] == 0).all()  # he played in those
+
+
+def test_the_main_player_is_the_one_with_the_most_work_a_game():
+    league = make_league()
+    stats = league["player_games"]
+    stats.loc[stats["player_id"] == "Arb1", "carries"] = 9.0
+    stats.loc[stats["player_id"] == "Arb2", "carries"] = 5.0
+
+    def is_out(player):
+        league["statuses"][2018, 12, "A"] = {
+            p: float(p == player) for p in league["statuses"][2018, 12, "A"]
+        }
+        rows = rows_for(league)
+        rows = rows[rows["team"] == "A"]
+        assert not rows[rows["week"] < 12]["main_out_carries"].any()
+        return rows[rows["week"] == 12]["main_out_carries"].all()
+
+    assert is_out("Arb1")  # there is no cutoff, so 9 carries can be the main back
+    assert not is_out("Arb2")
