@@ -14,12 +14,12 @@ import pandas as pd
 from scripts import compare_prop_role
 from scripts.compare_prop_experience import STAGE14, STATS, keep_players, prepare
 from scripts.compare_props import LAST_SEASON, RESULTS, TEST_YEARS, load_games
-from src.corners import BOOST, faces_missing_corners, find_corner_snaps, find_missing_corners
+from src.corners import BOOST, VERSION, faces_missing_corners, find_corner_snaps, find_missing_corners
 from src.players import load_statuses
 from src.prop_models import Settings, expanded_group, fit_market, main_group, project
 from src.prop_volume import EXPERIENCE_INPUTS, idea_inputs
 
-VERSION, REPLACES = "props-v6", "props-v4"
+REPLACES = "props-v4"
 KEPT, MOST = 0.5, 0.10  # use half, up to 10%
 
 

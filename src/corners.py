@@ -12,6 +12,7 @@ from src.data import MOVED_TEAMS
 
 BOOST = Path("outputs/corner_boost.json")
 UNBOOSTED_LOG = Path("predictions/props_unboosted_log.csv")
+VERSION = "props-v6"  # the version of a boosted projection. The others keep theirs
 CORNER = "CB"
 STARTER_SHARE = 0.60  # of his team's defensive snaps, on average
 FEWEST_GAMES = 3
@@ -76,3 +77,9 @@ def faces_missing_corners(rows, missing):
     """Whether each player's opponent is missing two or more starting corners."""
     keys = zip(rows["game_id"], rows["opponent"])
     return pd.Series([len(missing.get(key, [])) >= FEWEST_MISSING for key in keys], index=rows.index)
+
+
+def find_boost(rows, market_name, settings, missing):
+    """What to add to each player's projection, such as 0.024 for 2.4%, or 0."""
+    share = settings["boosts"].get(market_name, 0.0) if settings and settings["in_use"] else 0.0
+    return faces_missing_corners(rows, missing or {}).map({True: share, False: 0.0})

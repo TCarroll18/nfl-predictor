@@ -63,6 +63,7 @@ def gap_reason(row, prop):
     found, is_over = prop.reasons, row.side == "over"
     moves = {name: found[name] for name in ["injuries", "script", "opponent", "wind"]}
     moves["role"] = found["role"] - row.market
+    moves["corners"] = found.get("corners", 0)
     name = max(moves, key=lambda key: moves[key] if is_over else -moves[key])
     unit = "catches" if row.kind == "receptions" else "yards"
     if name == "role":
@@ -73,6 +74,7 @@ def gap_reason(row, prop):
         "injuries": "Teammates’ injuries" if is_over else "Injuries",
         "script": "Expected game script",
         "opponent": f"{prop.opponent} defense",
+        "corners": "Opponent missing starting corners",
         "wind": f"{prop.wind_mph} mph wind" if prop.wind_mph else "Calm weather",
     }
     size = show_number(abs(moves[name]), row.kind)

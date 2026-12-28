@@ -13,6 +13,8 @@ from src.style import draw_panel, draw_table
 
 NEXT_DAY = "Props are usually graded the next day."
 
+BOOST_REVIEW = 50  # player games before the boost is reviewed
+
 
 def unit(market):
     return "catches" if market in CATCHES else "yards"
@@ -181,3 +183,29 @@ def draw_games(rows, market, teams, has_lines=True):
     if not parts:
         return draw_panel("<p>No finished games for this one yet.</p>")
     return draw_panel(f"<h4>Every finished game: {MARKET_NAMES[market]}</h4>", *parts)
+
+
+def draw_boost(player_games, stats):
+    """The boosted numbers beside the unboosted ones, and what the review says."""
+    enough = player_games >= BOOST_REVIEW
+    rows, worse = [], []
+    for market, found in stats.items():
+        boosted, plain = (show_miss(found[name], market) for name in ["boosted", "unboosted"])
+        rows.append((MARKET_NAMES[market], str(found["props"]), boosted, plain))
+        if found["unboosted"] < found["boosted"]:
+            worse.append(MARKET_NAMES[market])
+    result = draw_table(["Average miss", "Props", "With the boost", "Without"], rows) if rows else (
+        "<p>No finished games with the boost yet.</p>")  # fmt: skip
+    if not enough:
+        verdict = f"Too early to judge: {player_games} of {BOOST_REVIEW} player games."
+    elif worse:
+        verdict = f"Without the boost missed by less for {' and '.join(worse)}, so we recommend switching back."
+    else:
+        verdict = "Without the boost didn’t miss by less for either stat."
+    return draw_panel(
+        "<h4>Receivers facing two or more missing cornerbacks</h4>",
+        result,
+        f"<p>{verdict}</p>",
+        '<p class="note">Their numbers get a small boost. This was the owner’s decision, and it hasn’t passed our '
+        "usual test. Only boosted players who played are compared here, with or without a line.</p>",
+    )

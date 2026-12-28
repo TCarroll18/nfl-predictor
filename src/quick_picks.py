@@ -10,6 +10,7 @@ from pathlib import Path
 
 import pandas as pd
 
+from src.corners import VERSION as BOOSTED
 from src.lines import GAPS, find_gap, find_result, name_side
 from src.live import format_utc
 from src.live_props import ACTIVE, EXPANDED, last_rows
@@ -279,6 +280,19 @@ def find_candidates(saved, teams, now, settings):
     return winners, [row for row in differences if is_big(row)], counts
 
 
+def clears_unboosted(row, line, unboosted):
+    """Whether the unboosted number also clears the smallest gap, on the same side of the line.
+
+    So the missing cornerbacks boost can't create a pick by itself. Without that number, it can't.
+    """
+    if row.get("version") != BOOSTED:
+        return True
+    plain = unboosted.get((row["game_id"], row["player_id"], row["market"]))
+    if plain is None or (plain > line) != (row["projection"] > line):
+        return False
+    return plain != line and find_gap_size(plain, line, row["market"]) != SMALL
+
+
 def find_props(saved, picks, teams, now, hours):
     """The player props that qualify, in games that already do."""
     run = saved.get("props_run") or {}
@@ -292,7 +306,13 @@ def find_props(saved, picks, teams, now, hours):
         return []
     common = most_common_lines(lines)
     last_save = lines[lines["matched"]].groupby("game_id")["saved_at_utc"].max()
-    last = last_rows(saved["props"], ["game_id", "player_id", "market"])
+    keys = ["game_id", "player_id", "market"]
+    last = last_rows(saved["props"], keys)
+    unboosted = {}
+    if saved.get("unboosted") is not None:
+        plain = last_rows(saved["unboosted"], keys)
+        plain = plain[plain["status"] == ACTIVE]
+        unboosted = plain.set_index(keys)["projection"].to_dict()
     rows = []
     for row in last.to_dict("records"):
         market, game = row["market"], row["game_id"]
@@ -301,7 +321,7 @@ def find_props(saved, picks, teams, now, hours):
             continue
         if row["status"] != ACTIVE or row["group"] == EXPANDED or row["projection"] == line:
             continue
-        if not is_fresh(last_save[game], now, hours):
+        if not is_fresh(last_save[game], now, hours) or not clears_unboosted(row, line, unboosted):
             continue
         is_over = row["projection"] > line
         found = reasons_for(saved.get("prop_details") or {}, row)

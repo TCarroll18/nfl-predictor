@@ -245,6 +245,7 @@ role = read_json("outputs/stage17_results.json")
 backs = read_json("outputs/stage23_results.json")
 newer = read_json("outputs/stage19_results.json")
 matchups = read_json("outputs/stage10_matchups.json")
+corners = read_json("outputs/corner_boost.json")
 kept = sum(len(result["kept"]) for result in matchups.values())
 tests = sum(len(result["ideas"]) for result in matchups.values())
 players_total = read_json("outputs/stage10_total_results.json")["average_miss"]
@@ -308,6 +309,13 @@ st.html(
         f"{backs['next_back']['after']:.2f}. He still beat our number {backs['next_back']['new']['beat_us']:.0%} of "
         "the time, so we may still be a little low on him. We had already studied backups on those same seasons, "
         "so the real gain may be smaller.</p>"
+        "<p><strong>Missing cornerbacks: the owner’s decision, not a pass.</strong> When an opponent is missing two "
+        "or more starting cornerbacks, WR and TE projections go up by "
+        f"{corners['boosts']['receiving_yards']:.1%} for yards and {corners['boosts']['receptions']:.1%} for catches. "
+        "That is half of the extra those players gained on 2018 to 2022, from only "
+        f"{corners['details']['receiving_yards']['boosted']['games']} games. <strong>It hasn’t passed our usual "
+        "test.</strong> The idea came from an outside check covering these same seasons, so they can’t confirm it. "
+        "Both numbers are logged and graded on the Track record page, and reviewed after 50 player games.</p>"
         "<p><strong>Three newer stats: all passed.</strong> Running backs use the same method, with "
         "their recent snaps and our spread added. A quarterback’s rushing is projected in three parts: "
         "designed runs, scrambles and kneel-downs, which count as rushing yards.</p>",

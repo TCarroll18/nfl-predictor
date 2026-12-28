@@ -97,6 +97,8 @@ STYLE = """<style>
 .prop .inside td { text-align: left; }
 .prop .inside td:last-child { text-align: right; }
 .prop .inside tr:last-child td { font-weight: 700; }
+.card .prop .corners { margin: 0; border: 0; }
+.card .prop .corners > summary { padding: 0; font-size: inherit; font-weight: 400; }
 .badge { display: inline-block; border: 1.5px solid currentColor; border-radius: 99px;
   padding: 0 9px; font-size: 14px; font-weight: 650; }
 .badge.plus { color: light-dark(#0b5c3b, #7fdcae); }
@@ -349,6 +351,12 @@ def draw_reasons(prop):
         + "</td></tr>"
         for key, name in REASON_NAMES.items()
     )  # fmt: skip
+    if prop.reasons.get("corners_share"):
+        added = f"{show_change(prop.reasons['corners'], prop.market)} (+{prop.reasons['corners_share']:.1%})"
+        rows += (
+            '<tr><td colspan="2"><details class="corners"><summary>Opponent missing 2+ starting corners: '
+            f"{added}</summary>Based on a small number of past games.</details></td></tr>"
+        )
     unit = "catches" if prop.market in CATCHES else "yards"
     whose = "Our projection" if prop.hand is None else "The model’s projection"
     return (

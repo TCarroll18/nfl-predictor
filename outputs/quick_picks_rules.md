@@ -40,6 +40,9 @@ whose team's main back or receiver is out. On 2018–2022 they beat our number 6
 yards and 56% for receiving yards. The expanded role rule above has left them out since the first list, so
 no list changes. They are still logged, and graded on the Track record page.
 
+**Receivers with the missing cornerbacks boost,** from December 28, 2026, must clear the minimum gap below on the same side of the line
+with their boosted and unboosted numbers, so the boost can't create a pick by itself. This was the owner's decision. Past lists don't change.
+
 **Small gaps** are left out of the differences too: anything the site already calls Toss-up or Small.
 A gap exactly on the cutoff stays in, as on the other pages.
 

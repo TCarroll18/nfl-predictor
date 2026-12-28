@@ -37,6 +37,14 @@ from scripts.predict_live import (
 )
 from scripts.save_forecasts import show_warning
 from scripts.save_last_run import LAST_RUN, read_json
+from src.corners import (
+    BOOST,
+    UNBOOSTED_LOG,
+    VERSION,
+    faces_missing_corners,
+    find_corner_snaps,
+    find_missing_corners,
+)
 from src.forecasts import FORECAST_LOG
 from src.live import (
     LiveDataError,
@@ -120,12 +128,44 @@ def find_injured_lately(season):
         return set()
 
 
-def save_reasons(tables, models, player_games, finished, upcoming, dry_run):
+def find_missing(snaps, players, games, upcoming, statuses):
+    """Return each team's missing starting corners. A problem only leaves out the boost."""
+    try:
+        season = int(upcoming["season"].iloc[0])
+        rosters = nfl.load_rosters_weekly([season]).to_pandas()
+        corner_snaps = find_corner_snaps(snaps[snaps["season"] == season], rosters, players)
+        missing = find_missing_corners(games, corner_snaps, statuses, set(upcoming["game_id"]))
+        for (game, team), out in missing.items():
+            print(f"{game}: {team} is missing {len(out)} starting cornerbacks.")
+        return missing
+    except Exception as error:  # the projections still work without it
+        show_warning(f"The missing cornerbacks boost wasn't used: {type(error).__name__}: {error}")
+        return {}
+
+
+def mark_boosted(projected, boost, missing):
+    """Give boosted projections their own version. The others keep their stat's."""
+    can_be = projected["market"].isin([name for name, share in boost["boosts"].items() if share])
+    is_boosted = can_be & faces_missing_corners(projected, missing) & boost["in_use"]
+    return projected.assign(own_version=is_boosted.map({True: VERSION, False: None}))
+
+
+def save_unboosted(plain, boosted, names, upcoming, versions, commit, now, dry_run):
+    """Keep logging the unboosted number of boosted players. A problem only shows a warning."""
+    try:
+        plain = plain[boosted["own_version"].notna()]
+        rows = make_player_rows(plain, names, read(UNBOOSTED_LOG), upcoming, versions, commit, now)
+        save(UNBOOSTED_LOG, rows, "Log the unboosted player projections in the background", dry_run)
+    except Exception as error:  # the projections in use are already logged
+        show_warning(f"The unboosted projections weren't logged: {type(error).__name__}: {error}")
+
+
+def save_reasons(tables, models, player_games, finished, upcoming, dry_run, boost=None, missing=None):
     """Save what drives each projection, for the pages. A problem only shows a warning."""
     try:
         season, week = int(upcoming["season"].iloc[0]), int(upcoming["week"].iloc[0])
         ordinary = ordinary_values(summarize_teams(player_games), finished, season)
-        found = explain_players(tables, models, ordinary)
+        found = explain_players(tables, models, ordinary, boost, missing)
         found = {game: found[game] for game in upcoming["game_id"] if game in found}
         before = DETAILS.read_text() if DETAILS.exists() else "{}"
         after = add_games(json.loads(before), found)
@@ -242,7 +282,10 @@ def run(dry_run):
     tables = {w: t.assign(set_by_hand=t["player_id"].isin(hand_set)) for w, t in tables.items()}
     shown, versions, replaced, old_versions = pick_versions(models, newer)
     usual = usual_rates(player_games, finished, season)
-    projected = project_players(tables, shown, usual)
+    boost = json.loads(BOOST.read_text())
+    missing = find_missing(snaps, players, both, upcoming, statuses)
+    plain = project_players(tables, shown, usual)
+    projected = mark_boosted(project_players(tables, shown, usual, boost, missing), boost, missing)
     totals = project_totals(tables, models["without_lines"], points["points"], finished, upcoming)
 
     now = utc_now()  # the downloads took a while, so check kickoff again
@@ -260,10 +303,12 @@ def run(dry_run):
     counts = projected.groupby(["market", "group"]).size()
     print(f"{len(projected)} projections for {projected['game_id'].nunique()} games:")
     print(counts.to_string())
+    print(f"{projected['own_version'].notna().sum()} have the missing cornerbacks boost.")
     print(f"{len(rows)} projections and {len(total_rows)} totals are new or changed.")
     save(PROPS_LOG, rows, f"Log player projections for week {week} ({len(rows)} rows)", dry_run)
     save(TOTAL_LOG, total_rows, f"Log player-based totals for week {week}", dry_run)
-    save_reasons(tables, shown, player_games, finished, upcoming, dry_run)
+    save_unboosted(plain, projected, names, upcoming, versions, commit, now, dry_run)
+    save_reasons(tables, shown, player_games, finished, upcoming, dry_run, boost, missing)
     save_old_version(
         tables, replaced, usual, names, upcoming, old_versions, commit, now, dry_run
     )
