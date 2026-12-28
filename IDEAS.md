@@ -54,3 +54,8 @@ Things to try later. Any new model must be chosen on seasons before 2023, and th
 - **Holiday games and prop lines (for next season).** Every game gets an early and a late save of its prop lines, but early
   afternoon Thursday games, such as Thanksgiving's, get only one, because there is no Wednesday evening update. Friday to
   Sunday holidays aren't affected. An extra update the evening before would fix it, for 4 credits a game.
+- **A second receiver going out after the top one (for after the season).** The top receiver adjustment only looks at a team's
+  top receiver, picked from players in its last 4 games, and only if he played in one of the last 2. So one who has missed 2 or 3
+  games still counts as the top receiver, and if the second receiver (also 7+ targets a game) then goes out, nothing is
+  adjusted. After 4 missed games the second receiver takes over. Found on December 28, 2026, and left as it is by the owner's decision,
+  because it follows the [committed rules](outputs/top_receiver_rules.md). Changing it would need its own rules, written down first.
