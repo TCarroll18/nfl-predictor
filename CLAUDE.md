@@ -214,6 +214,12 @@ learn and to show employers, so I need to be able to explain every part of it.
   `outputs/stage25_definitions.md`. It failed for rushing yards, receiving yards and catches, and isn't used, live or in the
   background. It is closed. Don't test replacements again on 2018–2022. Data before 2016 can't show who was on reserve at the
   time, so don't use it to decide who was out.
+- **Missing cornerbacks boost (`props-v6`):** WR/TE receiving yards go up 2.4% and catches 2.5% when the opponent is missing two or more starting
+  cornerbacks, by `outputs/corner_boost_rules.md`, locked in `outputs/corner_boost.json`. This was the owner's decision on December 28, 2026.
+  **It hasn't passed our usual test,** and the idea came from an outside check covering these same seasons. Always describe it that way. It
+  isn't a precedent, and no other setting is tried. The unboosted number is logged in `predictions/props_unboosted_log.csv`. Quick picks need
+  both numbers to clear the minimum gap. After 50 graded player games, show the owner both average misses, and recommend switching back
+  (`in_use` to false) for a stat where the unboosted one is lower.
 - The "Left last game injured" tag marks a receiver or running back whose last game is left out of his Role Score. It is
   information only.
 - From December 28, 2026, rushing and receiving yards show a "Stepping in for a main starter" warning on expanded role

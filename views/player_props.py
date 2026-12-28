@@ -65,6 +65,8 @@ averaged at least 1.5 more targets than his last 8. It’s information only. It 
 doesn’t change the order.</p>
 <p><strong>Left last game injured</strong> means the play-by-play named him as injured, and he played
 much less than usual. That game is left out of his Role Score, the work we expect from his recent games, so his number may be too high.</p>
+<p><strong>Opponent missing 2+ starting corners</strong> adds 2.4% to a WR or TE’s receiving yards and 2.5% to
+his catches. This was the owner’s decision, and it hasn’t passed our usual test.</p>
 <p><strong>Set by hand</strong> means we replaced the model’s number on this page, and says why. The
 model’s number is still the one we grade and use in Quick picks. Hand-set players are left out of
 “Biggest gap from the line”.</p>
