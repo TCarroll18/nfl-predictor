@@ -67,9 +67,9 @@ much less than usual. That game is left out of his Role Score, the work we expec
 <p><strong>Set by hand</strong> means we replaced the model’s number on this page, and says why. The
 model’s number is still the one we grade and use in Quick picks. Hand-set players are left out of
 “Biggest gap from the line”.</p>
-<p><strong>Lines</strong> are saved from about noon ET on the day of the game. Early afternoon games
-are saved the evening before, when a run happens, and again that morning. Before that they say
-None. Tap a player to see when his line was saved. It may have moved since.</p></details>"""
+<p><strong>Lines</strong> are saved twice: the evening before the game, and again in the last few hours
+before kickoff. Thursday games are first saved around noon that day. Before that they say None. Tap
+a player to see when his line was saved. It may have moved since.</p></details>"""
 
 teams = read_json("outputs/teams.json")
 models = read_json("outputs/stage10_models.json")

@@ -19,6 +19,8 @@ on:
       timezone: America/New_York
     - cron: "13 11 * * *" # the main one, which waits for the noon data (see below)
       timezone: America/New_York
+    - cron: "47 14 * * 0,6" # Saturday and Sunday, for the late afternoon games
+      timezone: America/New_York
     - cron: "7 18 * * 0,1,4,5,6" # Thursday to Monday
       timezone: America/New_York
 

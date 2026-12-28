@@ -16,6 +16,7 @@ SCHEDULE = [
     read_cron("0 7 * * *", "America/New_York"),
     read_cron("3 11 * * *", "America/New_York"),
     read_cron("13 11 * * *", "America/New_York")._replace(waits_until=time(12, 8)),
+    read_cron("47 14 * * 0,6", "America/New_York"),
     read_cron("7 18 * * 0,1,4,5,6", "America/New_York"),
 ]
 
@@ -70,6 +71,9 @@ def test_weekdays_and_unsupported_times():
         ("2026-12-23 12:23", "2026-12-24 07:00"),  # no evening run on Wednesday
         ("2026-12-24 12:23", "2026-12-24 18:07"),  # Thursday
         ("2026-12-28 12:23", "2026-12-28 18:07"),  # Monday
+        ("2026-12-26 12:23", "2026-12-26 14:47"),  # Saturday
+        ("2026-12-27 12:23", "2026-12-27 14:47"),  # Sunday
+        ("2026-12-27 14:53", "2026-12-27 18:07"),
         ("2026-12-29 12:23", "2026-12-30 07:00"),  # Tuesday
         ("2026-12-31 23:59", "2027-01-01 07:00"),
     ],
@@ -84,7 +88,7 @@ def test_next_update(after, expected):
 @pytest.mark.parametrize(
     "after, expected_utc",
     [
-        ("2026-10-31 12:30", "2026-10-31 22:07"),  # the evening before clocks go back
+        ("2026-10-31 15:00", "2026-10-31 22:07"),  # the evening before clocks go back
         ("2026-10-31 06:00", "2026-10-31 11:00"),  # 7 AM in summer time
         ("2026-10-31 18:15", "2026-11-01 12:00"),  # 7 AM the next day, an hour later in UTC
         ("2026-11-01 07:05", "2026-11-01 16:03"),  # 11:03 AM is now 16:03 UTC

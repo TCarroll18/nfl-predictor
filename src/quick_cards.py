@@ -5,10 +5,10 @@ from html import escape
 import pandas as pd
 
 from src.prop_cards import show_number
-from src.prop_lines import ONE, is_early, planned_time
+from src.prop_lines import EASTERN, NOON, first_on_the_day
 from src.prop_record import DID_NOT_PLAY
 from src.prop_record_cards import describe_sides
-from src.quick_picks import EASTERN, SPREAD, TOTAL, WINNER, describe_row
+from src.quick_picks import SPREAD, TOTAL, WINNER, describe_row
 from src.record_cards import PICK_RESULTS, RESULTS, join_lines, write_record
 from src.status import clock
 from src.style import draw_panel, draw_table
@@ -140,9 +140,11 @@ def names(picks):
 def explain_lines(picks, with_lines, now):
     """Say which of today's games have no prop lines yet, and when they are saved."""
     waiting = [pick for pick in picks if pick.kickoff > now and pick.game_id not in with_lines]
-    early = [p for p in waiting if is_early(p.kickoff) and planned_time(p.kickoff, ONE) > now]
-    later = [p for p in waiting if not is_early(p.kickoff) and planned_time(p.kickoff, ONE) > now]
-    due = [pick for pick in waiting if pick not in early and pick not in later]
+    early, later, due = [], [], []
+    for pick in waiting:
+        start = first_on_the_day(pick.kickoff)
+        before_noon = start.tz_convert(EASTERN).time() < NOON
+        (due if start <= now else early if before_noon else later).append(pick)
     parts = []
     if early:
         parts.append(f"Prop lines for {names(early)} are saved around 11 AM ET.")
