@@ -471,3 +471,12 @@ logged_at_utc,scope,kind,kickoff_utc,season,week,game_id,player,player_id,side,o
 2026-12-29T00:34:55Z,week,winner,2026-12-29T01:15:00Z,2026,16,2026_16_NYG_DET,,,DET,0.72845,0.743694,,Better results and home field,,,,,quick-picks-v1,1e1ff2d4840026f7e754a98360b6f8d392d7e299
 2026-12-29T00:34:55Z,week,receptions,2026-12-29T01:15:00Z,2026,16,2026_16_NYG_DET,Malachi Fields,00-0041042,over,3.1,,2026-12-28T23:45:27Z,Mostly recent workload and efficiency: about 2.8 catches,,,,,quick-picks-v1,1e1ff2d4840026f7e754a98360b6f8d392d7e299
 2026-12-29T00:34:55Z,week,receptions,2026-12-29T01:15:00Z,2026,16,2026_16_NYG_DET,Malik Nabers,00-0039337,under,5.5,,2026-12-28T23:45:27Z,Mostly recent workload and efficiency: about 5.1 catches,,,,,quick-picks-v1,1e1ff2d4840026f7e754a98360b6f8d392d7e299
+2026-12-29T17:12:27Z,week,summary,,2026,17,,,,,,,,,16.0,5.0,9.0,0.0,quick-picks-v1,bdf421827e7a7b584f9348038fef1eda0f7d638d
+2026-12-29T17:12:27Z,week,winner,2027-01-01T01:15:00Z,2026,17,2026_17_BAL_CIN,,,CIN,0.799425,0.79105,,Better results and a quarterback edge,,,,,quick-picks-v1,bdf421827e7a7b584f9348038fef1eda0f7d638d
+2026-12-29T17:12:27Z,week,spread,2027-01-03T18:00:00Z,2026,17,2026_17_BUF_MIA,,,BUF,-20.6887,-17.5,,Better results and a quarterback edge,,,,,quick-picks-v1,bdf421827e7a7b584f9348038fef1eda0f7d638d
+2026-12-29T17:12:27Z,week,winner,2027-01-03T18:00:00Z,2026,17,2026_17_BUF_MIA,,,BUF,0.951361,0.90389,,Better results and a quarterback edge,,,,,quick-picks-v1,bdf421827e7a7b584f9348038fef1eda0f7d638d
+2026-12-29T17:12:27Z,week,winner,2027-01-03T18:00:00Z,2026,17,2026_17_IND_CLE,,,CLE,0.658481,0.667355,,Better results and home field,,,,,quick-picks-v1,bdf421827e7a7b584f9348038fef1eda0f7d638d
+2026-12-29T17:12:27Z,week,winner,2027-01-03T01:00:00Z,2026,17,2026_17_KC_LAC,,,KC,0.718038,0.729888,,Better results,,,,,quick-picks-v1,bdf421827e7a7b584f9348038fef1eda0f7d638d
+2026-12-29T17:12:27Z,week,spread,2027-01-03T18:00:00Z,2026,17,2026_17_NYG_DAL,,,NYG,0.6789,3.0,,Better results,,,,,quick-picks-v1,bdf421827e7a7b584f9348038fef1eda0f7d638d
+2026-12-29T17:12:27Z,week,total,2027-01-03T18:00:00Z,2026,17,2026_17_NYG_DAL,,,under,50.5134,53.5,,Healthier defenses than usual take about 1 point off,,,,,quick-picks-v1,bdf421827e7a7b584f9348038fef1eda0f7d638d
+2026-12-29T17:12:27Z,week,winner,2027-01-02T21:30:00Z,2026,17,2026_17_WAS_JAX,,,JAX,0.710472,0.716505,,Better results and home field,,,,,quick-picks-v1,bdf421827e7a7b584f9348038fef1eda0f7d638d
