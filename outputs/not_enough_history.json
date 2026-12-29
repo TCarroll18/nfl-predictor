@@ -1,0 +1,8 @@
+{
+ "in_use": true,
+ "first_day": "2026-12-31",
+ "positions": ["WR", "TE"],
+ "recent_games": 8,
+ "least_targets_a_game": 1,
+ "rules": "outputs/not_enough_history_rules.md"
+}
