@@ -1,8 +1,8 @@
 {
- "saved_at_utc": "2026-12-28T17:09:48Z",
+ "saved_at_utc": "2026-12-29T12:41:42Z",
  "season": 2026,
  "week": 16,
- "last_game_date": "2026-12-27",
+ "last_game_date": "2026-12-28",
  "teams": {
   "ARI": {
    "elo": 1292.36,
@@ -55,9 +55,9 @@
    "defense": 0.00456
   },
   "DET": {
-   "elo": 1642.72,
-   "offense": 0.10316,
-   "defense": 0.0074
+   "elo": 1652.89,
+   "offense": 0.07884,
+   "defense": -0.02027
   },
   "GB": {
    "elo": 1538.14,
@@ -120,9 +120,9 @@
    "defense": -0.00622
   },
   "NYG": {
-   "elo": 1494.89,
-   "offense": 0.05205,
-   "defense": 0.06318
+   "elo": 1484.72,
+   "offense": 0.01768,
+   "defense": 0.04486
   },
   "NYJ": {
    "elo": 1450.89,
@@ -238,8 +238,8 @@
   },
   "DET": {
    "name": "Jared Goff",
-   "rating": 0.09178,
-   "recent_dropbacks": 875.5
+   "rating": 0.08692,
+   "recent_dropbacks": 876.4
   },
   "NO": {
    "name": "Spencer Rattler",
@@ -308,8 +308,8 @@
   },
   "NYG": {
    "name": "J.J. McCarthy",
-   "rating": -0.02034,
-   "recent_dropbacks": 413.9
+   "rating": -0.038,
+   "recent_dropbacks": 431.3
   },
   "DAL": {
    "name": "Dak Prescott",

@@ -823,13 +823,13 @@
   "rb_receptions": {
    "00-0039139": {
     "projection": 3.5,
-    "role": 3.36,
-    "injuries": 0.02,
+    "role": 3.37,
+    "injuries": 0.04,
     "script": 0.16,
     "opponent": -0.06,
     "wind": 0.0,
-    "total": 3.48,
-    "opponent_share": -0.018
+    "total": 3.51,
+    "opponent_share": -0.0179
    },
    "00-0040715": {
     "projection": 1.6,
@@ -844,13 +844,13 @@
   },
   "rb_receiving_yards": {
    "00-0039139": {
-    "projection": 27.2,
+    "projection": 27.4,
     "role": 26.7,
-    "injuries": 0.2,
+    "injuries": 0.4,
     "script": 0.3,
     "opponent": 0.0,
     "wind": 0.0,
-    "total": 27.2,
+    "total": 27.4,
     "opponent_share": -0.0014
    },
    "00-0040715": {

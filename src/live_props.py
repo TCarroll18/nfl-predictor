@@ -179,6 +179,8 @@ def make_player_rows(players, names, log, upcoming, version, code_commit, now):
     changed = rows[[known.get(k) != state for k, state in zip(new_keys, states)]]
 
     gone = last[last["status"] == ACTIVE]
+    if gone.empty:  # nobody is logged yet, as when a new week starts
+        return changed
     gone = gone[[k not in set(new_keys) for k in zip(*(gone[k] for k in key))]]
     gone = gone.assign(
         logged_at_utc=format_utc(now), status=REMOVED, version=gone["market"].map(version),
