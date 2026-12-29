@@ -244,3 +244,12 @@ def test_the_frozen_models_match_the_results():
     results = json.loads((common.FOLDER / "outputs/stage10_results.json").read_text())
     assert set(models["with_lines"]) == {name for name, r in results.items() if r["passed"]}
     assert models["failed"] == [name for name, r in results.items() if not r["passed"]]
+
+
+def test_a_new_week_starts_when_the_log_only_has_earlier_games():
+    """The log exists, but nobody in the upcoming games is in it yet."""
+    log = log_rows([player(), player("p2", 30.0)]).assign(game_id="last week")
+    rows = log_rows([player(), player("p2", 30.0)], log)
+    assert rows["player_id"].tolist() == ["p1", "p2"]
+    assert list(rows.columns) == list(log.columns)
+    assert log_rows([], log).empty
