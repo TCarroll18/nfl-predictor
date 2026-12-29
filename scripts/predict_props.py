@@ -77,6 +77,7 @@ from src.props import (
     pick_dated_charts,
     summarize_teams,
 )
+from src.thin_history import HIDDEN_LOG, THIN, find_choices, make_choice_rows
 from src.top_receiver import TOP_RECEIVER, UNADJUSTED_LOG, find_top_receivers_out
 
 
@@ -160,6 +161,20 @@ def save_background(path, projected, wanted, names, upcoming, versions, commit, 
         save(path, rows, "Log player projections without an adjustment, in the background", dry_run)
     except Exception as error:  # the projections in use are already logged
         show_warning(f"{path.name} wasn't updated: {type(error).__name__}: {error}")
+
+
+def save_choices(tables, models, names, upcoming, commit, now, dry_run):
+    """Save whose number says "Not enough history". A problem only warns, and hides nobody new."""
+    try:
+        settings = json.loads(THIN.read_text())
+        if not settings["in_use"]:
+            return
+        choices = find_choices(tables, models, settings)
+        rows = make_choice_rows(choices, names, read(HIDDEN_LOG), upcoming, settings, commit, now)
+        print(f"{choices['hidden'].sum()} of {len(choices)} expanded role receivers don't have enough history.")
+        save(HIDDEN_LOG, rows, "Log who has too little history to show", dry_run)
+    except Exception as error:
+        show_warning(f"{HIDDEN_LOG.name} wasn't updated: {type(error).__name__}: {error}")
 
 
 def save_reasons(tables, models, player_games, finished, upcoming, dry_run, adjustments=Adjustments()):
@@ -315,6 +330,8 @@ def run(dry_run):
     print(counts.to_string())
     print(f"{has_boost.sum()} have the missing cornerbacks boost, and {has_top_out.sum()} the top receiver adjustment.")
     print(f"{len(rows)} projections and {len(total_rows)} totals are new or changed.")
+    # First, so a number that should be hidden never shows for a moment.
+    save_choices(tables, shown, names, upcoming, commit, now, dry_run)
     save(PROPS_LOG, rows, f"Log player projections for week {week} ({len(rows)} rows)", dry_run)
     save(TOTAL_LOG, total_rows, f"Log player-based totals for week {week}", dry_run)
     for path, numbers, wanted in [(UNBOOSTED_LOG, unboosted, has_boost), (UNADJUSTED_LOG, plain, has_top_out)]:

@@ -226,6 +226,11 @@ learn and to show employers, so I need to be able to explain every part of it.
   usual test,** stages 24 and 25 failed on related ideas, and these seasons have been studied before. Always describe it that way. It isn't a
   precedent, and no other setting is tried. If the cornerbacks boost also applies, multiply the two. `predictions/props_unadjusted_log.csv` logs
   the number with neither. Quick picks need every number to clear the minimum gap. Review it after 50 graded player games, like the boost.
+- **"Not enough history":** from games on December 31, 2026 on, expanded role WRs and TEs with fewer than 8 targets in their last 8 games (fewer
+  targets than games if they have played fewer than 8) show that instead of a number, by `outputs/not_enough_history_rules.md`. The cutoff was picked
+  after a first test was thrown out: always call it a display choice, not a proven line. The choice is saved before kickoff in
+  `predictions/props_hidden_log.csv`, and the last one before kickoff counts. The number is still logged, never counts on the Track record page, and is
+  graded only by `scripts/check_hidden_props.py`. Don't change the cutoff before the season ends. Then check whether 8 was right.
 - The "Left last game injured" tag marks a receiver or running back whose last game is left out of his Role Score. It is
   information only.
 - From December 28, 2026, rushing and receiving yards show a "Stepping in for a main starter" warning on expanded role

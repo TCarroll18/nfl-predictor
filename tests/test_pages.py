@@ -251,11 +251,20 @@ def test_picks_page_shows_one_status_instead_of_last_updated(monkeypatch):
 # --- Player props ---
 
 
+def keep_week_16(folder):
+    """Drop later weeks from the copied logs, so new predictions can't change a test."""
+    for path in folder.glob("*.csv"):
+        table = pd.read_csv(path, dtype=str, keep_default_na=False)
+        if "week" in table and (table["week"] != "16").any():
+            table[table["week"] == "16"].to_csv(path, index=False)
+
+
 @pytest.fixture
 def props_folder(tmp_path, monkeypatch):
     """A copy of the saved files, with made-up projections for one logged game."""
     for name in ["outputs", "predictions", ".github"]:
         shutil.copytree(common.FOLDER / name, tmp_path / name)
+    keep_week_16(tmp_path / "predictions")
     game = common.load_log().iloc[0]
     row = {
         "logged_at_utc": "2026-12-23T20:00:00Z", "kickoff_utc": game["kickoff_utc"],
@@ -285,6 +294,10 @@ def test_player_props_show_our_number_and_the_line(props_folder, monkeypatch):
 
 def add_second_game(folder):
     """Another of the week's games, with its own player. Return both game IDs."""
+    # Its kickoff is always ahead, whatever today's date is.
+    live = common.load_log()
+    live.loc[live["game_id"] == "2026_16_NYG_DET", "kickoff_utc"] = "2099-12-29T01:15:00Z"
+    live.to_csv(folder / "predictions/live_log.csv", index=False)
     path = folder / "predictions/props_log.csv"
     log, games = pd.read_csv(path), common.load_log().drop_duplicates("game_id")
     other = games[games["game_id"] == "2026_16_NYG_DET"].iloc[0]

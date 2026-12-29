@@ -20,6 +20,7 @@ from src.prop_new_live import NEW_CUTOFFS, NEW_DETAILS, NEW_LOG
 from src.prop_reasons import CUTOFFS, DETAILS
 from src.site_data import DATA, Store
 from src.status import describe_update, draw_status, long_time, read_schedule
+from src.thin_history import HIDDEN_LOG, find_hidden
 
 FOLDER = Path(__file__).parent.parent
 PROP_LINES = "https://api.github.com/repos/TCarroll18/nfl-props-data/contents/prop_lines.csv"
@@ -201,11 +202,16 @@ def load_new_props():
         return None, {}, {}
 
 
+def load_hidden():
+    """Return {(game, player): why his number says "Not enough history"}."""
+    return find_hidden(load_or_none(HIDDEN_LOG))
+
+
 def load_key_matchups(picks, season, week, teams):
     """Return {game: its key matchups as HTML}. A problem here only leaves them out."""
     try:
         log = read_csv(PROPS_LOG)
-        found = key_matchups(log, season, week, teams, read_json(DETAILS), read_json(CUTOFFS))
+        found = key_matchups(log, season, week, teams, read_json(DETAILS), read_json(CUTOFFS), load_hidden())
         return {
             pick.game_id: draw_key_matchups(pick, found.get(pick.game_id)) for pick in picks
         }

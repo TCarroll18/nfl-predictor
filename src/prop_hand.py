@@ -33,5 +33,5 @@ def add_hand(props, hand):
         for prop in players:
             number, reason = hand.get((prop.team, prop.player, prop.market), (None, ""))
             changed.append(replace(prop, hand=number, hand_reason=reason))
-        result[game] = sorted(changed, key=lambda prop: -prop.shown)
+        result[game] = sorted(changed, key=lambda prop: (prop.is_hidden, -prop.shown))
     return result

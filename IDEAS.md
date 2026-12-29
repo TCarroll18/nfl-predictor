@@ -54,3 +54,19 @@ Things to try later. Any new model must be chosen on seasons before 2023, and th
 - **Holiday games and prop lines (for next season).** Every game gets an early and a late save of its prop lines, but early
   afternoon Thursday games, such as Thanksgiving's, get only one, because there is no Wednesday evening update. Friday to
   Sunday holidays aren't affected. An extra update the evening before would fix it, for 4 credits a game.
+- **A second receiver going out after the top one (for after the season).** The top receiver adjustment only looks at a team's
+  top receiver, picked from players in its last 4 games, and only if he played in one of the last 2. So one who has missed 2 or 3
+  games still counts as the top receiver, and if the second receiver (also 7+ targets a game) then goes out, nothing is
+  adjusted. After 4 missed games the second receiver takes over. Found on December 28, 2026, and left as it is by the owner's decision,
+  because it follows the [committed rules](outputs/top_receiver_rules.md). Changing it would need its own rules, written down first.
+- **Projections for regular third receivers (untested).** The Player props page shows receivers averaging 4 or more targets over
+  their last 8 games, and backups moving into a starting spot because a teammate is out. A regular third receiver under 4 targets
+  is in neither group. Example from December 28, 2026: the Lions' Isaac TeSlaa played 65% of snaps the week before but averages about 1.9
+  targets, so he isn't shown, while a deep backup would be if Amon-Ra St. Brown were out. Our tests only judged players with 4 or more
+  targets, so this needs its own test on 2018–2022, with who counts and the pass rule written down first. Also check how often
+  books have lines for these players, without using the lines in the test.
+- **A "middle result" step that shrinks with the projection (for after the season).** The last step of a receiving yards projection turns
+  an average into a middle result, because a few big games pull averages up. It multiplies by 1.057 and takes a flat 8.3 yards off
+  everyone. That is small at 60 yards, but it wipes out small projections: 8 yards becomes 0.3. Test a version whose cut shrinks with the
+  projection, for all receivers, not only backups. It needs its own rules, written down first. Until then,
+  expanded role receivers with few recent targets show ["Not enough history"](outputs/not_enough_history_rules.md).

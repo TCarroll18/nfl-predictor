@@ -326,6 +326,12 @@ st.html(
         "test.</strong> Two related ideas, a bigger bump when a star is out and a boost for replacements, were tested "
         "and failed, and these seasons have been studied many times before. Both numbers are logged and graded, and "
         "reviewed after 50 player games. If the cornerback boost also applies, the two are multiplied.</p>"
+        "<p><strong>Not enough history: a display choice, not a proven line.</strong> An expanded role receiver or tight "
+        "end with fewer than 8 targets in his last 8 games, or under one a game if he has played fewer, shows “Not "
+        "enough history” from games on December 31, 2026 on. We picked 8 on 2018 to 2022, but only after a first test was "
+        "thrown out: it compared averages with a number that aims for the middle result, and gave a cutoff of 24. In the second "
+        "test, our number didn’t beat a player’s last-8 average below 8 targets, and did from 8 up. The hidden numbers are still "
+        "logged, and don’t count on the Track record page. We’ll check the cutoff after the season.</p>"
         "<p><strong>Three newer stats: all passed.</strong> Running backs use the same method, with "
         "their recent snaps and our spread added. A quarterback’s rushing is projected in three parts: "
         "designed runs, scrambles and kneel-downs, which count as rushing yards.</p>",

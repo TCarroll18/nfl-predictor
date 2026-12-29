@@ -23,6 +23,7 @@ from src.prop_new_live import lines_for_new, merge_details
 from src.prop_reasons import CUTOFFS, DETAILS
 from src.style import draw_panel
 from views.common import (
+    load_hidden,
     load_log,
     load_new_props,
     load_prop_lines,
@@ -56,6 +57,9 @@ an average defense, in an even game with no wind and nobody out. Then it adds th
 at a time. No wind effect can mean calm, indoors or no forecast yet.</p>
 <p><strong>Expanded role</strong> means he usually does less, but is expected to start because
 someone ahead of him is out. Those projections are less certain.</p>
+<p><strong>Not enough history</strong> means an expanded role receiver or tight end has had fewer than 8
+targets in his last 8 games, or under one a game if he has played fewer. We leave his number out. The
+cutoff is a display choice, not a proven line.</p>
 <p><strong>Stepping in for a main starter</strong> means that and more: the player who is out has the most
 carries a game of the team’s backs, or the most targets of its wide receivers and tight ends. We have
 been too low on these players more often than not. A fix we tested didn’t make the projections more
@@ -143,6 +147,7 @@ if lines is not None and new_log is not None:
 times = {} if lines is None else last_saves(last_saved_lines(lines))
 saved = merge_details(read_json(DETAILS), new_details)
 cutoffs = read_json(CUTOFFS) | new_cutoffs
+hidden = load_hidden()
 try:
     hand = read_hand(read_csv(HAND_FILE), season, week)
 except (OSError, ValueError):  # a damaged file only loses the hand-set numbers
@@ -150,7 +155,7 @@ except (OSError, ValueError):  # a damaged file only loses the hand-set numbers
 
 
 def list_market(name):
-    return add_hand(list_props(log, season, week, name, teams, found, saved, cutoffs), hand)
+    return add_hand(list_props(log, season, week, name, teams, found, saved, cutoffs, hidden), hand)
 
 
 if search.strip():  # look through every game and every kind of projection
