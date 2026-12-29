@@ -1,5 +1,5 @@
 {
- "saved_at_utc": "2026-12-29T16:42:10Z",
+ "saved_at_utc": "2026-12-29T17:10:01Z",
  "season": 2026,
  "week": 16,
  "last_game_date": "2026-12-28",
@@ -172,9 +172,9 @@
    "recent_dropbacks": 775.9
   },
   "NE": {
-   "name": "Tommy DeVito",
-   "rating": -0.10579,
-   "recent_dropbacks": 355.2
+   "name": "Drake Maye",
+   "rating": 0.06941,
+   "recent_dropbacks": 712.4
   },
   "LA": {
    "name": "Matthew Stafford",
@@ -187,9 +187,9 @@
    "recent_dropbacks": 795.2
   },
   "PIT": {
-   "name": "Will Howard",
-   "rating": -0.21736,
-   "recent_dropbacks": 28.0
+   "name": "Drew Allar",
+   "rating": -0.04673,
+   "recent_dropbacks": 8.0
   },
   "ATL": {
    "name": "Daniel Jones",
@@ -242,9 +242,9 @@
    "recent_dropbacks": 876.4
   },
   "NO": {
-   "name": "Spencer Rattler",
-   "rating": -0.07855,
-   "recent_dropbacks": 474.7
+   "name": "Tyler Shough",
+   "rating": -0.02727,
+   "recent_dropbacks": 609.8
   },
   "TEN": {
    "name": "Cam Ward",
@@ -292,9 +292,9 @@
    "recent_dropbacks": 211.9
   },
   "MIA": {
-   "name": "Malik Willis",
-   "rating": -0.05388,
-   "recent_dropbacks": 382.5
+   "name": "Kyle McCord",
+   "rating": -0.15401,
+   "recent_dropbacks": 190.3
   },
   "PHI": {
    "name": "Tanner McKee",
