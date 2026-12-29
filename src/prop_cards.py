@@ -24,6 +24,7 @@ from src.prop_reasons import (
     reasons_for,
 )
 from src.status import clock
+from src.thin_history import is_hidden
 
 MARKET_NAMES = {
     "rushing_yards": "RB rushing yards",
@@ -86,6 +87,7 @@ STYLE = """<style>
 .props-head { color: var(--soft); font-size: 14px; }
 .prop .number, .props-head span + span { text-align: right; font-variant-numeric: tabular-nums; }
 .prop strong.number { font-size: 19px; }
+.prop strong.thin { font-size: 12px; font-weight: 600; line-height: 1.2; color: var(--soft); }
 .prop .who small, .prop .where { color: var(--soft); font-size: 14px; }
 .prop .number .saved { display: block; color: var(--soft); font-size: 12px; }
 .prop .where, .prop .who .badge { display: block; width: fit-content; }
@@ -136,6 +138,12 @@ class Prop:
     stepping_in: bool = False  # his team's main back or receiver is out, and he usually does less
     hand: float | None = None  # a number set by hand, from hand_projections.csv. Never graded
     hand_reason: str = ""
+    thin: str = ""  # why the model's number isn't shown, or "" if it is
+
+    @property
+    def is_hidden(self):
+        """Whether to show "Not enough history". A number set by hand still shows."""
+        return bool(self.thin) and self.hand is None
 
     @property
     def shown(self):
@@ -205,8 +213,11 @@ def make_note(row, opponent_nick, label=""):
     return " ".join(parts)
 
 
-def list_props(log, season, week, market, teams, lines, details=None, cutoffs=None):
-    """Return {game: its props}, using the last projection before kickoff."""
+def list_props(log, season, week, market, teams, lines, details=None, cutoffs=None, hidden=None):
+    """Return {game: its props}, using the last projection before kickoff.
+
+    `hidden` is {(game, player): why his number isn't shown}. Those players come last.
+    """
     log = log[(log["season"] == season) & (log["week"] == week)]
     rows = last_rows(log, ["game_id", "player_id", "market"])
     rows = rows[(rows["status"] == ACTIVE) & (rows["market"] == market)]
@@ -228,14 +239,16 @@ def list_props(log, season, week, market, teams, lines, details=None, cutoffs=No
                 bool(reasons and reasons.get("left_injured")),
                 bool(reasons and reasons.get("set_by_hand")),
                 bool(reasons and reasons.get("stepping_in")),
+                thin=hidden[row["game_id"], row["player_id"]] if is_hidden(row, hidden or {}) else "",
             )
         )  # fmt: skip
-    return result
+    # So a hidden number can't be guessed from its place in the list.
+    return {game: sorted(props, key=lambda prop: prop.is_hidden) for game, props in result.items()}
 
 
 def filter_props(props, view):
     """Return one list for a filter, the clearest first. `props` is {game: its props}."""
-    everyone = [prop for game in props.values() for prop in game]
+    everyone = [prop for game in props.values() for prop in game if not prop.is_hidden]
     if view == "gap":
         model_only = [p for p in everyone if p.line is not None and p.hand is None]
         return sorted(model_only, key=lambda p: -abs(p.gap))
@@ -265,7 +278,7 @@ def search_props(by_market, name):
 # --- Key matchups on the game cards -----------------------------------------
 
 
-def key_matchups(log, season, week, teams, details, cutoffs):
+def key_matchups(log, season, week, teams, details, cutoffs, hidden=None):
     """Return {game: {team: (whether any stand out, its key matchups)}}.
 
     Each market gives one player, the one whose number the opponent moves most, because
@@ -275,10 +288,10 @@ def key_matchups(log, season, week, teams, details, cutoffs):
     for market in cutoffs:
         if market == "receptions":
             continue
-        props = list_props(log, season, week, market, teams, {}, details, cutoffs)
+        props = list_props(log, season, week, market, teams, {}, details, cutoffs, hidden)
         for game, players in props.items():
             for prop in players:
-                if prop.reasons is None:
+                if prop.reasons is None or prop.is_hidden:
                     continue
                 best = found.setdefault(game, {}).setdefault(prop.team, {})
                 if market not in best or size(prop) > size(best[market]):
@@ -342,6 +355,8 @@ def compare_with_line(prop):
 
 
 def draw_reasons(prop):
+    if prop.thin:
+        return ""
     if prop.reasons is None:
         return '<p class="note">What drives it wasn’t saved for this projection.</p>'
     places = decimals(prop.market)
@@ -374,6 +389,21 @@ def show_number(value, market):
     return f"{value:.1f}" if market in CATCHES else f"{value:.0f}"
 
 
+def draw_hidden(prop, line, source, where):
+    """A row without our number, or anything that would give it away."""
+    role = '<span class="role">Expanded role</span>'
+    left = '<span class="left">Left last game injured</span>' if prop.left_injured else ""
+    where = f'<span class="where">{where}</span>' if where else ""
+    return (
+        f'<details class="prop"><summary><span class="who"><strong>{escape(prop.player)}</strong> '
+        f"<small>{escape(prop.team)} {escape(prop.position)}{role}</small>{left}{where}</span>"
+        '<strong class="number thin">Not enough history</strong>'
+        f'<span class="number">{show_number(prop.last8, prop.market)}</span>'
+        f'<span class="number">{line}</span></summary>'
+        f'<div class="inside"><p>{prop.thin}</p><p class="note">{source}</p></div></details>'
+    )
+
+
 HEAD = (
     '<div class="props-head"><span>Tap a player for the details</span><span>Ours</span>'
     "<span>Last 8</span><span>Line</span></div>"
@@ -388,6 +418,8 @@ def draw_prop(prop, where="", is_open=False):
         books = f"{prop.books} book{'' if prop.books == 1 else 's'}"
         source = f"Line: {line}, at {books}. Saved {prop.line_saved}."
     saved = "" if prop.line is None else f'<small class="saved">{prop.line_saved.removesuffix(" ET")}</small>'
+    if prop.is_hidden:
+        return draw_hidden(prop, f"{line}{saved}", source, where)
     role = '<span class="role">Expanded role</span>' if prop.is_expanded else ""
     rising = '<span class="rising">Rising young receiver</span>' if prop.is_rising else ""
     if prop.left_injured:
@@ -404,12 +436,10 @@ def draw_prop(prop, where="", is_open=False):
         )
     by_hand = ""
     if prop.hand is not None:
-        model = show_number(prop.projection, prop.market)
+        model = "not enough history" if prop.thin else show_number(prop.projection, prop.market)
         rising += f'<span class="left">Set by hand. Model: {model}</span>'
-        by_hand = (
-            f"<p><strong>Set by hand:</strong> {escape(prop.hand_reason)}. The model says {model}, "
-            "and that is the number we grade.</p>"
-        )
+        says = prop.thin if prop.thin else f"The model says {model}, and that is the number we grade."
+        by_hand = f"<p><strong>Set by hand:</strong> {escape(prop.hand_reason)}. {says}</p>"
     where = f'<span class="where">{where}</span>' if where else ""
     badge = draw_badge(prop) if prop.reasons else ""
     compared = compare_with_line(prop)

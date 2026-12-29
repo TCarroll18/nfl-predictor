@@ -30,7 +30,7 @@ from src.prop_new_live import NEW_DETAILS, NEW_LOG, NEW_RESULTS, explain_stat, l
 from src.prop_reasons import REASONS
 from src.prop_record import GAP_CUTOFFS, OFFICIAL, find_gap_size, grade_new_props
 from src.quick_picks import PROPS
-from tests.test_pages import final_scores, open_page, page_text
+from tests.test_pages import final_scores, keep_week_16, open_page, page_text
 from views import common
 
 DAYS = pd.to_datetime(["2020-09-13", "2020-09-20", "2020-09-27", "2021-09-12"])
@@ -289,6 +289,7 @@ def show(name, monkeypatch, tmp_path, damaged=False):
     folder = tmp_path / "site"
     for part in ["outputs", "predictions", ".github"]:
         shutil.copytree(common.FOLDER / part, folder / part)
+    keep_week_16(folder / "predictions")
     rows = [logged(), logged("qb", "qb_rushing_yards", 15.0, "QB")]
     pd.DataFrame(rows).assign(opponent_gap=0.0, teammates_out=False, questionable=False,
                               wind_knots=0.0).to_csv(folder / NEW_LOG, index=False)  # fmt: skip

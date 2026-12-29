@@ -155,6 +155,8 @@ it fails, the picks are still logged. It does three things:
   A second one, when a team's top receiver has just gone out, also changes its QB's passing yards, and the number with
   neither is logged in `predictions/props_unadjusted_log.csv`.
   The version each used before is still logged in `predictions/props_old_log.csv`, for comparison only.
+  Expanded role receivers with too few recent targets show "Not enough history" from December 31, 2026 on, by the
+  [rules](outputs/not_enough_history_rules.md). The choice is saved before kickoff in `predictions/props_hidden_log.csv`.
 - **Saves the quick picks** for the first page in `predictions/quick_picks_log.csv`: the most
   confident winners, and the biggest gaps from the market divided by each number's usual miss on
   2018–2022. The rules were set before the first list (`outputs/quick_picks_rules.md`). The public
@@ -341,6 +343,7 @@ python -m scripts.compare_stage8          # 2018-2022: check the rule and freeze
 python -m scripts.run_stage8_test final   # 2023-2026, which runs once
 python -m scripts.run_line_backtest final # against the line, which runs once
 python -m scripts.check_live_scores       # check the live totals match the test
+python -m scripts.check_hidden_props      # grade the "Not enough history" numbers
 ```
 
 ## Limitations

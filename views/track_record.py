@@ -35,10 +35,12 @@ from src.record_cards import (
 )
 from src.signals import BREAK_EVEN
 from src.style import draw_panel
+from src.thin_history import THIN, split_hidden
 from src.top_receiver import UNADJUSTED_LOG
 from views.common import (
     FOLDER,
     load_finished_or_warn,
+    load_hidden,
     load_injury_log,
     load_log,
     load_new_props,
@@ -57,7 +59,8 @@ def grade_player_props():
     if not results:
         return None, False
     lines = load_prop_lines()
-    rows = grade_props(read_csv(PROPS_LOG), results, lines, read_json(DETAILS), read_json(CUTOFFS))
+    shown = split_hidden(read_csv(PROPS_LOG), load_hidden())[0]
+    rows = grade_props(shown, results, lines, read_json(DETAILS), read_json(CUTOFFS))
     newer = grade_newer_props(lines)
     if newer is not None and not newer.empty:
         rows = pd.concat([rows, newer], ignore_index=True)
@@ -245,12 +248,26 @@ def note_new_versions():
         )
 
 
+def note_thin_history():
+    """Say when "Not enough history" started, and what it leaves out."""
+    settings = read_json(THIN)
+    if settings.get("in_use"):
+        first = pd.Timestamp(settings["first_day"])
+        st.caption(
+            f"From games on {first:%B} {first.day}, {first.year} on, expanded role receivers and tight ends with "
+            "fewer than 8 targets in their last 8 games show “Not enough history”, and those numbers don’t "
+            "count here. Earlier results stay as they are. The cutoff was picked after a first test was thrown "
+            "out, so it’s a display choice, not a proven line."
+        )
+
+
 st.subheader("Live: player props")
 try:
     note_new_versions()
+    note_thin_history()
     show_player_props()
     logs = {"corners": read_csv(UNBOOSTED_LOG), "top_out": read_csv(UNADJUSTED_LOG)}
-    compared = compare_adjustments(read_csv(PROPS_LOG), *logs.values(), read_json(RESULTS))
+    compared = compare_adjustments(split_hidden(read_csv(PROPS_LOG), load_hidden())[0], *logs.values(), read_json(RESULTS))
     for name, (player_games, stats) in compared.items():
         if logs[name] is not None:  # it has applied at least once
             st.html(draw_adjustment(name, player_games, stats))
