@@ -886,5 +886,1251 @@
     "opponent_share": 0.0019
    }
   }
+ },
+ "2026_17_BAL_CIN": {
+  "rb_receptions": {
+   "00-0038597": {
+    "projection": 3.4,
+    "role": 3.18,
+    "injuries": 0.0,
+    "script": 0.1,
+    "opponent": 0.08,
+    "wind": 0.0,
+    "total": 3.36,
+    "opponent_share": 0.0254
+   },
+   "00-0034975": {
+    "projection": 2.2,
+    "role": 2.21,
+    "injuries": 0.05,
+    "script": -0.03,
+    "opponent": -0.01,
+    "wind": 0.0,
+    "total": 2.22,
+    "opponent_share": -0.0035
+   },
+   "00-0032764": {
+    "projection": 1.3,
+    "role": 1.35,
+    "injuries": 0.03,
+    "script": -0.02,
+    "opponent": -0.01,
+    "wind": 0.0,
+    "total": 1.35,
+    "opponent_share": -0.0039
+   }
+  },
+  "rb_receiving_yards": {
+   "00-0038597": {
+    "projection": 23.0,
+    "role": 21.8,
+    "injuries": 0.0,
+    "script": 0.4,
+    "opponent": 0.8,
+    "wind": 0.0,
+    "total": 23.0,
+    "opponent_share": 0.0354
+   },
+   "00-0034975": {
+    "projection": 14.7,
+    "role": 14.2,
+    "injuries": 0.4,
+    "script": -0.5,
+    "opponent": 0.6,
+    "wind": 0.0,
+    "total": 14.7,
+    "opponent_share": 0.0399
+   },
+   "00-0032764": {
+    "projection": 7.2,
+    "role": 6.9,
+    "injuries": 0.2,
+    "script": -0.3,
+    "opponent": 0.4,
+    "wind": 0.0,
+    "total": 7.2,
+    "opponent_share": 0.0537
+   }
+  },
+  "qb_rushing_yards": {
+   "00-0036442": {
+    "projection": 6.2,
+    "role": 6.7,
+    "injuries": 0.0,
+    "script": -0.5,
+    "opponent": 0.0,
+    "wind": 0.0,
+    "total": 6.2,
+    "opponent_share": -0.0014
+   },
+   "00-0033119": {
+    "projection": 7.4,
+    "role": 6.8,
+    "injuries": 0.0,
+    "script": 0.8,
+    "opponent": -0.2,
+    "wind": 0.0,
+    "total": 7.4,
+    "opponent_share": -0.0279
+   }
+  }
+ },
+ "2026_17_WAS_JAX": {
+  "rb_receptions": {
+   "00-0040719": {
+    "projection": 1.2,
+    "role": 1.11,
+    "injuries": 0.0,
+    "script": 0.0,
+    "opponent": 0.07,
+    "wind": 0.0,
+    "total": 1.18,
+    "opponent_share": 0.0606
+   },
+   "00-0033699": {
+    "projection": 1.3,
+    "role": 1.31,
+    "injuries": 0.01,
+    "script": -0.05,
+    "opponent": 0.05,
+    "wind": 0.0,
+    "total": 1.32,
+    "opponent_share": 0.0427
+   }
+  },
+  "rb_receiving_yards": {
+   "00-0040719": {
+    "projection": 6.9,
+    "role": 6.1,
+    "injuries": 0.0,
+    "script": 0.2,
+    "opponent": 0.6,
+    "wind": 0.0,
+    "total": 6.9,
+    "opponent_share": 0.1012
+   },
+   "00-0033699": {
+    "projection": 8.2,
+    "role": 8.2,
+    "injuries": 0.1,
+    "script": -0.2,
+    "opponent": 0.1,
+    "wind": 0.0,
+    "total": 8.2,
+    "opponent_share": 0.0086
+   }
+  },
+  "qb_rushing_yards": {
+   "00-0036971": {
+    "projection": 10.5,
+    "role": 11.1,
+    "injuries": 0.0,
+    "script": -0.7,
+    "opponent": 0.1,
+    "wind": 0.0,
+    "total": 10.5,
+    "opponent_share": 0.0112
+   },
+   "00-0039910": {
+    "projection": 29.4,
+    "role": 29.1,
+    "injuries": 0.0,
+    "script": 0.3,
+    "opponent": 0.0,
+    "wind": 0.0,
+    "total": 29.4,
+    "opponent_share": 0.0011
+   }
+  }
+ },
+ "2026_17_KC_LAC": {
+  "rb_receptions": {
+   "00-0038454": {
+    "projection": 0.8,
+    "role": 0.86,
+    "injuries": 0.01,
+    "script": -0.02,
+    "opponent": -0.02,
+    "wind": 0.0,
+    "total": 0.83,
+    "opponent_share": -0.0188
+   },
+   "00-0039391": {
+    "projection": 1.2,
+    "role": 1.21,
+    "injuries": 0.01,
+    "script": -0.02,
+    "opponent": -0.02,
+    "wind": 0.0,
+    "total": 1.18,
+    "opponent_share": -0.0169
+   },
+   "00-0038134": {
+    "projection": 2.6,
+    "role": 2.56,
+    "injuries": 0.01,
+    "script": 0.05,
+    "opponent": -0.02,
+    "wind": 0.0,
+    "total": 2.6,
+    "opponent_share": -0.0076
+   },
+   "00-0041013": {
+    "projection": 1.0,
+    "role": 0.98,
+    "injuries": 0.01,
+    "script": 0.03,
+    "opponent": -0.01,
+    "wind": 0.0,
+    "total": 1.01,
+    "opponent_share": -0.0093
+   }
+  },
+  "rb_receiving_yards": {
+   "00-0038454": {
+    "projection": 3.0,
+    "role": 3.6,
+    "injuries": 0.1,
+    "script": -0.2,
+    "opponent": -0.5,
+    "wind": 0.0,
+    "total": 3.0,
+    "opponent_share": -0.1369
+   },
+   "00-0039391": {
+    "projection": 4.9,
+    "role": 5.6,
+    "injuries": 0.1,
+    "script": -0.2,
+    "opponent": -0.6,
+    "wind": 0.0,
+    "total": 4.9,
+    "opponent_share": -0.1032
+   },
+   "00-0038134": {
+    "projection": 18.2,
+    "role": 17.3,
+    "injuries": 0.1,
+    "script": 0.3,
+    "opponent": 0.5,
+    "wind": 0.0,
+    "total": 18.2,
+    "opponent_share": 0.0262
+   },
+   "00-0041013": {
+    "projection": 5.6,
+    "role": 5.2,
+    "injuries": 0.0,
+    "script": 0.2,
+    "opponent": 0.2,
+    "wind": 0.0,
+    "total": 5.6,
+    "opponent_share": 0.0358
+   }
+  },
+  "qb_rushing_yards": {
+   "00-0036355": {
+    "projection": 22.3,
+    "role": 21.8,
+    "injuries": 0.0,
+    "script": 0.5,
+    "opponent": 0.0,
+    "wind": 0.0,
+    "total": 22.3,
+    "opponent_share": 0.0022
+   },
+   "00-0033873": {
+    "projection": 11.5,
+    "role": 11.8,
+    "injuries": 0.0,
+    "script": -0.4,
+    "opponent": 0.1,
+    "wind": 0.0,
+    "total": 11.5,
+    "opponent_share": 0.0124
+   }
+  }
+ },
+ "2026_17_BUF_MIA": {
+  "rb_receptions": {
+   "00-0040198": {
+    "projection": 1.7,
+    "role": 1.79,
+    "injuries": 0.01,
+    "script": -0.12,
+    "opponent": 0.04,
+    "wind": 0.0,
+    "total": 1.72,
+    "opponent_share": 0.0221
+   },
+   "00-0035537": {
+    "projection": 1.7,
+    "role": 1.61,
+    "injuries": 0.0,
+    "script": 0.09,
+    "opponent": -0.02,
+    "wind": 0.0,
+    "total": 1.68,
+    "opponent_share": -0.0106
+   }
+  },
+  "rb_receiving_yards": {
+   "00-0040198": {
+    "projection": 6.5,
+    "role": 6.8,
+    "injuries": 0.1,
+    "script": -0.6,
+    "opponent": 0.2,
+    "wind": 0.0,
+    "total": 6.5,
+    "opponent_share": 0.0237
+   },
+   "00-0035537": {
+    "projection": 12.5,
+    "role": 11.5,
+    "injuries": 0.0,
+    "script": 0.8,
+    "opponent": 0.2,
+    "wind": 0.0,
+    "total": 12.5,
+    "opponent_share": 0.0192
+   }
+  },
+  "qb_rushing_yards": {
+   "00-0040014": {
+    "projection": 8.4,
+    "role": 6.9,
+    "injuries": 0.0,
+    "script": 1.4,
+    "opponent": 0.1,
+    "wind": 0.0,
+    "total": 8.4,
+    "opponent_share": 0.0064
+   },
+   "00-0034857": {
+    "projection": 25.1,
+    "role": 26.7,
+    "injuries": 0.0,
+    "script": -1.6,
+    "opponent": 0.0,
+    "wind": 0.0,
+    "total": 25.1,
+    "opponent_share": -0.0004
+   }
+  }
+ },
+ "2026_17_IND_CLE": {
+  "rb_receptions": {
+   "00-0040784": {
+    "projection": 1.5,
+    "role": 1.62,
+    "injuries": 0.0,
+    "script": -0.02,
+    "opponent": -0.05,
+    "wind": 0.0,
+    "total": 1.55,
+    "opponent_share": -0.0319
+   },
+   "00-0040162": {
+    "projection": 2.5,
+    "role": 2.6,
+    "injuries": 0.0,
+    "script": -0.04,
+    "opponent": -0.08,
+    "wind": 0.0,
+    "total": 2.48,
+    "opponent_share": -0.0295
+   },
+   "00-0036223": {
+    "projection": 2.5,
+    "role": 2.63,
+    "injuries": 0.02,
+    "script": -0.1,
+    "opponent": -0.04,
+    "wind": 0.0,
+    "total": 2.51,
+    "opponent_share": -0.0166
+   }
+  },
+  "rb_receiving_yards": {
+   "00-0040784": {
+    "projection": 10.5,
+    "role": 10.4,
+    "injuries": 0.0,
+    "script": 0.2,
+    "opponent": -0.1,
+    "wind": 0.0,
+    "total": 10.5,
+    "opponent_share": -0.0105
+   },
+   "00-0040162": {
+    "projection": 17.2,
+    "role": 17.1,
+    "injuries": 0.0,
+    "script": 0.3,
+    "opponent": -0.2,
+    "wind": 0.0,
+    "total": 17.2,
+    "opponent_share": -0.0092
+   },
+   "00-0036223": {
+    "projection": 16.7,
+    "role": 16.8,
+    "injuries": 0.2,
+    "script": -0.1,
+    "opponent": -0.2,
+    "wind": 0.0,
+    "total": 16.7,
+    "opponent_share": -0.0132
+   }
+  },
+  "qb_rushing_yards": {
+   "00-0040668": {
+    "projection": 21.9,
+    "role": 22.5,
+    "injuries": 0.0,
+    "script": -0.7,
+    "opponent": 0.1,
+    "wind": 0.0,
+    "total": 21.9,
+    "opponent_share": 0.0052
+   },
+   "00-0039164": {
+    "projection": 42.9,
+    "role": 43.3,
+    "injuries": 0.0,
+    "script": 0.1,
+    "opponent": -0.5,
+    "wind": 0.0,
+    "total": 42.9,
+    "opponent_share": -0.0117
+   }
+  }
+ },
+ "2026_17_LA_TB": {
+  "rb_receptions": {
+   "00-0039361": {
+    "projection": 1.9,
+    "role": 1.99,
+    "injuries": 0.0,
+    "script": -0.05,
+    "opponent": -0.04,
+    "wind": 0.0,
+    "total": 1.9,
+    "opponent_share": -0.0206
+   },
+   "00-0039738": {
+    "projection": 1.7,
+    "role": 1.76,
+    "injuries": 0.0,
+    "script": -0.01,
+    "opponent": 0.0,
+    "wind": 0.0,
+    "total": 1.75,
+    "opponent_share": 0.0017
+   },
+   "00-0037840": {
+    "projection": 2.7,
+    "role": 2.71,
+    "injuries": 0.0,
+    "script": -0.01,
+    "opponent": 0.0,
+    "wind": 0.0,
+    "total": 2.7,
+    "opponent_share": 0.0016
+   }
+  },
+  "rb_receiving_yards": {
+   "00-0039361": {
+    "projection": 12.1,
+    "role": 12.7,
+    "injuries": 0.0,
+    "script": -0.1,
+    "opponent": -0.5,
+    "wind": 0.0,
+    "total": 12.1,
+    "opponent_share": -0.0376
+   },
+   "00-0039738": {
+    "projection": 8.4,
+    "role": 8.0,
+    "injuries": 0.0,
+    "script": 0.2,
+    "opponent": 0.2,
+    "wind": 0.0,
+    "total": 8.4,
+    "opponent_share": 0.0299
+   },
+   "00-0037840": {
+    "projection": 16.3,
+    "role": 15.6,
+    "injuries": 0.0,
+    "script": 0.3,
+    "opponent": 0.4,
+    "wind": 0.0,
+    "total": 16.3,
+    "opponent_share": 0.024
+   }
+  },
+  "qb_rushing_yards": {
+   "00-0034855": {
+    "projection": 13.4,
+    "role": 13.4,
+    "injuries": 0.0,
+    "script": 0.1,
+    "opponent": -0.1,
+    "wind": 0.0,
+    "total": 13.4,
+    "opponent_share": -0.0106
+   },
+   "00-0026498": {
+    "projection": 0.0,
+    "role": 0.0,
+    "injuries": 0.0,
+    "script": 0.0,
+    "opponent": 0.0,
+    "wind": 0.0,
+    "total": 0.0,
+    "opponent_share": 0.0
+   }
+  }
+ },
+ "2026_17_MIN_NYJ": {
+  "rb_receptions": {
+   "00-0038120": {
+    "projection": 1.8,
+    "role": 2.04,
+    "injuries": 0.0,
+    "script": -0.08,
+    "opponent": -0.12,
+    "wind": 0.0,
+    "total": 1.84,
+    "opponent_share": -0.06
+   },
+   "00-0033293": {
+    "projection": 1.9,
+    "role": 2.0,
+    "injuries": 0.01,
+    "script": -0.05,
+    "opponent": -0.05,
+    "wind": 0.0,
+    "total": 1.91,
+    "opponent_share": -0.0276
+   }
+  },
+  "rb_receiving_yards": {
+   "00-0038120": {
+    "projection": 12.7,
+    "role": 13.9,
+    "injuries": 0.0,
+    "script": -0.1,
+    "opponent": -1.1,
+    "wind": 0.0,
+    "total": 12.7,
+    "opponent_share": -0.0807
+   },
+   "00-0033293": {
+    "projection": 13.4,
+    "role": 13.5,
+    "injuries": 0.1,
+    "script": 0.3,
+    "opponent": -0.5,
+    "wind": 0.0,
+    "total": 13.4,
+    "opponent_share": -0.0365
+   }
+  },
+  "qb_rushing_yards": {
+   "00-0030565": {
+    "projection": 3.2,
+    "role": 3.1,
+    "injuries": 0.0,
+    "script": -0.2,
+    "opponent": 0.3,
+    "wind": 0.0,
+    "total": 3.2,
+    "opponent_share": 0.1032
+   },
+   "00-0029604": {
+    "projection": 0.3,
+    "role": 0.8,
+    "injuries": 0.0,
+    "script": -0.6,
+    "opponent": 0.1,
+    "wind": 0.0,
+    "total": 0.3,
+    "opponent_share": 0.4351
+   }
+  }
+ },
+ "2026_17_NO_ATL": {
+  "rb_receptions": {
+   "00-0038542": {
+    "projection": 2.7,
+    "role": 2.74,
+    "injuries": 0.02,
+    "script": -0.01,
+    "opponent": -0.08,
+    "wind": 0.0,
+    "total": 2.67,
+    "opponent_share": -0.0277
+   },
+   "00-0036906": {
+    "projection": 1.1,
+    "role": 1.14,
+    "injuries": 0.01,
+    "script": -0.01,
+    "opponent": -0.04,
+    "wind": 0.0,
+    "total": 1.1,
+    "opponent_share": -0.0329
+   },
+   "00-0036973": {
+    "projection": 1.9,
+    "role": 1.87,
+    "injuries": 0.01,
+    "script": 0.03,
+    "opponent": -0.01,
+    "wind": 0.0,
+    "total": 1.9,
+    "opponent_share": -0.0033
+   },
+   "00-0033906": {
+    "projection": 1.1,
+    "role": 1.06,
+    "injuries": 0.01,
+    "script": 0.02,
+    "opponent": 0.0,
+    "wind": 0.0,
+    "total": 1.09,
+    "opponent_share": -0.0038
+   }
+  },
+  "rb_receiving_yards": {
+   "00-0038542": {
+    "projection": 22.1,
+    "role": 22.1,
+    "injuries": 0.2,
+    "script": -0.2,
+    "opponent": 0.0,
+    "wind": 0.0,
+    "total": 22.1,
+    "opponent_share": 0.0021
+   },
+   "00-0036906": {
+    "projection": 4.9,
+    "role": 4.9,
+    "injuries": 0.1,
+    "script": -0.1,
+    "opponent": 0.0,
+    "wind": 0.0,
+    "total": 4.9,
+    "opponent_share": 0.0079
+   },
+   "00-0036973": {
+    "projection": 12.8,
+    "role": 12.7,
+    "injuries": 0.1,
+    "script": 0.1,
+    "opponent": -0.1,
+    "wind": 0.0,
+    "total": 12.8,
+    "opponent_share": -0.0095
+   },
+   "00-0033906": {
+    "projection": 8.4,
+    "role": 8.3,
+    "injuries": 0.1,
+    "script": 0.1,
+    "opponent": -0.1,
+    "wind": 0.0,
+    "total": 8.4,
+    "opponent_share": -0.0111
+   }
+  }
+ },
+ "2026_17_NYG_DAL": {
+  "rb_receptions": {
+   "00-0036997": {
+    "projection": 2.0,
+    "role": 1.97,
+    "injuries": 0.03,
+    "script": 0.07,
+    "opponent": -0.03,
+    "wind": 0.0,
+    "total": 2.04,
+    "opponent_share": -0.0132
+   },
+   "00-0040715": {
+    "projection": 1.4,
+    "role": 1.33,
+    "injuries": 0.01,
+    "script": 0.05,
+    "opponent": -0.02,
+    "wind": 0.0,
+    "total": 1.37,
+    "opponent_share": -0.0143
+   }
+  },
+  "rb_receiving_yards": {
+   "00-0036997": {
+    "projection": 12.5,
+    "role": 12.3,
+    "injuries": 0.3,
+    "script": -0.2,
+    "opponent": 0.1,
+    "wind": 0.0,
+    "total": 12.5,
+    "opponent_share": 0.0117
+   },
+   "00-0040715": {
+    "projection": 8.7,
+    "role": 8.3,
+    "injuries": 0.1,
+    "script": -0.1,
+    "opponent": 0.4,
+    "wind": 0.0,
+    "total": 8.7,
+    "opponent_share": 0.0523
+   }
+  },
+  "qb_rushing_yards": {
+   "00-0033077": {
+    "projection": 12.1,
+    "role": 11.9,
+    "injuries": 0.0,
+    "script": 0.4,
+    "opponent": -0.2,
+    "wind": 0.0,
+    "total": 12.1,
+    "opponent_share": -0.0127
+   },
+   "00-0039923": {
+    "projection": 11.3,
+    "role": 10.8,
+    "injuries": 0.0,
+    "script": 0.5,
+    "opponent": 0.0,
+    "wind": 0.0,
+    "total": 11.3,
+    "opponent_share": 0.0013
+   }
+  }
+ },
+ "2026_17_PIT_TEN": {
+  "rb_receptions": {
+   "00-0035261": {
+    "projection": 2.6,
+    "role": 2.63,
+    "injuries": 0.0,
+    "script": -0.1,
+    "opponent": 0.08,
+    "wind": 0.0,
+    "total": 2.61,
+    "opponent_share": 0.0301
+   },
+   "00-0036139": {
+    "projection": 1.8,
+    "role": 1.83,
+    "injuries": 0.0,
+    "script": -0.05,
+    "opponent": 0.05,
+    "wind": 0.0,
+    "total": 1.83,
+    "opponent_share": 0.0298
+   },
+   "00-0037228": {
+    "projection": 2.0,
+    "role": 2.01,
+    "injuries": 0.0,
+    "script": -0.05,
+    "opponent": 0.06,
+    "wind": 0.0,
+    "total": 2.02,
+    "opponent_share": 0.0291
+   }
+  },
+  "rb_receiving_yards": {
+   "00-0035261": {
+    "projection": 14.8,
+    "role": 14.6,
+    "injuries": 0.0,
+    "script": 0.1,
+    "opponent": 0.1,
+    "wind": 0.0,
+    "total": 14.8,
+    "opponent_share": 0.004
+   },
+   "00-0036139": {
+    "projection": 12.2,
+    "role": 11.0,
+    "injuries": 0.0,
+    "script": 0.3,
+    "opponent": 0.9,
+    "wind": 0.0,
+    "total": 12.2,
+    "opponent_share": 0.0778
+   },
+   "00-0037228": {
+    "projection": 15.0,
+    "role": 13.8,
+    "injuries": 0.0,
+    "script": 0.2,
+    "opponent": 1.0,
+    "wind": 0.0,
+    "total": 15.0,
+    "opponent_share": 0.0689
+   }
+  },
+  "qb_rushing_yards": {
+   "00-0040676": {
+    "projection": 13.5,
+    "role": 13.6,
+    "injuries": 0.0,
+    "script": -0.2,
+    "opponent": 0.1,
+    "wind": 0.0,
+    "total": 13.5,
+    "opponent_share": 0.0105
+   }
+  }
+ },
+ "2026_17_SEA_CAR": {
+  "rb_receptions": {
+   "00-0036555": {
+    "projection": 2.6,
+    "role": 2.6,
+    "injuries": 0.01,
+    "script": 0.01,
+    "opponent": -0.03,
+    "wind": 0.0,
+    "total": 2.59,
+    "opponent_share": -0.0099
+   },
+   "00-0038797": {
+    "projection": 1.3,
+    "role": 1.18,
+    "injuries": 0.01,
+    "script": 0.02,
+    "opponent": 0.07,
+    "wind": 0.0,
+    "total": 1.28,
+    "opponent_share": 0.0551
+   }
+  },
+  "rb_receiving_yards": {
+   "00-0036555": {
+    "projection": 14.9,
+    "role": 16.3,
+    "injuries": 0.1,
+    "script": -0.1,
+    "opponent": -1.4,
+    "wind": 0.0,
+    "total": 14.9,
+    "opponent_share": -0.0838
+   },
+   "00-0038797": {
+    "projection": 5.8,
+    "role": 5.2,
+    "injuries": 0.1,
+    "script": 0.1,
+    "opponent": 0.4,
+    "wind": 0.0,
+    "total": 5.8,
+    "opponent_share": 0.065
+   }
+  },
+  "qb_rushing_yards": {
+   "00-0039150": {
+    "projection": 5.0,
+    "role": 4.8,
+    "injuries": 0.0,
+    "script": 0.2,
+    "opponent": 0.0,
+    "wind": 0.0,
+    "total": 5.0,
+    "opponent_share": -0.0076
+   },
+   "00-0034869": {
+    "projection": 4.3,
+    "role": 4.1,
+    "injuries": 0.0,
+    "script": 0.0,
+    "opponent": 0.2,
+    "wind": 0.0,
+    "total": 4.3,
+    "opponent_share": 0.0586
+   }
+  }
+ },
+ "2026_17_LV_ARI": {
+  "rb_receptions": {
+   "00-0041027": {
+    "projection": 1.3,
+    "role": 1.23,
+    "injuries": 0.03,
+    "script": -0.01,
+    "opponent": 0.01,
+    "wind": 0.0,
+    "total": 1.26,
+    "opponent_share": 0.0055
+   },
+   "00-0040122": {
+    "projection": 3.9,
+    "role": 3.92,
+    "injuries": 0.01,
+    "script": 0.07,
+    "opponent": -0.07,
+    "wind": 0.0,
+    "total": 3.93,
+    "opponent_share": -0.0181
+   }
+  },
+  "rb_receiving_yards": {
+   "00-0041027": {
+    "projection": 6.8,
+    "role": 6.1,
+    "injuries": 0.3,
+    "script": -0.2,
+    "opponent": 0.6,
+    "wind": 0.0,
+    "total": 6.8,
+    "opponent_share": 0.0918
+   },
+   "00-0040122": {
+    "projection": 30.8,
+    "role": 29.5,
+    "injuries": 0.1,
+    "script": 0.4,
+    "opponent": 0.8,
+    "wind": 0.0,
+    "total": 30.8,
+    "opponent_share": 0.0275
+   }
+  },
+  "qb_rushing_yards": {
+   "00-0041562": {
+    "projection": 17.9,
+    "role": 18.0,
+    "injuries": 0.0,
+    "script": -0.3,
+    "opponent": 0.2,
+    "wind": 0.0,
+    "total": 17.9,
+    "opponent_share": 0.0089
+   }
+  }
+ },
+ "2026_17_DET_CHI": {
+  "rb_receptions": {
+   "00-0036275": {
+    "projection": 2.1,
+    "role": 1.92,
+    "injuries": 0.01,
+    "script": 0.04,
+    "opponent": 0.1,
+    "wind": 0.0,
+    "total": 2.07,
+    "opponent_share": 0.0502
+   },
+   "00-0039139": {
+    "projection": 3.5,
+    "role": 3.44,
+    "injuries": 0.0,
+    "script": 0.02,
+    "opponent": 0.01,
+    "wind": 0.0,
+    "total": 3.47,
+    "opponent_share": 0.0039
+   }
+  },
+  "rb_receiving_yards": {
+   "00-0036275": {
+    "projection": 12.9,
+    "role": 12.3,
+    "injuries": 0.0,
+    "script": 0.1,
+    "opponent": 0.5,
+    "wind": 0.0,
+    "total": 12.9,
+    "opponent_share": 0.0388
+   },
+   "00-0039139": {
+    "projection": 27.7,
+    "role": 26.8,
+    "injuries": 0.0,
+    "script": -0.3,
+    "opponent": 1.2,
+    "wind": 0.0,
+    "total": 27.7,
+    "opponent_share": 0.0452
+   }
+  },
+  "qb_rushing_yards": {
+   "00-0039918": {
+    "projection": 15.1,
+    "role": 15.0,
+    "injuries": 0.0,
+    "script": 0.0,
+    "opponent": 0.1,
+    "wind": 0.0,
+    "total": 15.1,
+    "opponent_share": 0.0038
+   },
+   "00-0033106": {
+    "projection": 3.0,
+    "role": 2.6,
+    "injuries": 0.0,
+    "script": 0.4,
+    "opponent": 0.0,
+    "wind": 0.0,
+    "total": 3.0,
+    "opponent_share": -0.0104
+   }
+  }
+ },
+ "2026_17_PHI_SF": {
+  "rb_receptions": {
+   "00-0033280": {
+    "projection": 3.8,
+    "role": 3.75,
+    "injuries": 0.0,
+    "script": 0.11,
+    "opponent": -0.07,
+    "wind": 0.0,
+    "total": 3.79,
+    "opponent_share": -0.0173
+   },
+   "00-0038555": {
+    "projection": 0.7,
+    "role": 0.72,
+    "injuries": 0.0,
+    "script": -0.06,
+    "opponent": 0.05,
+    "wind": 0.0,
+    "total": 0.71,
+    "opponent_share": 0.073
+   }
+  },
+  "rb_receiving_yards": {
+   "00-0033280": {
+    "projection": 33.1,
+    "role": 31.9,
+    "injuries": 0.0,
+    "script": 1.4,
+    "opponent": -0.2,
+    "wind": 0.0,
+    "total": 33.1,
+    "opponent_share": -0.0071
+   },
+   "00-0038555": {
+    "projection": 0.6,
+    "role": 0.8,
+    "injuries": 0.0,
+    "script": -0.3,
+    "opponent": 0.1,
+    "wind": 0.0,
+    "total": 0.6,
+    "opponent_share": 0.1481
+   }
+  },
+  "qb_rushing_yards": {
+   "00-0037834": {
+    "projection": 12.5,
+    "role": 13.9,
+    "injuries": 0.0,
+    "script": -1.3,
+    "opponent": -0.1,
+    "wind": 0.0,
+    "total": 12.5,
+    "opponent_share": -0.0053
+   }
+  }
+ },
+ "2026_17_DEN_NE": {
+  "rb_receptions": {
+   "00-0036875": {
+    "projection": 3.3,
+    "role": 3.3,
+    "injuries": 0.0,
+    "script": -0.04,
+    "opponent": 0.01,
+    "wind": 0.0,
+    "total": 3.27,
+    "opponent_share": 0.004
+   },
+   "00-0041496": {
+    "projection": 1.9,
+    "role": 1.91,
+    "injuries": 0.0,
+    "script": -0.01,
+    "opponent": -0.02,
+    "wind": 0.0,
+    "total": 1.88,
+    "opponent_share": -0.0092
+   },
+   "00-0040730": {
+    "projection": 3.1,
+    "role": 3.1,
+    "injuries": 0.0,
+    "script": -0.02,
+    "opponent": -0.03,
+    "wind": 0.0,
+    "total": 3.05,
+    "opponent_share": -0.0085
+   }
+  },
+  "rb_receiving_yards": {
+   "00-0036875": {
+    "projection": 20.4,
+    "role": 20.5,
+    "injuries": 0.0,
+    "script": 0.0,
+    "opponent": -0.1,
+    "wind": 0.0,
+    "total": 20.4,
+    "opponent_share": -0.0054
+   },
+   "00-0041496": {
+    "projection": 11.6,
+    "role": 11.5,
+    "injuries": 0.0,
+    "script": 0.1,
+    "opponent": 0.0,
+    "wind": 0.0,
+    "total": 11.6,
+    "opponent_share": 0.0043
+   },
+   "00-0040730": {
+    "projection": 21.8,
+    "role": 21.6,
+    "injuries": 0.0,
+    "script": 0.1,
+    "opponent": 0.1,
+    "wind": 0.0,
+    "total": 21.8,
+    "opponent_share": 0.0031
+   }
+  },
+  "qb_rushing_yards": {
+   "00-0039732": {
+    "projection": 6.8,
+    "role": 7.1,
+    "injuries": 0.0,
+    "script": -0.3,
+    "opponent": 0.0,
+    "wind": 0.0,
+    "total": 6.8,
+    "opponent_share": 0.0042
+   }
+  }
+ },
+ "2026_17_HOU_GB": {
+  "rb_receptions": {
+   "00-0035700": {
+    "projection": 2.1,
+    "role": 2.11,
+    "injuries": 0.05,
+    "script": 0.0,
+    "opponent": -0.1,
+    "wind": 0.0,
+    "total": 2.06,
+    "opponent_share": -0.0457
+   },
+   "00-0038685": {
+    "projection": 1.1,
+    "role": 1.14,
+    "injuries": 0.03,
+    "script": 0.0,
+    "opponent": -0.06,
+    "wind": 0.0,
+    "total": 1.11,
+    "opponent_share": -0.052
+   },
+   "00-0039811": {
+    "projection": 0.9,
+    "role": 0.87,
+    "injuries": 0.03,
+    "script": 0.0,
+    "opponent": -0.05,
+    "wind": 0.0,
+    "total": 0.85,
+    "opponent_share": -0.056
+   },
+   "00-0040583": {
+    "projection": 2.0,
+    "role": 2.01,
+    "injuries": 0.03,
+    "script": -0.04,
+    "opponent": -0.03,
+    "wind": 0.0,
+    "total": 1.97,
+    "opponent_share": -0.0159
+   }
+  },
+  "rb_receiving_yards": {
+   "00-0035700": {
+    "projection": 14.6,
+    "role": 14.9,
+    "injuries": 0.5,
+    "script": 0.2,
+    "opponent": -1.0,
+    "wind": 0.0,
+    "total": 14.6,
+    "opponent_share": -0.0611
+   },
+   "00-0038685": {
+    "projection": 5.5,
+    "role": 5.6,
+    "injuries": 0.3,
+    "script": 0.1,
+    "opponent": -0.5,
+    "wind": 0.0,
+    "total": 5.5,
+    "opponent_share": -0.0882
+   },
+   "00-0039811": {
+    "projection": 3.7,
+    "role": 3.8,
+    "injuries": 0.3,
+    "script": 0.1,
+    "opponent": -0.5,
+    "wind": 0.0,
+    "total": 3.7,
+    "opponent_share": -0.1089
+   },
+   "00-0040583": {
+    "projection": 10.0,
+    "role": 10.7,
+    "injuries": 0.2,
+    "script": -0.1,
+    "opponent": -0.8,
+    "wind": 0.0,
+    "total": 10.0,
+    "opponent_share": -0.07
+   }
+  },
+  "qb_rushing_yards": {
+   "00-0036264": {
+    "projection": 3.4,
+    "role": 3.8,
+    "injuries": 0.0,
+    "script": -0.4,
+    "opponent": 0.0,
+    "wind": 0.0,
+    "total": 3.4,
+    "opponent_share": 0.0044
+   },
+   "00-0039163": {
+    "projection": 11.4,
+    "role": 11.3,
+    "injuries": 0.0,
+    "script": 0.1,
+    "opponent": 0.0,
+    "wind": 0.0,
+    "total": 11.4,
+    "opponent_share": -0.0019
+   }
+  }
  }
 }
