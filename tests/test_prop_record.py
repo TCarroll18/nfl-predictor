@@ -81,6 +81,7 @@ def test_a_missing_line_is_left_out_of_every_comparison():
     assert summary["miss"] == {"results": 1, "games": 1, "ours": 10, "last8": 20, "line": 14.5}
     assert summary["sides"]["results"] == 1 and summary["no_line"] == 1
     assert "No line" in draw_games(rows, "rushing_yards", TEAMS)
+    assert "Late lines are missing" in draw_games(rows, "rushing_yards", TEAMS, saved={GAME: "Late lines are missing."})
 
 
 def test_players_who_did_not_play_are_left_out():

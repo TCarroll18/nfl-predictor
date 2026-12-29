@@ -127,6 +127,11 @@ learn and to show employers, so I need to be able to explain every part of it.
   logged pick.
 - A stage 10 matchup idea is kept only if, added to what was kept before it, it lowers the
   average miss on 2018–2022, wins at least 4 of 5 seasons, and its 95% range excludes zero.
+- From December 31, 2026, every game's prop lines are saved twice: early, the evening before (noon for Thursday games), and late, after noon
+  for games up to 3:30 PM, at 2:47 PM on weekends for later afternoon games, and at 6:07 PM for night games. Nothing is saved after kickoff.
+  A game without its late save is marked as missing it. Pages show when lines were saved. The cap is 450 credits a month.
+- Whether lines move toward our projections is measured by `outputs/line_moves_rules.md`, judged once after the season, and never
+  used to change a model.
 - Don't show a chance of going over a prop line until it has been tested on real lines.
 - Prop lines, their prices and the API key never go in this repo or a workflow's output.
   The workflow may commit the public props files.

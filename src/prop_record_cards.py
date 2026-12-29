@@ -155,8 +155,11 @@ def describe_outcome(row):
     return join_lines(RESULTS[row.result], "Over" if row.ours > row.line else "Under")
 
 
-def draw_games(rows, market, teams, has_lines=True):
-    """Each finished game, newest first, which opens to list its players."""
+def draw_games(rows, market, teams, has_lines=True, saved=None):
+    """Each finished game, newest first, which opens to list its players.
+
+    `saved` is {game: when its lines were saved, in words}.
+    """
     rows = rows[rows["market"] == market]
     rows = rows.sort_values(["kickoff_utc", "game_id", "ours"], ascending=[False, True, False])
     parts = []
@@ -177,6 +180,7 @@ def draw_games(rows, market, teams, has_lines=True):
         parts.append(
             f"<details><summary>{kickoff:%b} {kickoff.day}: {escape(away)} at {escape(home)}, "
             f"{len(players)} player{'' if len(players) == 1 else 's'}</summary>"
+            + (f'<p class="note">{escape(saved[game_id])}</p>' if (saved or {}).get(game_id) else "")
             + draw_table(["Player", "Ours", "Line", "Result", "Our side"], table, (0, 4))
             + "</details>"
         )

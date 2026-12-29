@@ -13,13 +13,15 @@ from scripts.predict_live import git
 from src import prop_lines
 from src.live import LiveDataError
 from src.prop_lines import (
-    EVENING,
-    ONE,
-    UPDATE,
+    EARLY,
+    LATE,
     can_afford,
     credits_to_reserve,
+    describe_save,
     find_missed,
+    find_missing_late,
     find_save,
+    late_start,
     list_names,
     make_rows,
     match_player,
@@ -56,51 +58,66 @@ def saves(kickoff, *runs):
 @pytest.mark.parametrize(
     "runs, expected",
     [
-        (["2026-12-27 11:30", "2026-12-27 12:20"], ["11:30"]),  # both on time
-        (["2026-12-27 12:20"], ["12:20"]),  # 11:30 skipped
-        (["2026-12-27 12:05", "2026-12-27 12:20"], ["12:05"]),  # 11:30 late
-        (["2026-12-27 12:20", "2026-12-27 12:26"], ["12:20"]),  # 11:30 after the 12:20
+        (["2026-12-26 18:07", "2026-12-27 11:03", "2026-12-27 12:08"], ["18:07", "12:08"]),
+        (["2026-12-26 18:07", "2026-12-26 23:50", "2026-12-27 12:08"], ["18:07", "12:08"]),
+        (["2026-12-26 18:07", "2026-12-27 12:03", "2026-12-27 12:08"], ["18:07", "12:03"]),  # 11:03 an hour late
+        (["2026-12-26 18:07", "2026-12-27 12:08"], ["18:07", "12:08"]),  # 11:03 skipped
+        (["2026-12-27 11:03", "2026-12-27 12:08"], ["12:08"]),  # no run the evening before
+        (["2026-12-27 12:05", "2026-12-27 12:08"], ["12:05"]),  # 11:03 late
         (["2026-12-27 12:50"], ["12:50"]),  # both late, but in time
         (["2026-12-27 12:56"], []),  # too close to kickoff
         (["2026-12-27 13:05"], []),  # after kickoff
-        # Saturday evening is an extra save, made once, and Sunday's still happens.
-        (["2026-12-26 18:07", "2026-12-26 23:50", "2026-12-27 11:30"], ["18:07", "11:30"]),
-        (["2026-12-26 18:07", "2026-12-27 11:30", "2026-12-27 12:20"], ["18:07", "11:30"]),
-        (["2026-12-26 18:07", "2026-12-27 12:20"], ["18:07", "12:20"]),  # 11:30 skipped
-        (["2026-12-26 12:20", "2026-12-26 16:59"], []),  # not yet evening
-        (["2026-12-27 00:10", "2026-12-27 11:30"], ["11:30"]),  # evening run past midnight
-        (["2026-12-27 07:00", "2026-12-27 11:30"], ["11:30"]),
+        (["2026-12-26 12:08", "2026-12-26 14:47", "2026-12-26 16:59"], []),  # not yet evening
+        (["2026-12-27 00:10", "2026-12-27 12:08"], ["12:08"]),  # evening run past midnight
     ],
 )
-def test_early_games_are_saved_the_evening_before_and_on_the_day(runs, expected):
+def test_early_games_are_saved_the_evening_before_and_late_that_morning(runs, expected):
     assert saves(SUNDAY_1PM, *runs) == expected
 
 
+SATURDAY_EVENING = "2026-12-26 18:07"
+SUNDAY_RUNS = [f"2026-12-27 {clock}" for clock in ["07:00", "11:03", "12:08", "14:47", "18:07"]]
+
+
 @pytest.mark.parametrize(
-    "kickoff, is_early",
-    [("12:29", False), ("12:30", True), ("13:00", True), ("14:00", True), ("14:01", False)],
-)
-def test_which_games_are_early(kickoff, is_early):
+    "kickoff, late",
+    [("13:00", "12:08"), ("14:00", "12:08"), ("15:00", "12:08"), ("15:30", "12:08"),
+     ("16:05", "14:47"), ("16:25", "14:47"), ("18:30", "14:47"), ("18:45", "14:47"),
+     ("19:00", "18:07"), ("20:20", "18:07"), ("22:15", "18:07")],
+)  # fmt: skip
+def test_which_run_makes_the_late_save_on_a_sunday(kickoff, late):
     game = eastern(f"2026-12-27 {kickoff}")
-    assert prop_lines.is_early(game) == is_early
-    assert (find_save(game, None, eastern("2026-12-27 11:30")) == ONE) == is_early
+    assert saves(game, SATURDAY_EVENING, *SUNDAY_RUNS) == ["18:07", late]
 
 
-def test_early_games_follow_eastern_time_in_summer_time_too():
-    assert saves(eastern("2026-10-18 13:00"), "2026-10-18 11:30", "2026-10-18 12:20") == ["11:30"]
+def test_weekday_afternoon_games_use_the_noon_run():
+    friday = eastern("2026-12-25 16:30")
+    assert saves(friday, "2026-12-24 18:07", "2026-12-25 11:03", "2026-12-25 12:08", "2026-12-25 18:07") == ["18:07", "12:08"]
 
 
-def test_later_games_wait_for_noon():
-    day = ["2026-12-27 11:30", "2026-12-27 12:20", "2026-12-27 18:07"]
-    assert saves(SUNDAY_4PM, *day) == ["12:20"]
-    assert saves(SUNDAY_NIGHT, *day) == ["12:20", "18:07"]
+def test_thursday_games_are_first_saved_at_noon():
+    thursday = eastern("2026-12-31 20:15")
+    runs = ["2026-12-30 12:08", "2026-12-31 07:00", "2026-12-31 11:03", "2026-12-31 12:08", "2026-12-31 18:07"]
+    assert saves(thursday, *runs) == ["12:08", "18:07"]
 
 
-def test_a_late_morning_run_does_not_pay_twice_for_later_games():
-    assert saves(SUNDAY_4PM, "2026-12-27 12:10", "2026-12-27 12:20") == ["12:10"]
+def test_the_noon_run_only_saves_a_later_game_if_the_evening_one_missed_it():
+    assert saves(SUNDAY_NIGHT, SATURDAY_EVENING, *SUNDAY_RUNS) == ["18:07", "18:07"]
+    assert saves(SUNDAY_NIGHT, *SUNDAY_RUNS) == ["12:08", "18:07"]
+    assert saves(SUNDAY_4PM, *SUNDAY_RUNS) == ["12:08", "14:47"]
 
 
-def test_morning_games_are_saved_the_evening_before():
+def test_a_missed_afternoon_run_leaves_the_early_save():
+    runs = [run for run in SUNDAY_RUNS if "14:47" not in run]
+    assert saves(SUNDAY_4PM, SATURDAY_EVENING, *runs) == ["18:07"]
+
+
+def test_times_follow_eastern_time_in_summer_time_too():
+    game = eastern("2026-10-18 13:00")
+    assert saves(game, "2026-10-18 11:59", "2026-10-18 12:00", "2026-10-18 12:08") == ["12:00"]
+
+
+def test_morning_games_are_saved_once_the_day_before():
     assert saves(LONDON, "2026-10-17 12:20", "2026-10-17 18:07", "2026-10-18 11:30") == ["18:07"]
 
 
@@ -119,7 +136,7 @@ def test_missed_games_are_reported():
 
 # --- The budget ---
 
-# The rest of December 2026 and the first week of January.
+# The rest of December 2026, and a January like the coming one.
 SCHEDULE = {
     f"{day} {number}": eastern(f"{day} {clock}")
     for day, clocks in {
@@ -127,11 +144,16 @@ SCHEDULE = {
         "2026-12-26": ["16:30", "20:00"], "2026-12-27": ["13:00"] * 6 + ["16:05", "16:25", "20:20"],
         "2026-12-28": ["20:15"], "2026-12-31": ["20:15"],
         "2027-01-03": ["13:00"] * 11 + ["16:05", "16:25", "20:20"], "2027-01-04": ["20:15"],
-        "2027-01-10": ["13:00"] * 16,
+        "2027-01-10": ["13:00"] * 11 + ["16:05"] + ["16:25"] * 3 + ["20:20"],
+        # The playoffs
+        "2027-01-16": ["16:30", "20:00"], "2027-01-17": ["13:00", "16:30", "20:00"], "2027-01-18": ["20:15"],
+        "2027-01-23": ["16:30", "20:00"], "2027-01-24": ["15:00", "18:30"], "2027-01-31": ["15:00", "18:30"],
     }.items()
     for number, clock in enumerate(clocks)
 }  # fmt: skip
 DECEMBER = [game for game in SCHEDULE if game.startswith("2026")]
+JANUARY = [game for game in SCHEDULE if game.startswith("2027")]
+RUNS = {"11:03": range(7), "12:08": range(7), "14:47": (5, 6), "18:07": (3, 4, 5, 6, 0)}  # Monday is 0
 
 
 def play(used, start="2026-12-24 18:00", end="2027-01-01", resets=False, missed=()):
@@ -139,9 +161,9 @@ def play(used, start="2026-12-24 18:00", end="2027-01-01", resets=False, missed=
     saved, found = {}, {game: [] for game in SCHEDULE}
     now, last_month = eastern(start), 12
     while now < eastern(end):
-        for clock in ["11:30", "12:20", "18:07"]:
+        for clock, days in RUNS.items():
             run = eastern(f"{now.tz_convert(prop_lines.EASTERN):%Y-%m-%d} {clock}")
-            is_off = clock == "18:07" and run.day_of_week in (1, 2)  # no evening run Tue and Wed
+            is_off = run.tz_convert(prop_lines.EASTERN).day_of_week not in days
             if run < eastern(start) or is_off or f"{run:%m-%d %H}" in missed:
                 continue
             if resets and run.month != last_month:
@@ -161,88 +183,83 @@ def count(found, kind):
     return sum(kinds.count(kind) for kinds in found.values())
 
 
+def test_every_january_game_gets_both_saves_under_the_cap():
+    found, used = play(0, start="2026-12-31 23:00", end="2027-02-01")
+    assert len(JANUARY) == 43
+    # January 1 has no game, so nothing is saved before the month's own evenings.
+    assert all(found[game] == [EARLY, LATE] for game in JANUARY)
+    assert used == 43 * 2 * prop_lines.COST == 344 < prop_lines.MOST_CREDITS
+
+
 def test_with_plenty_of_credits_everything_is_saved():
     found, used = play(172)
-    assert all(ONE in found[game] for game in DECEMBER if "12-24" not in game)
-    early = [game for game in DECEMBER if prop_lines.is_early(SCHEDULE[game])]
-    assert len(early) == 7 and all(found[game] == [EVENING, ONE] for game in early)
-    assert found["2026-12-27 8"] == [ONE, UPDATE]  # Sunday night
+    rest = [game for game in DECEMBER if "12-24" not in game]
+    assert all(found[game] == [EARLY, LATE] for game in rest)
     assert used < prop_lines.MOST_CREDITS
 
 
-@pytest.mark.parametrize(
-    "spare, evenings, updates",
-    [
-        (17 * 4, 0, 0),  # exactly one save each
-        (17 * 4 + 3, 0, 0),  # not enough for another
-        (17 * 4 + 4, 1, 0),  # the first extra goes to an evening before
-        (17 * 4 + 7 * 4, 7, 0),
-        (17 * 4 + 7 * 4 + 4, 7, 1),  # only then an update
-    ],
-)
-def test_updates_go_first_then_evenings_and_never_an_only_save(spare, evenings, updates):
-    found, used = play(prop_lines.MOST_CREDITS - spare)
-    assert all(ONE in found[game] for game in DECEMBER)
-    assert (count(found, EVENING), count(found, UPDATE)) == (evenings, updates)
-    assert used <= prop_lines.MOST_CREDITS
+@pytest.mark.parametrize("extra", [0, 3, 4, 40, 64])
+def test_early_saves_go_first_and_never_a_late_one(extra):
+    found, used = play(prop_lines.MOST_CREDITS - 17 * 4 - extra)
+    assert all(found[game][-1] == LATE for game in DECEMBER)
+    assert count(found, EARLY) == extra // 4 and used <= prop_lines.MOST_CREDITS
 
 
 @pytest.mark.parametrize("left", [0, 3, 4, 11, 40])
-def test_a_nearly_empty_budget_only_buys_only_saves(left):
+def test_a_nearly_empty_budget_only_buys_late_saves(left):
     found, used = play(prop_lines.MOST_CREDITS - left)
-    assert sum(len(kinds) for kinds in found.values()) == left // 4
-    assert count(found, ONE) == left // 4 and used <= prop_lines.MOST_CREDITS
+    assert count(found, LATE) == left // 4 and count(found, EARLY) == 0
+    assert used <= prop_lines.MOST_CREDITS
 
 
 def test_a_new_month_only_counts_its_own_games():
     late = eastern("2026-12-31 18:07")
-    done = {game: SCHEDULE[game] - pd.Timedelta(hours=1) for game in DECEMBER}
-    assert credits_to_reserve(UPDATE, SCHEDULE, done, late) == 0  # January isn't kept for
-    first = eastern("2027-01-01 11:30")
-    assert credits_to_reserve(EVENING, SCHEDULE, done, first) == 4 * 31
-    assert credits_to_reserve(UPDATE, SCHEDULE, done, first) == 4 * (31 + 27)
+    done = {game: SCHEDULE[game] - pd.Timedelta(minutes=30) for game in DECEMBER}
+    assert credits_to_reserve(EARLY, SCHEDULE, done, late) == 0  # January isn't kept for
+    first = eastern("2027-01-01 11:03")
+    assert credits_to_reserve(EARLY, SCHEDULE, done, first) == 4 * 43
 
 
 def test_a_save_that_falls_in_the_old_month_counts_there():
     game = {"g": eastern("2027-01-01 13:00")}
-    now = eastern("2026-12-31 12:20")
-    # Its evening-before save is in December, and its own one is in January.
-    assert credits_to_reserve(UPDATE, game, {}, now) == 4
-    assert credits_to_reserve(EVENING, game, {}, now) == 0
-    assert can_afford(EVENING, "g", game, {}, 446, eastern("2026-12-31 18:07"))
+    # Its early save is in December, and its late one is in January.
+    assert credits_to_reserve(EARLY, game, {}, eastern("2026-12-31 12:08")) == 0
+    assert can_afford(EARLY, "g", game, {}, 446, eastern("2026-12-31 18:07"))
 
 
 @pytest.mark.parametrize("resets", [True, False])
-def test_no_january_game_is_lost_whether_or_not_the_count_resets(resets):
+def test_no_game_is_lost_whether_or_not_the_count_resets(resets):
     found, used = play(172, end="2027-01-11", resets=resets)
-    assert all(ONE in kinds for kinds in found.values())
+    played = [game for game in SCHEDULE if game < "2027-01-11"]
+    assert all(found[game] and found[game][-1] == LATE for game in played)
     assert used <= prop_lines.MOST_CREDITS
 
 
 def test_a_skipped_morning_run_still_leaves_every_game_saved():
-    found, _ = play(prop_lines.MOST_CREDITS - 17 * 4, missed=["12-27 16"])  # 11:30 AM is 16 UTC
-    assert all(ONE in found[game] for game in DECEMBER)
+    found, _ = play(prop_lines.MOST_CREDITS - 17 * 4, missed=["12-27 16"])  # 11:03 AM is 16 UTC
+    assert all(LATE in found[game] for game in DECEMBER)
 
 
 def test_a_game_with_nothing_saved_beats_a_second_save():
     games = {"has one": SUNDAY_1PM, "has none": SUNDAY_4PM}
     saved = {"has one": eastern("2026-12-26 18:07")}
-    now = eastern("2026-12-27 11:30")
-    assert not can_afford(ONE, "has one", games, saved, 446, now)
-    assert can_afford(ONE, "has one", games, saved, 442, now)
-    assert can_afford(ONE, "has none", games, saved, 446, now)
+    now = eastern("2026-12-27 12:08")
+    assert not can_afford(LATE, "has one", games, saved, 446, now)
+    assert can_afford(LATE, "has one", games, saved, 442, now)
+    assert can_afford(LATE, "has none", games, saved, 446, now)
 
 
-def test_a_moved_game_needs_a_new_save():
-    old = {"g": eastern("2026-12-20 12:20")}
-    assert find_save(SUNDAY_4PM, old["g"], eastern("2026-12-27 12:20")) == ONE
-    assert credits_to_reserve(EVENING, {"g": SUNDAY_4PM}, old, eastern("2026-12-26 12:20")) == 4
+def test_a_moved_game_needs_new_saves():
+    old = eastern("2026-12-20 12:20")
+    assert find_save(SUNDAY_4PM, old, eastern("2026-12-26 18:07")) == EARLY
+    assert find_save(SUNDAY_4PM, old, eastern("2026-12-27 14:47")) == LATE
+    assert credits_to_reserve(EARLY, {"g": SUNDAY_4PM}, {"g": old}, eastern("2026-12-26 12:20")) == 4
 
 
 def test_a_morning_game_is_kept_for_the_day_before():
     game = {"g": eastern("2026-11-01 09:30")}
     now = eastern("2026-10-30 12:20")
-    assert credits_to_reserve(EVENING, game, {}, now) == 4  # saved on October 31
+    assert credits_to_reserve(EARLY, game, {}, now) == 4  # saved on October 31
 
 
 # --- Names ---
@@ -322,6 +339,50 @@ def test_nothing_is_kept_from_after_kickoff():
     assert make_rows(answer(), GAME, {}, SUNDAY_1PM) == []
 
 
+def test_a_game_that_was_moved_up_is_never_saved_after_it_starts():
+    now = SUNDAY_1PM - pd.Timedelta(minutes=30)
+    assert make_rows(answer() | {"commence_time": "2026-12-27T17:00:00Z"}, GAME, {}, now) == []
+    assert make_rows(answer() | {"commence_time": "2026-12-27T18:00:00Z"}, GAME, {}, now)
+
+
+# --- Missing late lines, and when lines were saved ---
+
+NEXT_1PM, NEXT_SUNDAY = eastern("2027-01-03 13:00"), "2027-01-03"
+THE_DAY_BEFORE = eastern("2027-01-02 18:11")
+
+
+@pytest.mark.parametrize(
+    "kickoff, last, now, expected",
+    [
+        (NEXT_1PM, "2027-01-02 18:11", f"{NEXT_SUNDAY} 13:30", ["g"]),
+        (NEXT_1PM, "2027-01-02 18:11", f"{NEXT_SUNDAY} 12:56", ["g"]),  # too late to save it
+        (NEXT_1PM, "2027-01-02 18:11", f"{NEXT_SUNDAY} 12:20", []),  # still time
+        (NEXT_1PM, f"{NEXT_SUNDAY} 12:20", f"{NEXT_SUNDAY} 13:30", []),
+        (NEXT_1PM, "2027-01-02 18:11", "2027-01-04 18:07", []),  # only said for a day
+        (SUNDAY_1PM, "2026-12-26 18:11", "2026-12-27 13:30", []),  # saved by the old rules
+    ],
+)
+def test_a_missing_late_line_is_marked(kickoff, last, now, expected):
+    games = pd.DataFrame({"game_id": ["g"], "kickoff_utc": [kickoff]})
+    assert find_missing_late(games, {"g": eastern(last)}, eastern(now)) == expected
+
+
+def test_a_game_with_nothing_saved_is_reported_as_missed_instead():
+    games = pd.DataFrame({"game_id": ["g"], "kickoff_utc": [NEXT_1PM]})
+    assert find_missing_late(games, {}, eastern(f"{NEXT_SUNDAY} 13:30")) == []
+
+
+def test_early_lines_are_never_shown_as_current():
+    before, after = eastern(f"{NEXT_SUNDAY} 10:00"), eastern(f"{NEXT_SUNDAY} 15:00")
+    late = eastern(f"{NEXT_SUNDAY} 12:20")
+    early = describe_save(NEXT_1PM, THE_DAY_BEFORE, before)
+    assert early == "Early lines, saved Sat 6:11 PM ET. They may have moved since."
+    assert "missing" in describe_save(NEXT_1PM, THE_DAY_BEFORE, after)
+    assert describe_save(NEXT_1PM, late, after) == "Lines saved Sun 12:20 PM ET."
+    assert describe_save(NEXT_1PM, None, before) == ""
+    assert "missing" not in describe_save(SUNDAY_1PM, eastern("2026-12-26 18:11"), after)
+
+
 # --- Secrets ---
 
 
@@ -375,7 +436,7 @@ def setup(repo, monkeypatch):  # noqa: F811
     monkeypatch.setattr(save_prop_lines, "load_games", lambda season: games)
     monkeypatch.setattr(save_prop_lines, "load_roster", lambda season: ROSTER)
     monkeypatch.setattr(save_prop_lines, "code_changed", lambda: True)
-    monkeypatch.setattr(save_prop_lines, "utc_now", lambda: eastern("2026-12-27 11:30"))
+    monkeypatch.setattr(save_prop_lines, "utc_now", lambda: eastern("2026-12-27 12:10"))
     monkeypatch.setenv("ODDS_API_KEY", KEY)
     return repo, state
 
@@ -390,6 +451,15 @@ def test_a_run_saves_once_and_prints_no_lines_or_prices(setup, capsys):
     printed = capsys.readouterr().out
     for secret in [KEY, "77.5", "-115", "31.5", "Brown", "Nobody"]:
         assert secret not in printed
+
+
+def test_nothing_is_paid_for_if_kickoff_arrives_during_the_run(setup, monkeypatch):
+    folder, state = setup
+    times = iter([eastern("2026-12-27 12:50")])  # the run starts in time, then waits
+    monkeypatch.setattr(save_prop_lines, "utc_now", lambda: next(times, eastern("2026-12-27 12:56")))
+    problems = save_prop_lines.run(dry_run=False)
+    assert problems == ["Too close to kickoff to save 2026_16_HOU_PHI"]
+    assert state["calls"] == 0 and not (folder / "prop_lines.csv").exists()
 
 
 def test_a_dry_run_saves_nothing(setup):
@@ -499,19 +569,24 @@ def test_a_refused_copy_leaves_an_empty_repo_which_does_not_count(setup, monkeyp
 # --- Late runs, manual runs and the run that waits ---
 
 
-@pytest.mark.parametrize("kickoff, expected", [(SUNDAY_1PM, 2), (SUNDAY_4PM, 1), (SUNDAY_NIGHT, 2)])
-def test_every_game_is_saved_as_often_whatever_runs_late(kickoff, expected):
-    """1 PM games: the evening before and once on the day. Night games: noon and evening."""
-    lateness = [0, 20, 44, 60]
-    for evening, first, main, night in itertools.product(lateness, repeat=4):
+@pytest.mark.parametrize("kickoff", ["13:00", "15:00", "16:05", "16:25", "18:30", "20:20"])
+def test_both_saves_happen_whatever_runs_late(kickoff):
+    game, lateness = eastern(f"2026-12-27 {kickoff}"), [0, 20, 44, 60]
+    for evening, first, main, afternoon, night in itertools.product(lateness, repeat=5):
         runs = [
             eastern("2026-12-26 18:07") + pd.Timedelta(minutes=evening),
             eastern("2026-12-27 11:03") + pd.Timedelta(minutes=first),
             max(eastern("2026-12-27 11:13") + pd.Timedelta(minutes=main), eastern("2026-12-27 12:08")),
+            eastern("2026-12-27 14:47") + pd.Timedelta(minutes=afternoon),
             eastern("2026-12-27 18:07") + pd.Timedelta(minutes=night),
         ]
-        clocks = [f"{run.tz_convert('America/New_York'):%Y-%m-%d %H:%M}" for run in sorted(runs)]
-        assert len(saves(kickoff, *clocks)) == expected
+        last, times = None, []
+        for run in sorted(runs):
+            if find_save(game, last, run):
+                last = run
+                times.append(run)
+        assert len(times) == 2 and times[0] < late_start(game) <= times[1]
+        assert times[1] - times[0] >= pd.Timedelta(hours=2)  # far enough apart to compare
 
 
 @pytest.mark.parametrize(
@@ -545,7 +620,7 @@ def test_only_the_morning_run_never_asks_for_lines():
     workflow = yaml.safe_load(Path(".github/workflows/update.yml").read_text())
     triggers = workflow.get("on", workflow.get(True))  # YAML reads "on" as True
     crons = [entry["cron"] for entry in triggers["schedule"]]
-    assert crons == ["0 7 * * *", "3 11 * * *", "13 11 * * *", "7 18 * * 0,1,4,5,6"]
+    assert crons == ["0 7 * * *", "3 11 * * *", "13 11 * * *", "47 14 * * 0,6", "7 18 * * 0,1,4,5,6"]
     workflow = yaml.safe_load(Path(".github/workflows/run.yml").read_text())
     steps = [step for job in workflow["jobs"].values() for step in job["steps"]]
     paying = [step for step in steps if "save_prop_lines" in step.get("run", "")]

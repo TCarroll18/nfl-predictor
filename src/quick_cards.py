@@ -5,10 +5,10 @@ from html import escape
 import pandas as pd
 
 from src.prop_cards import show_number
-from src.prop_lines import ONE, is_early, planned_time
+from src.prop_lines import EASTERN, NOON, at
 from src.prop_record import DID_NOT_PLAY
 from src.prop_record_cards import describe_sides
-from src.quick_picks import EASTERN, SPREAD, TOTAL, WINNER, describe_row
+from src.quick_picks import SPREAD, TOTAL, WINNER, describe_row
 from src.record_cards import PICK_RESULTS, RESULTS, join_lines, write_record
 from src.status import clock
 from src.style import draw_panel, draw_table
@@ -28,6 +28,7 @@ STYLE = """<style>
 .quick[open] .side::before { content: "▾ "; }
 .quick strong.number { font-size: 17px; }
 .quick > summary small { color: var(--soft); font-size: 14px; white-space: nowrap; }
+.quick > summary small.saved { display: block; font-size: 12px; white-space: normal; }
 .quick > summary > .why { grid-column: 1 / -1; color: var(--soft); font-size: 14px; }
 .quick .full { padding: 4px 0 14px; }
 .quick .full .card.game { margin-top: 8px; }
@@ -102,6 +103,11 @@ def draw_rows(rows, picks, inside, results=None, tags=None, today=None, reasons=
         game = f"{pick.away.code} at {pick.home.code}, {when}"
         tag = (tags or {}).get(row, "")
         tag = f' <span class="unsure">{escape(tag)}</span>' if tag else ""
+        saved = ""
+        if row.is_prop and row.line_saved_at:
+            moment = pd.Timestamp(row.line_saved_at).tz_convert(EASTERN)
+            when = clock(moment).removesuffix(" ET").replace(" ", "&nbsp;")  # keeps "6:11 PM" together
+            saved = f'<small class="saved">{moment:%a} {when}</small>'
         why = escape((reasons or {}).get(row, row.reason))
         if results is not None:
             why = f"<strong>{escape(results[row])}</strong>"
@@ -109,7 +115,7 @@ def draw_rows(rows, picks, inside, results=None, tags=None, today=None, reasons=
             f'<details class="quick"><summary><span><span class="side">{escape(side)}</span> '
             f"<small>{escape(game)}</small>{tag}</span>"
             f'<strong class="number">{escape(ours)}</strong>'
-            f'<span class="number">{escape(market)}</span>'
+            f'<span class="number">{escape(market)}{saved}</span>'
             f'<span class="why">{why}</span></summary>'
             f'<div class="full">{inside(row)}</div></details>'
         )
@@ -143,12 +149,11 @@ def names(picks):
 def explain_lines(picks, with_lines, now):
     """Say which of today's games have no prop lines yet, and when they are saved."""
     waiting = [pick for pick in picks if pick.kickoff > now and pick.game_id not in with_lines]
-    early = [p for p in waiting if is_early(p.kickoff) and planned_time(p.kickoff, ONE) > now]
-    later = [p for p in waiting if not is_early(p.kickoff) and planned_time(p.kickoff, ONE) > now]
-    due = [pick for pick in waiting if pick not in early and pick not in later]
+    later, due = [], []
+    for pick in waiting:
+        noon = at(pick.kickoff.tz_convert(EASTERN), NOON)
+        (due if noon <= now or pick.kickoff < noon else later).append(pick)
     parts = []
-    if early:
-        parts.append(f"Prop lines for {names(early)} are saved around 11 AM ET.")
     if later:
         parts.append(f"Prop lines for {names(later)} are saved soon after noon ET.")
     if due:

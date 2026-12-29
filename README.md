@@ -38,8 +38,8 @@ works. It only reads saved files and final scores.
 final scores and final lines, and pushes to `main`. Its **Run workflow** button (Actions tab, "Update
 predictions") starts as a dry run, which saves nothing.
 
-Updates are planned for 7:00 AM, 11:03 AM and 12:08 PM Eastern every day, and 6:07 PM from
-Thursday to Monday. The 7:00 AM run updates everything except prop lines, which it never asks for.
+Updates are planned for 7:00 AM, 11:03 AM and 12:08 PM Eastern every day, 2:47 PM on Saturday and
+Sunday, and 6:07 PM from Thursday to Monday. The 7:00 AM run updates everything except prop lines, which it never asks for.
 
 GitHub can start a run up to an hour late. The noon injury data comes out just after 12:00, so
 a run planned for after that could miss the 1:00 PM games. The 12:08 PM update therefore starts
@@ -133,12 +133,15 @@ it fails, the picks are still logged. It does three things:
 - **Saves prop lines** from [The Odds API](https://the-odds-api.com) in a private repo,
   because its terms ban sharing the data as raw files. It needs two Actions secrets:
   `ODDS_API_KEY`, and `PROPS_DATA_TOKEN` (which can write to that repo). Times are Eastern:
-  - Games from 12:30 to 2:00 PM are saved by the 6:07 PM run the evening before, and again
-    by the 11:03 AM run, or the 12:08 PM update if that one missed them.
-  - Other games are saved from noon, and night games again at 6:07 PM.
-  - A save costs 4 credits, and it stops at 450 a month. It keeps enough for one save of
-    every game left that month, then for the evening-before saves. If credits run short, the
-    6:07 PM updates are skipped first, then the evening-before saves.
+  - Every game is saved twice, with all four stats each time. The early save is by the 6:07 PM
+    run the evening before. If there wasn't one, as for Thursday games, it is at noon that day.
+  - The late save depends on kickoff: the 12:08 PM run for games up to 3:30 PM, after the 1:00 PM
+    games' inactive players are out, the 2:47 PM one up to 6:45 PM, and the 6:07 PM one after that. On weekdays, which have
+    no 2:47 PM run, games from 3:30 to 6:45 PM use the noon one. If a run is missed, the next one saves it.
+    Nothing is saved after kickoff: a game whose late save never happened is marked as missing it.
+  - Games before 12:30 PM, such as in London, are saved once, the day before.
+  - A save costs 4 credits, and it stops at 450 a month. The count resets on the 1st. If credits run short, early saves are
+    skipped first, to keep enough for every game's late one.
   - A dry run costs 4 credits on a branch where this code changed, and otherwise none.
 - **Logs player projections** in `predictions/props_log.csv`, and a game total built from
   them in `predictions/props_total_log.csv`. A row is added when a projection changes or a

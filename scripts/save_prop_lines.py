@@ -24,23 +24,25 @@ from scripts.predict_live import (
     commit_and_push,
     git,
     show_on_github,
+    show_warning,
     utc_now,
 )
 from src.data import clean_games
 from src.live import LiveDataError, add_utc_kickoff, append_to_log, standard_team_codes
 from src.prop_lines import (
     COST,
-    EVENING,
+    EARLY,
     KINDS,
+    LATE,
+    MARGIN,
     MARKETS,
     MOST_CREDITS,
-    ONE,
-    UPDATE,
     ask,
     can_afford,
     credits_to_reserve,
     find_events,
     find_missed,
+    find_missing_late,
     find_save,
     has_save,
     last_saves,
@@ -75,7 +77,7 @@ def load_roster(season):
 def choose_games(games, saved, now, dry_run):
     """Return the games to save and the kind of save, most important first."""
     if dry_run:
-        return games[games["kickoff_utc"] > now].head(DRY_RUN_GAMES).assign(kind=ONE)
+        return games[games["kickoff_utc"] > now].head(DRY_RUN_GAMES).assign(kind=LATE)
     kinds = [find_save(game.kickoff_utc, saved.get(game.game_id), now) for game in games.itertuples()]
     due = games.assign(kind=kinds).dropna(subset=["kind"])
     # Within a kind, games with nothing saved come first.
@@ -85,11 +87,10 @@ def choose_games(games, saved, now, dry_run):
 
 
 def show_budget(used, games, saved, now):
-    ones = credits_to_reserve(EVENING, games, saved, now)
-    evenings = credits_to_reserve(UPDATE, games, saved, now) - ones
-    spare = max(0, MOST_CREDITS - used - ones - evenings)
-    print(f"Credits used: {used} of at most {MOST_CREDITS} this month. Kept for one save of each "
-          f"game: {ones}. For evening-before saves: {evenings}. Left for updates: {spare}.")  # fmt: skip
+    late = credits_to_reserve(EARLY, games, saved, now)
+    spare = max(0, MOST_CREDITS - used - late)
+    print(f"Credits used: {used} of at most {MOST_CREDITS} this month. Kept for each game's late "
+          f"save: {late}. Left for early saves: {spare}.")  # fmt: skip
 
 
 def check_rows(rows, roster):
@@ -118,15 +119,18 @@ def collect(games, key, roster, team_names, kickoffs, saved, now):
     can keep enough for the rest of the month.
     """
     rows, problems = [], []
-    saved, skipped = dict(saved), {EVENING: 0, UPDATE: 0, ONE: 0}
+    saved, skipped = dict(saved), dict.fromkeys(KINDS, 0)
     events, used = ask("events", key)  # free
     ids = find_events(events, games, team_names)
     for game in games.to_dict("records"):
         if game["game_id"] not in ids:
             problems.append(f"{game['game_id']} isn't listed by The Odds API")
             continue
+        if utc_now() + MARGIN >= game["kickoff_utc"]:  # checked again, just before paying
+            problems.append(f"Too close to kickoff to save {game['game_id']}")
+            continue
         if not can_afford(game["kind"], game["game_id"], kickoffs, saved, used, now):
-            if has_save(game["kickoff_utc"], saved.get(game["game_id"])) or game["kind"] != ONE:
+            if has_save(game["kickoff_utc"], saved.get(game["game_id"])) or game["kind"] != LATE:
                 skipped[game["kind"]] += 1
             else:
                 problems.append(f"No credits left for {game['game_id']}, at {used} this month")
@@ -149,8 +153,7 @@ def collect(games, key, roster, team_names, kickoffs, saved, now):
         rows += new
     for kind, count in skipped.items():
         if count:
-            name = "day-of saves of games saved the evening before" if kind == ONE else f"{kind} saves"
-            print(f"Skipped {count} {name}, to keep credits for more important ones.")
+            print(f"Skipped {count} {kind}{'' if count == 1 else 's'}, to keep credits for more important ones.")
     show_budget(used, kickoffs, saved, now)
     return pd.DataFrame(rows), problems
 
@@ -207,6 +210,8 @@ def run(dry_run):
     path = FOLDER / LOG
     saved = last_saves(pd.read_csv(path)) if path.exists() else {}
     problems = [f"No lines were saved for {game}" for game in find_missed(games, saved, now)]
+    for game in find_missing_late(games, saved, now):
+        show_warning(f"The late line is missing for {game}")
     if not has_copy:
         problems.append(NO_COPY)
 

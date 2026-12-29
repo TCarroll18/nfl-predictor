@@ -87,6 +87,7 @@ STYLE = """<style>
 .prop .number, .props-head span + span { text-align: right; font-variant-numeric: tabular-nums; }
 .prop strong.number { font-size: 19px; }
 .prop .who small, .prop .where { color: var(--soft); font-size: 14px; }
+.prop .number .saved { display: block; color: var(--soft); font-size: 12px; }
 .prop .where, .prop .who .badge { display: block; width: fit-content; }
 .prop .who > strong::before { content: "▸ "; color: light-dark(#1f5fbf, #8dbbff); }
 .prop[open] .who > strong::before { content: "▾ "; }
@@ -386,6 +387,7 @@ def draw_prop(prop, where="", is_open=False):
     if prop.line is not None:
         books = f"{prop.books} book{'' if prop.books == 1 else 's'}"
         source = f"Line: {line}, at {books}. Saved {prop.line_saved}."
+    saved = "" if prop.line is None else f'<small class="saved">{prop.line_saved.removesuffix(" ET")}</small>'
     role = '<span class="role">Expanded role</span>' if prop.is_expanded else ""
     rising = '<span class="rising">Rising young receiver</span>' if prop.is_rising else ""
     if prop.left_injured:
@@ -417,7 +419,7 @@ def draw_prop(prop, where="", is_open=False):
         f"<small>{escape(prop.team)} {escape(prop.position)}{role}</small>{rising}{where}{badge}</span>"
         f'<strong class="number">{show_number(prop.shown, prop.market)}</strong>'
         f'<span class="number">{show_number(prop.last8, prop.market)}</span>'
-        f'<span class="number">{line}</span></summary>'
+        f'<span class="number">{line}{saved}</span></summary>'
         f'<div class="inside">{by_hand}{warning}<p>{escape(prop.note)}</p>{compared}<p class="note">{source}</p>'
         f"{draw_reasons(prop)}</div></details>"
     )
@@ -468,14 +470,18 @@ def draw_key_matchups(pick, matchups):
     )
 
 
-def draw_game(pick, props):
-    """One game's players, under its teams, time and any doubt about a QB."""
+def draw_game(pick, props, saved=""):
+    """One game's players, under its teams, time and any doubt about a QB.
+
+    `saved` says when the game's lines were saved.
+    """
     doubt = unconfirmed(pick)
     warning = f'<p class="unsure">{doubt}</p>' if doubt else ""
     when = f"{pick.kickoff:%A, %B} {pick.kickoff.day}, {clock(pick.kickoff)}"
     return (
         f'<div class="top"><span>{when}</span></div>'
         f'<p class="teams">{escape(pick.away.name)} at {escape(pick.home.name)}</p>{warning}'
+        + (f'<p class="note">{escape(saved)}</p>' if saved else "")
         + HEAD
         + "".join(draw_prop(prop) for prop in props)
     )

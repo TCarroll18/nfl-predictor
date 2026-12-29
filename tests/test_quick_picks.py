@@ -18,6 +18,7 @@ from src.quick_cards import (
     describe_result,
     draw_graded,
     draw_record,
+    draw_rows,
     explain_left_out,
     explain_lines,
     gap_reason,
@@ -590,11 +591,18 @@ def test_an_empty_list_says_when_prop_lines_are_saved():
     log = pd.DataFrame([make_row(GAMES[0], 0.7, KICKOFF), make_row(GAMES[1], 0.7, LATER)])
     picks = picks_for_week(log, 2026, 16, TEAMS, {}, {}, NOW)
     text = explain_lines(picks, set(), NOW)  # 10 AM Eastern
-    assert "around 11 AM ET" in text and "soon after noon ET" in text
-    assert "11 AM" not in explain_lines(picks, {GAMES[0]}, NOW)
+    assert "soon after noon ET" in text and text.count(" at ") == 2
+    assert explain_lines(picks, {GAMES[0]}, NOW).count(" at ") == 1
     assert explain_lines(picks, set(GAMES), NOW) == ""
     late = explain_lines(picks, set(), pd.Timestamp("2026-12-27T20:00:00Z"))  # 3 PM
     assert late.startswith("No prop lines have been saved yet for") and "around" not in late
+
+
+def test_a_player_row_shows_when_its_line_was_saved():
+    prop = row("rushing_yards", player="Zed", line_saved_at="2026-12-26T23:11:00Z")
+    picks = {"g1": make_pick()}
+    page = draw_rows([prop, row()], picks, lambda row: "")
+    assert page.count('class="saved"') == 1 and "Sat 6:11&nbsp;PM" in page  # Eastern time
 
 
 def test_games_that_were_left_out_are_explained():
