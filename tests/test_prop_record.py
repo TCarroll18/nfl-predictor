@@ -257,7 +257,8 @@ def test_the_script_saves_corrections_and_never_a_line(monkeypatch, tmp_path, ca
     run(70)  # nothing changed, so nothing is committed
     run(68)
     assert json.loads(path.read_text()) == {GAME: {"a": yards(68)}} and len(commits) == 2
-    assert "44.5" not in path.read_text() and "68" not in capsys.readouterr().out
+    printed = capsys.readouterr().out.replace(str(path), "")  # the folder's name can have a 68 in it
+    assert "44.5" not in path.read_text() and "68" not in printed
 
 
 def test_the_step_cannot_affect_anything_else():
