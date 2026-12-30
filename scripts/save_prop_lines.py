@@ -158,6 +158,33 @@ def collect(games, key, roster, team_names, kickoffs, saved, now):
     return pd.DataFrame(rows), problems
 
 
+def show_check(games, saved, rows, now):
+    """For one paid check on December 30: counts and times only, never a line, price or sportsbook."""
+    def clock(when):
+        return when.tz_convert("America/New_York").strftime("%a %-I:%M %p")
+
+    if rows is not None:
+        for market, some in rows.groupby("market"):
+            print(f"CHECK {market}: {some['book'].nunique()} sportsbooks, {some['player'].nunique()} players")
+        times = pd.to_datetime(rows["saved_at_utc"], utc=True)
+        print(f"CHECK save time: {clock(times.min())} to {clock(times.max())}, now {clock(utc_now())}")
+    week = games[(games["kickoff_utc"] > now) & (games["kickoff_utc"] < now + pd.Timedelta(days=6))]
+    for late_by in [0, 45] if len(week) else []:  # minutes GitHub may start late
+        then, plan = dict(saved), {game: [] for game in week["game_id"]}
+        for day in range(1, 7):
+            date = (now.tz_convert("America/New_York") + pd.Timedelta(days=day)).normalize()
+            clocks = [(12, 8)] + ([(14, 47)] if date.dayofweek in (5, 6) else []) + ([(18, 7)] if date.dayofweek not in (1, 2) else [])
+            for hour, minute in clocks:
+                wait = 0 if (hour, minute) == (12, 8) else late_by
+                when = (date + pd.Timedelta(hours=hour, minutes=minute + wait)).tz_convert("UTC")
+                for game in choose_games(week, then, when, False).to_dict("records"):
+                    plan[game["game_id"]].append(f"{game['kind']} {clock(when)}")
+                    then[game["game_id"]] = when
+        print(f"CHECK plan, if evening and weekend runs start {late_by} minutes late:")
+        for game in week.to_dict("records"):
+            print(f"CHECK   {game['game_id']} kickoff {clock(game['kickoff_utc'])}: {'; '.join(plan[game['game_id']]) or 'NO SAVE'}")
+
+
 def code_changed(folder="."):
     """Return whether the code that saves lines changed, or None if Git can't tell.
 
@@ -228,12 +255,14 @@ def run(dry_run):
             print("Git couldn't tell whether the prop line code changed.")
         if not changed:
             return problems + check_for_free(chosen, key, team_names, kickoffs, saved, now)
+    show_check(games, saved, None, now)
     roster = load_roster(season)
     rows, more = collect(chosen, key, roster, team_names, kickoffs, saved, now)
     problems += more
     if rows.empty:
         return problems
     problems += check_rows(rows, roster)
+    show_check(games.head(0), saved, rows, now)
     counts = rows.groupby("market")["player"].nunique()
     print("Players: " + ", ".join(f"{market} {count}" for market, count in counts.items()))
     print(f"{rows['game_id'].nunique()} games, {rows['book'].nunique()} books, {len(rows)} rows.")
