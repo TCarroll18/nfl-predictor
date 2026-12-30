@@ -20,3 +20,5 @@ logged_at_utc,kickoff_utc,game_id,season,week,signal,is_on,side,line_type,line,v
 2026-12-29T17:10:24Z,2027-01-03T18:00:00Z,2026_17_SEA_CAR,2026,17,special_teams,True,SEA,home_spread,-3.0,-2.20543,not proven,stage9-v1,7169d07f05f38809bd86f6e951c9ca8b8feec780
 2026-12-30T12:35:40Z,2027-01-03T01:00:00Z,2026_17_KC_LAC,2026,17,special_teams,True,LAC,home_spread,-7.5,2.37537,not proven,stage9-v1,132338e55f205817e2f3b0ef41ae26d32aacf809
 2026-12-30T12:35:40Z,2027-01-03T18:00:00Z,2026_17_SEA_CAR,2026,17,special_teams,True,SEA,home_spread,-3.5,-2.20543,not proven,stage9-v1,132338e55f205817e2f3b0ef41ae26d32aacf809
+2026-12-30T16:40:55Z,2027-01-03T18:00:00Z,2026_17_BUF_MIA,2026,17,special_teams,True,BUF,home_spread,-16.5,-3.65245,not proven,stage9-v1,18049d6295e16cc875c2cee12cadde48c03f7410
+2026-12-30T16:40:55Z,2027-01-03T18:00:00Z,2026_17_BUF_MIA,2026,17,run_matchup,True,BUF,home_spread,-16.5,-0.08628,not proven,stage9-v1,18049d6295e16cc875c2cee12cadde48c03f7410
