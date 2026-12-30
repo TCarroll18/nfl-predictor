@@ -6,6 +6,7 @@ import streamlit as st
 
 from src.style import draw_panel, draw_table, one_line
 from views.common import read_json
+from views.layout import show_header
 
 final = read_json("outputs/stage5_test_results.json")
 market = read_json("outputs/stage6_results.json")
@@ -32,7 +33,7 @@ def show_range(gap):
     return text.replace("-", "−")
 
 
-st.title("How it works")
+show_header("How it works")
 
 st.subheader("What goes into a pick")
 st.html(
