@@ -19,6 +19,7 @@ from src.prop_record import find_results
 
 PROP = ["game_id", "player_id", "market"]
 CUTOFFS = {"rushing_yards": 3, "receiving_yards": 3, "receptions": 1, "passing_yards": 3}
+PASSING_CUTOFF = 7  # for games from MAIN_FROM on. Week 16 keeps 3
 FEWEST_OTHERS = 3
 FEWEST_GAMES, FEWEST_DECIDED = 30, 100
 MAIN_FROM = pd.Timestamp("2026-12-31", tz="America/New_York")
@@ -40,6 +41,13 @@ def pick_lines(lines):
     return lines.drop_duplicates([*PROP, "book", "saved"]).reset_index(drop=True)
 
 
+def find_cutoffs(lines):
+    """How far each line must be from the others' to count."""
+    cutoffs = lines["market"].map(CUTOFFS).astype(float)
+    is_new = (lines["market"] == "passing_yards") & (lines["kickoff"] >= MAIN_FROM)
+    return cutoffs.mask(is_new, PASSING_CUTOFF)
+
+
 def add_others(lines):
     """Add the median of the other books in the same save, where there are enough of them."""
     others = pd.Series(np.nan, index=lines.index)
@@ -49,7 +57,7 @@ def add_others(lines):
                 others[index] = group["line"].drop(index).median()
     lines = lines.assign(others=others)
     gap = lines["line"] - lines["others"]
-    return lines.assign(gap=gap, out=gap.abs() >= lines["market"].map(CUTOFFS).astype(float))
+    return lines.assign(gap=gap, out=gap.abs() >= find_cutoffs(lines))
 
 
 def find_way(change, toward):

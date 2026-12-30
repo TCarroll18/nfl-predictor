@@ -37,6 +37,15 @@ def test_a_full_catch_counts_and_half_a_catch_does_not():
     assert len(run(rows([5.0, 5.5, 5.5, 5.5], market="receptions"))[1]) == 0
 
 
+@pytest.mark.parametrize("line, kickoff, cases", [
+    (243.5, KICKOFF, 1), (244.5, KICKOFF, 0),  # 7 and 6 yards away
+    (247.5, "2026-12-29T01:15:00Z", 1), (248.5, "2026-12-29T01:15:00Z", 0),  # Week 16 keeps 3
+])  # fmt: skip
+def test_passing_needs_seven_yards_from_december_31(line, kickoff, cases):
+    table = rows([line, 250.5, 250.5, 250.5], saved="2026-12-28T17:00:00Z", market="passing_yards")
+    assert len(run([row | {"kickoff_utc": kickoff} for row in table])[1]) == cases
+
+
 def test_three_other_books_are_needed_and_a_book_is_not_in_its_own_median():
     assert run(rows([40.5, 50.5, 50.5]))[0].empty
     cases = run(rows([40.5, 50.5, 52.5, 60.5]))[1]
