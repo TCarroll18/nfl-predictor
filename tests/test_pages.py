@@ -472,3 +472,8 @@ def test_stars_can_be_filtered_and_several_in_one_game_warn_once(props_folder, m
     text = page_text(app)
     assert text.index("Bo Later") < text.index("Cy Extra3") < text.index("Cy Extra4")
     assert "Al &lt;Run&gt;" not in text and "61%" not in text and "0.61" not in text
+    # A quick second tap can still hold All first. Only tapping All last goes back to everyone.
+    app.pills(key="stars").set_value(["All", 5, 4]).run()
+    assert app.session_state["stars"] == [5, 4]
+    app.pills(key="stars").set_value([5, 4, "All"]).run()
+    assert app.session_state["stars"] == ["All"]
