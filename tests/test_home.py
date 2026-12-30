@@ -6,6 +6,7 @@ import pytest
 
 from src.home import describe_last_week, draw_next, find_next, read_test
 from src.site_style import CLOUD, LAYOUT
+from src.style import draw_table
 from tests.test_pages import PAGES, final_scores, open_page, page_text
 from views import common, layout
 
@@ -117,3 +118,10 @@ def test_last_week_shows_on_the_home_page(monkeypatch):
     log = common.load_log()
     games = log[log["week"] == 16]["game_id"].unique()
     assert "of 16 winners right" in page_text(open_page("home", monkeypatch, final_scores(*games)))
+
+
+def test_a_stacked_table_names_every_cell_for_phones():
+    plain = draw_table(["Date", "A & B"], [("Dec 1", "<3")])
+    assert "data-name" not in plain and 'class="table"' in plain
+    stacked = draw_table(["Date", "A & B"], [("Dec 1", "<3")], stack=True)
+    assert 'class="table stack"' in stacked and 'data-name="A &amp; B">&lt;3</td>' in stacked
