@@ -34,11 +34,16 @@ def test_the_shared_range_gives_chances_that_come_true():
     model = fit_shared(*make_players(20_000)[:2])
     projection, actual, _ = make_players(20_000, seed=1)
     center, width = place(model, projection)
-    chance = chance_over(model, center, width, np.floor(projection * 1.35) + 0.5)
-    over = actual > np.floor(projection * 1.35) + 0.5
-    for low in [0.2, 0.3, 0.4]:
-        group = (chance >= low) & (chance < low + 0.1)
-        assert group.sum() > 500 and over[group].mean() == pytest.approx(chance[group].mean(), abs=0.03)
+    for times in [0.8, 1.2]:  # lines below and above the projection
+        line = np.floor(projection * times) + 0.5
+        chance, over = chance_over(model, center, width, line), actual > line
+        checked = 0
+        for low in np.arange(0.2, 0.8, 0.05):
+            group = (chance >= low) & (chance < low + 0.05)
+            if group.sum() >= 1000:
+                assert over[group].mean() == pytest.approx(chance[group].mean(), abs=0.03)
+                checked += 1
+        assert checked >= 2
 
 
 def test_the_leaning_range_learns_what_moves_and_widens_it():
