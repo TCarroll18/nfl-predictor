@@ -60,6 +60,12 @@ DEFAULTS = {"stars": [ALL], "game": ALL_GAMES, "stat": ALL, "side": ALL, "matchu
 BUTTONS = """<style>
 .st-key-stars button, .st-key-stat button, .st-key-side button, .st-key-matchup button { min-height: 44px; min-width: 44px; }
 .st-key-stars [role="group"] { flex-wrap: wrap; row-gap: 8px; }
+.st-key-more_button { display: none; }
+@media (max-width: 640px) { .st-key-more_button { display: flex; } .st-key-more_button button { min-height: 44px; } }
+</style>"""
+# Only phones hide the other filters. Wider screens always show them.
+HIDE_FILTERS = """<style>
+@media (max-width: 640px) { .st-key-more_filters, .st-key-week_filter { display: none; } }
 </style>"""
 HOW_TO_READ = """<details class="guide"><summary>How to read this</summary>
 <p><strong>Ours</strong> is our middle estimate: he should land above it about as often as below.
@@ -164,6 +170,18 @@ def tidy_stars():
         st.session_state["stars"] = [name for name in now if name != ALL]
 
 
+def switch_filters():
+    st.session_state["filters_open"] = not st.session_state.get("filters_open", False)
+
+
+def name_more_filters():
+    """Say how many of the hidden filters are on, so none is forgotten."""
+    if st.session_state.get("filters_open"):
+        return "Fewer filters"
+    used = sum(st.session_state[name] != DEFAULTS[name] for name in ["stat", "side", "matchup", "order"])
+    return f"More filters ({used} on)" if used else "More filters"
+
+
 def show_level(name):
     st.session_state["stars"] = [name]
 
@@ -173,7 +191,7 @@ st.html(BUTTONS)
 search = st.text_input("Search for a player", placeholder="Such as Barkley")
 stars_place = st.container()  # drawn last, because its counts depend on the other filters
 game_column, week_column = st.columns([3, 1], vertical_alignment="bottom")
-season, week = week_column.selectbox(
+season, week = week_column.container(key="week_filter").selectbox(
     "Week", list_weeks(log), format_func=lambda choice: f"Week {choice[1]}, {choice[0]}"
 )
 scores = load_scores_or_warn(season)
@@ -193,18 +211,22 @@ def name_game(game):
 chosen = game_column.selectbox(
     "Game", [ALL_GAMES, *games], format_func=lambda game: game if game == ALL_GAMES else name_game(game), key="game"
 )
-stat = st.segmented_control(
+if not st.session_state.get("filters_open"):
+    st.html(HIDE_FILTERS)
+st.container(key="more_button").button(name_more_filters(), on_click=switch_filters, width="stretch")
+more = st.container(key="more_filters")
+stat = more.segmented_control(
     "Stat", [ALL, *markets], format_func=lambda name: markets.get(name, ALL), required=True, wrap=True, key="stat"
 )
-side = st.segmented_control("Over or under", list(SIDES), format_func=SIDES.get, required=True, wrap=True, key="side")
-matchup = st.segmented_control(
+side = more.segmented_control("Over or under", list(SIDES), format_func=SIDES.get, required=True, wrap=True, key="side")
+matchup = more.segmented_control(
     "Matchup", list(MATCHUPS), format_func=MATCHUPS.get, required=True, wrap=True, key="matchup"
 )
-st.caption(
+more.caption(
     "Matchup labels rate the opponent, not the line. A player can have an easier matchup and still "
     "be under his line."
 )
-order_column, clear_column = st.columns([3, 1], vertical_alignment="bottom")
+order_column, clear_column = more.columns([3, 1], vertical_alignment="bottom")
 order = order_column.selectbox("Sort by", [STARS_FIRST, GAP_FIRST], key="order")
 clear_column.button("Clear filters", on_click=clear_filters, width="stretch")
 

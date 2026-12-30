@@ -12,7 +12,7 @@ from src.live_props import EXPANDED
 from src.prop_new import MEASURED
 from src.prop_record import DID_NOT_PLAY, PLAYED, count_sides
 from src.prop_record_cards import draw_sides
-from src.star_cards import name_level
+from src.star_cards import STRONG, name_level
 from src.stars import OVER, TAGS, UNDER, last_ratings
 from src.style import draw_panel
 
@@ -51,7 +51,7 @@ def summarize_stars(rows):
     main, expanded = rows[rows["group"] != EXPANDED], rows[rows["group"] == EXPANDED]
     tags = main["tags"].str.split("|")
     return {
-        "all": count_sides(main), "stars": count_by_stars(main), "plain": count_by_stars(main, "stars_plain"),
+        "all": count_sides(main), "top": count_sides(main[main["stars"] >= STRONG]), "stars": count_by_stars(main), "plain": count_by_stars(main, "stars_plain"),
         "sides": {name: count_sides(main[main["side"] == side]) for name, side in [("Overs", OVER), ("Unders", UNDER)]},
         "tags": {tag: count_sides(main[tags.map(lambda found, tag=tag: tag in found).astype(bool)]) for tag in TAGS},
         "expanded": count_sides(expanded), "did_not_play": int((main["status"] == DID_NOT_PLAY).sum()),
@@ -61,7 +61,7 @@ def summarize_stars(rows):
 def draw_star_record(summary):
     return draw_panel(
         "<h4>By stars</h4>",
-        draw_sides([*summary["stars"].items(), ("All rated props", summary["all"]),
+        draw_sides([("Top picks (4★ and 5★)", summary["top"]), *summary["stars"].items(), ("All rated props", summary["all"]),
                     ("Expanded role, counted separately", summary["expanded"])]),  # fmt: skip
         "<h4>Overs and unders</h4>",
         draw_sides(list(summary["sides"].items())),
@@ -71,5 +71,5 @@ def draw_star_record(summary):
         draw_sides(list(summary["plain"].items())),
         f'<p class="note">Left out: {summary["all"]["pushes"]} pushes and {summary["did_not_play"]} props whose player '
         "didn’t play. Half stars go with the whole star below. Break-even is the rate that covers the prices saved for our "
-        "side. Ranges treat the players in one game as linked. With this many groups, one can look good or bad by luck.</p>",
+        "side. Flipped side means his range leans the other way from our projection. Ranges treat the players in one game as linked. With this many groups, one can look good or bad by luck.</p>",
     )  # fmt: skip

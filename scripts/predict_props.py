@@ -79,8 +79,6 @@ from src.props import (
     pick_dated_charts,
     summarize_teams,
 )
-from src.star_ranges import STAT, describe_past
-from src.stars import hand_over, make_inputs
 from src.thin_history import HIDDEN_LOG, THIN, find_choices, make_choice_rows
 from src.top_receiver import TOP_RECEIVER, UNADJUSTED_LOG, find_top_receivers_out
 
@@ -201,8 +199,14 @@ def save_reasons(tables, models, player_games, finished, upcoming, dry_run, adju
 
 
 def hand_over_for_stars(tables, models, adjustments, player_games, stats, finished, names):
-    """Keep what the star ratings need, for a later step. It holds no line. A problem only warns."""
+    """Keep what the star ratings need, for a later step. It holds no line. A problem only warns.
+
+    The star code is only loaded here, so even a broken file in it can't stop the projections.
+    """
     try:
+        from src.star_ranges import STAT, describe_past
+        from src.stars import hand_over, make_inputs
+
         past = describe_past(player_games, stats, dict(zip(finished["game_id"], finished["kickoff"])))
         parts = []
         for market in MARKETS:
@@ -361,10 +365,10 @@ def run(dry_run):
     for path, numbers, wanted in [(UNBOOSTED_LOG, unboosted, has_boost), (UNADJUSTED_LOG, plain, has_top_out)]:
         save_background(path, numbers, wanted, names, upcoming, versions, commit, now, dry_run)
     save_reasons(tables, shown, player_games, finished, upcoming, dry_run, adjustments)
-    hand_over_for_stars(tables, shown, adjustments, player_games, stats, finished, names)
     save_old_version(
         tables, replaced, usual, names, upcoming, old_versions, commit, now, dry_run
     )
+    hand_over_for_stars(tables, shown, adjustments, player_games, stats, finished, names)  # after everything is saved
     return problems
 
 

@@ -300,7 +300,7 @@ def show_stars():
 st.subheader("Live: star ratings")
 st.caption(
     "Stars rank how strong our case is for one side of a prop line. Their rules were set before any result, and never "
-    "change because of one. The record starts with the first game after they launched. QB rushing yards aren’t rated."
+    "change because of one. The record starts with the game on December 31, 2026. QB rushing yards aren’t rated."
 )
 try:
     show_stars()

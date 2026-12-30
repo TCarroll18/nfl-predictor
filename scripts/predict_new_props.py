@@ -55,8 +55,6 @@ from src.prop_new_live import (
 )
 from src.prop_reasons import add_games
 from src.prop_volume import find_snap_shares
-from src.star_ranges import STAT, describe_past
-from src.stars import hand_over, make_inputs
 from src.props import (
     FIRST_HISTORY_SEASON,
     clean_player_games,
@@ -101,8 +99,14 @@ def save_reasons(found, ordinary, by_hand, upcoming, week, dry_run):
 
 
 def hand_over_for_stars(found, week):
-    """Keep what the star ratings need, for the next step. It holds no line. A problem only warns."""
+    """Keep what the star ratings need, for the next step. It holds no line. A problem only warns.
+
+    The star code is only loaded here, so even a broken file in it can't stop the projections.
+    """
     try:
+        from src.star_ranges import STAT, describe_past
+        from src.stars import hand_over, make_inputs
+
         past = describe_past(*week["past"])
         parts = [make_inputs(rows, STAT[stat.name], past, week["names"]) for stat, _, rows in found]
         hand_over("new", parts, utc_now())

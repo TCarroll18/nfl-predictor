@@ -8,7 +8,7 @@ from html import escape
 
 from src.prop_cards import MATCHUP_NAMES, MINUSES, PLUSES, Prop, show_number
 from src.prop_reasons import CATCHES, NEUTRAL
-from src.stars import MATCHUP_NOT_SCORED, NOT_RATED, OVER, UNDER
+from src.stars import MATCHUP_NOT_SCORED, NOT_RATED, OVER, UNDER, is_flipped
 
 SKIP = "Skip"
 LEVELS = [5, 4, 3, 2, 1, SKIP]
@@ -92,9 +92,8 @@ def describe_range(prop):
 def describe_lean(prop):
     """Which side his range is on, whether that differs from our projection, and why."""
     rating = prop.rating
-    over = rating["projection"] > prop.line
-    if rating["projection"] != prop.line and over != (prop.side == OVER):
-        text = f"Projection is {OVER if over else UNDER}, but his range leans {prop.side}."
+    if is_flipped(prop.side, rating["projection"], prop.line):
+        text = f"Projection is {UNDER if prop.side == OVER else OVER}, but his range leans {prop.side}."
     else:
         text = f"His range leans {prop.side} {prop.line:g}."
     reasons = [INPUT_NAMES[name] for name in rating["reasons"].split("|") if name]

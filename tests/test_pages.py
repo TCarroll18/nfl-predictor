@@ -400,7 +400,8 @@ def test_player_props_show_the_matchup_and_what_drives_it(props_folder, monkeypa
     matchup = app.segmented_control(key="matchup")
     assert "Much easier matchup, +6.3" in page_text(matchup.set_value("plus").run())
     assert "No players here for this choice" in page_text(matchup.set_value("minus").run())
-    assert "68.5" in page_text(app.button[0].click().run())
+    clear = next(b for b in app.button if b.label == "Clear filters")
+    assert "68.5" in page_text(clear.click().run())
     assert not app.exception
 
 
@@ -462,6 +463,11 @@ def test_stars_can_be_filtered_and_several_in_one_game_warn_once(props_folder, m
     assert not app.exception
     warnings = [note.value for note in app.warning if "same game" in note.value]
     assert len(warnings) == 1 and "Giants at Lions (3)" in warnings[0]
+    more = next(b for b in app.button if b.label == "More filters")  # only phones show it
+    assert "Fewer filters" in [b.label for b in more.click().run().button]
+    app.segmented_control(key="side").set_value("over").run()
+    next(b for b in app.button if b.label == "Fewer filters").click().run()
+    assert "More filters (1 on)" in [b.label for b in app.button]
     app.pills(key="stars").set_value([5, 4]).run()
     text = page_text(app)
     assert text.index("Bo Later") < text.index("Cy Extra3") < text.index("Cy Extra4")

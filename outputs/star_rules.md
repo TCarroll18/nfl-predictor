@@ -105,3 +105,13 @@ The numbers are in `outputs/star_results.json`. **No range or star cutoff was ad
   be looked at once each star level has 100 graded picks against real lines.
 - **Order:** most stars first, then the higher chance, without showing it. Skip comes last.
 - **Unconfirmed QB:** that QB and his teammates are Skip. His opponents aren't.
+
+## 8. Added before launch
+
+Recorded on December 30, 2026, **after** seeing the Week 16 look back. These only track results. No star, range, cutoff or side changed.
+
+- **Flipped side**, a new tag: his range leans the other way from our projection. A projection exactly on the line has no side to flip. Tracked and never scored.
+- **Top picks:** the record also shows 4★ and 5★ together, counting half stars above 4.
+- **The record starts with the game on December 31, 2026.** The first ratings are saved after launch, so nothing earlier can count.
+- **An extreme input was checked, and left alone.** In testing, version B's biggest move for rushing yards was 31.1 points, for a back whose team had lost five backs since the
+  season before. His missing teammates' usual shares added up to 125% of the team's carries, more than any earlier player the ranges had learned from. The math was right.

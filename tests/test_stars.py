@@ -1,11 +1,14 @@
 """Tests for the star ratings. Every player, line and price is made up."""
 
 import math
+import subprocess
+import sys
 
 import numpy as np
 import pandas as pd
 import pytest
 
+from scripts import predict_new_props, predict_props
 from src.prop_cards import Prop
 from src.prop_reasons import MINUS, NEUTRAL, PLUS, STRONG_PLUS
 from src.star_cards import (
@@ -27,6 +30,7 @@ from src.stars import (
     CORNERS,
     GONE,
     LAST8,
+    FLIPPED,
     LOW,
     NO_HISTORY,
     NO_LINE,
@@ -38,6 +42,7 @@ from src.stars import (
     add_ratings,
     find_base,
     find_lines,
+    is_flipped,
     is_worse,
     keep_new,
     last_ratings,
@@ -213,6 +218,28 @@ def test_tags_are_tracked_and_change_no_stars():
     assert LOW not in rate_one(back | {"last8_carries": 12.0}, saved(45.5, market="rushing_yards"))["tags"]
 
 
+def test_a_range_that_leans_the_other_way_is_tagged_as_flipped():
+    assert is_flipped("under", 56.1, 51.5) and is_flipped("over", 32.0, 34.5)
+    assert not is_flipped("over", 56.1, 51.5) and not is_flipped("under", 2.5, 2.5)
+    leans = rate_one(player(our_margin=-14.0), saved(55.5), model=LEANING)
+    assert leans["side"] == "under" and FLIPPED in leans["tags"]
+    assert FLIPPED not in rate_one(player(), saved(30.5))["tags"]
+
+
+@pytest.mark.parametrize("script", ["save_prop_lines", "predict_props", "predict_new_props", "save_quick_picks", "save_prop_results"])
+def test_broken_star_code_cant_stop_the_other_steps(script):
+    code = f"import sys; sys.modules.update(dict.fromkeys(['src.stars', 'src.star_ranges'])); import scripts.{script}"
+    subprocess.run([sys.executable, "-c", code], check=True, timeout=60)
+
+
+def test_broken_star_code_only_warns_after_projections_are_saved(monkeypatch, capsys):
+    for name in ["src.stars", "src.star_ranges"]:
+        monkeypatch.setitem(sys.modules, name, None)
+    predict_props.hand_over_for_stars(None, None, None, None, None, None, None)
+    predict_new_props.hand_over_for_stars(None, {})
+    assert capsys.readouterr().out.count("star ratings") == 2
+
+
 # --- Saving --------------------------------------------------------------------------------
 
 
@@ -322,6 +349,8 @@ def test_the_record_grades_our_side_and_keeps_groups_apart():
     assert sum(sides["results"] for sides in found["stars"].values()) == 2
     assert found["sides"]["Overs"]["results"] == 2 and found["sides"]["Unders"]["results"] == 0
     text = draw_star_record(found)
+    assert found["top"]["results"] == sum(found["stars"][name]["results"] for name in ["5★", "4★"])
+    assert "Top picks (4★ and 5★)" in text and "Flipped side" in text
     assert "Too early to judge" in text and "without the matchup half star" in text
 
 

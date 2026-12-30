@@ -48,8 +48,8 @@ REPLACING, NO_QB, NO_HISTORY = "Stepping in for a main starter", "QB unconfirmed
 NO_LINE, NO_PRICE, OLD, NOT_RATED = "No line", "No price saved", "Old line", "Not rated"
 GONE = "No longer projected"
 
-BIG, LAST8, CORNERS, TOP_OUT, LOW = TAGS = [
-    "Big disagreement", "Last-8 disagrees", "Corner boost", "Top receiver out", "Low-volume back",
+BIG, LAST8, CORNERS, TOP_OUT, LOW, FLIPPED = TAGS = [
+    "Big disagreement", "Last-8 disagrees", "Corner boost", "Top receiver out", "Low-volume back", "Flipped side",
 ]  # fmt: skip
 
 KEYS = ["game_id", "player_id", "market"]
@@ -149,7 +149,12 @@ def keep_in_range(stars):
     return min(max(stars, LEAST_STARS), MOST_STARS)
 
 
-def find_tags(chance, side, line, last8, found, position, carries):
+def is_flipped(side, projection, line):
+    """Whether his range leans the other way from our projection. Exactly on the line has no side to flip."""
+    return projection != line and (projection > line) != (side == OVER)
+
+
+def find_tags(chance, side, line, last8, found, position, carries, projection):
     """Tracked, and never scored."""
     tags = {
         BIG: chance >= BIG_DISAGREEMENT,
@@ -157,6 +162,7 @@ def find_tags(chance, side, line, last8, found, position, carries):
         CORNERS: bool(found.get("corners_share")),
         TOP_OUT: bool(found.get("top_out_share")),
         LOW: position == "RB" and carries < LOW_VOLUME,
+        FLIPPED: is_flipped(side, projection, line),
     }
     return [name for name in TAGS if tags[name]]
 
@@ -223,7 +229,7 @@ def rate(row, model, found, label, lines, unconfirmed, hidden, now):
     }
     base = find_base(chance)
     plain = base + sum(off.values())
-    tags = find_tags(chance, side, line, row["last8_average"], found, row["position"], row["last8_carries"])
+    tags = find_tags(chance, side, line, row["last8_average"], found, row["position"], row["last8_carries"], row["projection"])
     return result | off | {
         "skip": NOT_RATED if stat in UNRATED else "", "base": base, "matchup": matchup,
         "stars": keep_in_range(plain + matchup), "stars_plain": keep_in_range(plain),

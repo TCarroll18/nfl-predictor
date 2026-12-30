@@ -138,7 +138,9 @@ learn and to show employers, so I need to be able to explain every part of it.
   change a range or cutoff because of results. They change no projection and aren't used in Quick picks.
 - Ratings, their chances and tags are saved only in the private repo's `star_log.csv`, and the page never shows a chance. Showing it can be looked at once each
   star level has 100 graded picks. QB rushing yards show "Not rated", because their chances ran 5 to 6 points high in testing. Their rating is still saved.
-- The Track record page grades the last rating saved before kickoff, from the first game after launch. Week 16 is a look back only and never counts.
+- The Track record page grades the last rating saved before kickoff, from the game on December 31, 2026 on. Week 16 is a look back only and never counts.
+  "Top picks" are 4★ and 5★ together. "Flipped side" tags a pick whose range leans the other way from our projection. Both are tracked and score nothing.
+- The star step must never stop lines or projections from saving. The projection scripts only load the star code after everything else is saved.
 - Prop lines, their prices and the API key never go in this repo or a workflow's output.
   The workflow may commit the public props files.
 - Stage 11 is a challenger: a copy of the chosen model with a player-value injury input in
