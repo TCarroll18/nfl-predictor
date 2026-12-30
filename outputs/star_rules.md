@@ -89,3 +89,19 @@ Our side is the one with the better chance, and exactly 50% goes with our projec
 - Break-even is the average over the sportsbooks with that line, for our side, as in the rest of the props record. Pushes and players who didn't play are left out.
 - Expanded role players are counted on their own line. Under 100 decided results is "Too early to judge".
 - Week 16 is a look back only. Its ratings are rebuilt afterward, never count in the record, and no rule changes because of it.
+
+## 7. The owner's decisions after the first range test
+
+Recorded on December 30, 2026, after the 2019–2022 range test and before looking at Week 16 or any other result by star. The test stopped the work by its
+own rule: chances were more than 4 points too high for passing yards at 70% or more (4.01 points), and for QB rushing at 65–70% (5.6) and 70% or more (5.0).
+The numbers are in `outputs/star_results.json`. **No range or star cutoff was adjusted.** Version B is used for rushing yards and QB rushing, and A for the rest.
+
+- **Passing yards** are rated, with a note that their highest chances ran about 4 points high.
+- **QB rushing yards** show "Not rated", and count as Skip in the filter. Their rating is still saved privately, to check after the season.
+- **RB receptions and RB receiving yards** are rated, with a note that their higher chances may run high. On the last-8 lines alone, two of their groups were nearly 5 points
+  too high. That didn't count toward stopping.
+- **No percentage is shown for the chance.** The project's rule stays: no chance of going over a line is shown until it has been tested on real lines. The site shows the
+  stars, his likely range, which way he leans, and what added or removed stars, and says that stars rank how strong the case is. The chance is saved privately. Showing it can
+  be looked at once each star level has 100 graded picks against real lines.
+- **Order:** most stars first, then the higher chance, without showing it. Skip comes last.
+- **Unconfirmed QB:** that QB and his teammates are Skip. His opponents aren't.
