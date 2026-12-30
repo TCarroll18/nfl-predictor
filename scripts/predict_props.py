@@ -37,7 +37,7 @@ from scripts.predict_live import (
 )
 from scripts.save_forecasts import show_warning
 from scripts.save_last_run import LAST_RUN, read_json
-from src.adjustments import Adjustments, find_versions
+from src.adjustments import Adjustments, find_versions, multiply
 from src.corners import BOOST, UNBOOSTED_LOG, find_corner_snaps, find_missing_corners
 from src.forecasts import FORECAST_LOG
 from src.live import (
@@ -51,6 +51,7 @@ from src.live import (
     standard_team_codes,
 )
 from src.live_props import (
+    EXPANDED,
     MAIN,
     OLD_LOG,
     PROPS_LOG,
@@ -67,6 +68,7 @@ from src.live_signals import latest_winds, pick_games
 from src.player_overrides import load_set_by_hand, set_statuses
 from src.players import combine_statuses
 from src.prop_back_role import add_back_scores
+from src.prop_models import MARKETS, expanded_group, main_group, project
 from src.prop_reasons import DETAILS, add_games, explain_players, ordinary_values
 from src.prop_role import add_role_scores, combine_roles, load_injured, load_rosters
 from src.prop_volume import find_snap_shares, find_young, latest_records
@@ -194,6 +196,32 @@ def save_reasons(tables, models, player_games, finished, upcoming, dry_run, adju
         commit_and_push(f"Save what drives the week {week} projections", log=DETAILS)
     except Exception as error:  # whatever went wrong, the projections are already logged
         show_warning(f"What drives the projections wasn't saved: {type(error).__name__}: {error}")
+
+
+def hand_over_for_stars(tables, models, adjustments, player_games, stats, finished, names):
+    """Keep what the star ratings need, for a later step. It holds no line. A problem only warns.
+
+    The star code is only loaded here, so even a broken file in it can't stop the projections.
+    """
+    try:
+        from src.star_ranges import STAT, describe_past
+        from src.stars import hand_over, make_inputs
+
+        past = describe_past(player_games, stats, dict(zip(finished["game_id"], finished["kickoff"])))
+        parts = []
+        for market in MARKETS:
+            if market.name not in models:
+                continue
+            model = models[market.name]
+            rows = tables[model["share_weight"]]
+            rows = rows[main_group(rows, market) | expanded_group(rows, market)]
+            is_main = main_group(rows, market)
+            rows = rows.join(project(rows, market, model)).assign(group=is_main.map({True: MAIN, False: EXPANDED}))
+            times = multiply(adjustments.find(rows, market.name, is_main))
+            parts.append(make_inputs(rows, STAT[market.name], past, names, times))
+        hand_over("main", parts, utc_now())
+    except Exception as error:  # the projections are already logged
+        show_warning(f"The star ratings won't be updated: {type(error).__name__}: {error}")
 
 
 def pick_versions(models, newer):
@@ -340,6 +368,7 @@ def run(dry_run):
     save_old_version(
         tables, replaced, usual, names, upcoming, old_versions, commit, now, dry_run
     )
+    hand_over_for_stars(tables, shown, adjustments, player_games, stats, finished, names)  # after everything is saved
     return problems
 
 

@@ -128,6 +128,7 @@ class Prop:
     note: str
     line_saved: str = ""  # such as "Thu 12:24 PM"
     game_id: str = ""
+    player_id: str = ""
     opponent: str = ""  # the opponent's nickname
     reasons: dict | None = None  # what drives it, or None if not saved
     label: str = ""  # such as "Strong plus", shown as in MATCHUP_NAMES
@@ -139,6 +140,12 @@ class Prop:
     hand: float | None = None  # a number set by hand, from hand_projections.csv. Never graded
     hand_reason: str = ""
     thin: str = ""  # why the model's number isn't shown, or "" if it is
+    skip: str = "Not rated yet"  # why there are no stars, or "" if there are
+    stars: float = 0.0
+    side: str = ""  # "over" or "under", the side the stars are for
+    chance: float = 0.0  # only for the order. It is never shown
+    rating: dict | None = None  # everything behind the stars
+    save_note: str = ""  # such as "Early lines, saved Wed 6:31 PM."
 
     @property
     def is_hidden(self):
@@ -233,7 +240,7 @@ def list_props(log, season, week, market, teams, lines, details=None, cutoffs=No
             Prop(
                 row["player"], row["team"], row["position"], market, row["projection"],
                 row["last8_average"], line, books, row["group"] == EXPANDED,
-                make_note(row, nick, label), saved, row["game_id"], nick, reasons, label,
+                make_note(row, nick, label), saved, row["game_id"], row["player_id"], nick, reasons, label,
                 0 if pd.isna(row["wind_knots"]) else round(row["wind_knots"] * MPH_PER_KNOT),
                 bool(reasons and reasons.get("rising")),
                 bool(reasons and reasons.get("left_injured")),
@@ -389,18 +396,18 @@ def show_number(value, market):
     return f"{value:.1f}" if market in CATCHES else f"{value:.0f}"
 
 
-def draw_hidden(prop, line, source, where):
+def draw_hidden(prop, line, source, where, stars="", why=""):
     """A row without our number, or anything that would give it away."""
     role = '<span class="role">Expanded role</span>'
     left = '<span class="left">Left last game injured</span>' if prop.left_injured else ""
     where = f'<span class="where">{where}</span>' if where else ""
     return (
         f'<details class="prop"><summary><span class="who"><strong>{escape(prop.player)}</strong> '
-        f"<small>{escape(prop.team)} {escape(prop.position)}{role}</small>{left}{where}</span>"
+        f"<small>{escape(prop.team)} {escape(prop.position)}{role}</small>{stars}{left}{where}</span>"
         '<strong class="number thin">Not enough history</strong>'
         f'<span class="number">{show_number(prop.last8, prop.market)}</span>'
         f'<span class="number">{line}</span></summary>'
-        f'<div class="inside"><p>{prop.thin}</p><p class="note">{source}</p></div></details>'
+        f'<div class="inside">{why}<p>{prop.thin}</p><p class="note">{source}</p></div></details>'
     )
 
 
@@ -410,16 +417,21 @@ HEAD = (
 )
 
 
-def draw_prop(prop, where="", is_open=False):
-    """One row, which opens to explain it. `where` names his game, in a list of many."""
+def draw_prop(prop, where="", is_open=False, stars=None):
+    """One row, which opens to explain it. `where` names his game, in a list of many.
+
+    `stars` is (a function that draws the stars, one that explains them), or None to leave them out.
+    """
+    shown, why = (stars[0](prop), stars[1](prop)) if stars else ("", "")
     line = "None" if prop.line is None else f"{prop.line:g}"
     source = "No line has been saved yet."
     if prop.line is not None:
         books = f"{prop.books} book{'' if prop.books == 1 else 's'}"
-        source = f"Line: {line}, at {books}. Saved {prop.line_saved}."
+        when = prop.save_note or f"Saved {prop.line_saved}."
+        source = f"Line: {line}, at {books}. {when}"
     saved = "" if prop.line is None else f'<small class="saved">{prop.line_saved.removesuffix(" ET")}</small>'
     if prop.is_hidden:
-        return draw_hidden(prop, f"{line}{saved}", source, where)
+        return draw_hidden(prop, f"{line}{saved}", source, where, shown, why)
     role = '<span class="role">Expanded role</span>' if prop.is_expanded else ""
     rising = '<span class="rising">Rising young receiver</span>' if prop.is_rising else ""
     if prop.left_injured:
@@ -446,11 +458,11 @@ def draw_prop(prop, where="", is_open=False):
     compared = f"<p>{compared}</p>" if compared else ""
     return (
         f'<details class="prop"{" open" if is_open else ""}><summary><span class="who"><strong>{escape(prop.player)}</strong> '
-        f"<small>{escape(prop.team)} {escape(prop.position)}{role}</small>{rising}{where}{badge}</span>"
+        f"<small>{escape(prop.team)} {escape(prop.position)}{role}</small>{shown}{rising}{where}{badge}</span>"
         f'<strong class="number">{show_number(prop.shown, prop.market)}</strong>'
         f'<span class="number">{show_number(prop.last8, prop.market)}</span>'
         f'<span class="number">{line}{saved}</span></summary>'
-        f'<div class="inside">{by_hand}{warning}<p>{escape(prop.note)}</p>{compared}<p class="note">{source}</p>'
+        f'<div class="inside">{why}{by_hand}{warning}<p>{escape(prop.note)}</p>{compared}<p class="note">{source}</p>'
         f"{draw_reasons(prop)}</div></details>"
     )
 
@@ -461,7 +473,7 @@ def unconfirmed(pick):
     return f"? QB unconfirmed: {escape(' and '.join(unsure))}" if unsure else ""
 
 
-def draw_list(props, picks, name_market=False):
+def draw_list(props, picks, name_market=False, stars=None):
     """Players from any game, each with his game's teams, day and any doubt about a QB.
 
     `name_market` adds which number it is, for a list that mixes them.
@@ -474,7 +486,7 @@ def draw_list(props, picks, name_market=False):
         where += f' <span class="unsure">{doubt}</span>' if doubt else ""
         if name_market:
             where = f"<strong>{MARKET_NAMES[prop.market]}</strong><br>{where}"
-        rows.append(draw_prop(prop, where))
+        rows.append(draw_prop(prop, where, stars=stars))
     return HEAD + "".join(rows)
 
 

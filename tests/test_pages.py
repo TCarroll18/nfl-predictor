@@ -14,6 +14,7 @@ from src.lines import GAPS
 from src.market import MARKET, MODEL
 from src.ratings import ordinal, rank_qbs, rank_teams
 from src.record import count_by_label, count_live, count_live_labels, count_past
+from src.stars import COLUMNS
 from src.style import Html, draw_table
 from tests.test_picks import make_picks, make_row
 from views import common
@@ -265,6 +266,7 @@ def props_folder(tmp_path, monkeypatch):
     for name in ["outputs", "predictions", ".github"]:
         shutil.copytree(common.FOLDER / name, tmp_path / name)
     keep_week_16(tmp_path / "predictions")
+    (tmp_path / "predictions/props_new_log.csv").unlink()  # only the made-up player
     game = common.load_log().iloc[0]
     row = {
         "logged_at_utc": "2026-12-23T20:00:00Z", "kickoff_utc": game["kickoff_utc"],
@@ -280,6 +282,7 @@ def props_folder(tmp_path, monkeypatch):
             "book": "a", "line": 68.5, "matched": True}  # fmt: skip
     monkeypatch.setattr(common, "FOLDER", tmp_path)
     monkeypatch.setattr(common, "load_prop_lines", lambda: pd.DataFrame([line]))
+    monkeypatch.setattr(common, "load_star_log", lambda: None)
     return tmp_path
 
 
@@ -317,15 +320,15 @@ def final_scores(*games):
     )  # fmt: skip
 
 
-@pytest.mark.parametrize("view", ["all", "gap"])
-def test_finished_games_go_to_the_bottom_of_player_props(view, props_folder, monkeypatch):
+@pytest.mark.parametrize("order", ["Stars", "Biggest gap from the line"])
+def test_finished_games_go_to_the_bottom_of_player_props(order, props_folder, monkeypatch):
     first, _ = add_second_game(props_folder)
     app = open_page("player_props", monkeypatch, final_scores(first))
-    app.segmented_control[1].set_value(view).run()
-    assert [(e.label, e.proto.expanded) for e in app.expander] == [("Finished games (1)", view == "gap")]
+    app.selectbox(key="order").set_value(order).run()
+    assert [(e.label, e.proto.expanded) for e in app.expander] == [("Finished games (1)", order != "Stars")]
     inside = page_text(type("Part", (), {"main": app.expander[0]}))
     assert "Al &lt;Run&gt;" in inside and "Bo Later" not in inside
-    if view == "all":  # the other player has no line, so in the gap list only this game is left
+    if order == "Stars":  # the other player has no line, so in the gap list only this game is left
         text = page_text(app)
         assert text.index("Bo Later") < text.index("Al &lt;Run&gt;")
 
@@ -335,7 +338,7 @@ def test_finished_player_props_open_when_nothing_else_is_shown(props_folder, mon
     app = open_page("player_props", monkeypatch, final_scores(*both))
     assert [(e.label, e.proto.expanded) for e in app.expander] == [("Finished games (2)", True)]
     app = open_page("player_props", monkeypatch, final_scores(both[0]))
-    app.selectbox[0].set_value(both[0]).run()
+    app.selectbox(key="game").set_value(both[0]).run()
     assert [e.proto.expanded for e in app.expander] == [True]
 
 
@@ -350,7 +353,7 @@ def test_started_games_come_after_the_ones_to_play_if_scores_cant_be_loaded(prop
 
 def test_search_looks_through_every_game_and_ignores_the_filters(props_folder, monkeypatch):
     app = open_page("player_props", monkeypatch)
-    app.segmented_control[1].set_value("minus").run()
+    app.segmented_control(key="matchup").set_value("minus").run()
     text = page_text(app.text_input[0].set_value("AL ru").run())
     assert "Al &lt;Run&gt;" in text and "RB rushing yards" in text and "68.5" in text
     assert "No player with a projection" in page_text(app.text_input[0].set_value("zz").run())
@@ -394,10 +397,11 @@ def test_player_props_show_the_matchup_and_what_drives_it(props_folder, monkeypa
     for words in ["Much easier matchup, +6.3 yards", "more rushing than average", "Recent workload and efficiency</td><td>64.1",
                   "Our projection</td><td>71.4 yards"]:  # fmt: skip
         assert words in text, words
-    views = app.segmented_control[1]
-    assert "Much easier matchup, +6.3" in page_text(views.set_value("plus").run())
-    assert "No players here for this choice" in page_text(app.segmented_control[1].set_value("minus").run())
-    assert "68.5" in page_text(app.segmented_control[1].set_value("gap").run())
+    matchup = app.segmented_control(key="matchup")
+    assert "Much easier matchup, +6.3" in page_text(matchup.set_value("plus").run())
+    assert "No players here for this choice" in page_text(matchup.set_value("minus").run())
+    clear = next(b for b in app.button if b.label == "Clear filters")
+    assert "68.5" in page_text(clear.click().run())
     assert not app.exception
 
 
@@ -430,3 +434,46 @@ def test_failed_markets_are_left_off_and_named(props_folder, monkeypatch):
     app = open_page("player_props", monkeypatch)
     assert "<strong>Left out:</strong> QB passing yards" in page_text(app)
     assert "QB passing yards" not in app.segmented_control[0].options
+
+
+def test_stars_can_be_filtered_and_several_in_one_game_warn_once(props_folder, monkeypatch):
+    first, second = add_second_game(props_folder)
+    path = props_folder / "predictions/props_log.csv"
+    log = pd.read_csv(path)
+    later = log[log["player_id"] == "p2"].iloc[0].to_dict()
+    more = [later | {"player_id": f"p{n}", "player": f"Cy Extra{n}"} for n in (3, 4)]
+    log = pd.concat([log, pd.DataFrame(more)])
+    log.to_csv(path, index=False)
+    lines = common.load_prop_lines().iloc[0].to_dict()
+    kickoffs = dict(zip(log["game_id"], log["kickoff_utc"]))
+    rows, saved = [], []
+    for player, game, stars in [("p1", first, 1), ("p2", second, 5), ("p3", second, 4.5), ("p4", second, 4)]:
+        about = {"game_id": game, "player_id": player, "market": "rushing_yards", "kickoff_utc": kickoffs[game]}
+        saved.append(lines | about)
+        rows.append(dict.fromkeys(COLUMNS, "") | about | {
+            "rated_at_utc": "2026-12-23T22:00:00Z", "season": 2026, "week": 16, "group": "main",
+            "position": "RB", "projection": 71.4, "last8_average": 64.2, "line": 68.5,
+            "line_saved_at_utc": lines["saved_at_utc"], "side": "over", "chance": 0.6137, "stars": stars,
+            "stars_plain": stars, "base": stars, "matchup": 0.0, "price_off": 0.0, "questionable_off": 0.0,
+            "line_off": 0.0, "best_price": -110.0, "break_even": 0.52, "low": 50.0, "high": 90.0,
+        })  # fmt: skip
+    monkeypatch.setattr(common, "load_prop_lines", lambda: pd.DataFrame(saved))
+    monkeypatch.setattr(common, "load_star_log", lambda: pd.DataFrame(rows))
+    app = open_page("player_props", monkeypatch)
+    assert not app.exception
+    warnings = [note.value for note in app.warning if "same game" in note.value]
+    assert len(warnings) == 1 and "Giants at Lions (3)" in warnings[0]
+    more = next(b for b in app.button if b.label == "More filters")  # only phones show it
+    assert "Fewer filters" in [b.label for b in more.click().run().button]
+    app.segmented_control(key="side").set_value("over").run()
+    next(b for b in app.button if b.label == "Fewer filters").click().run()
+    assert "More filters (1 on)" in [b.label for b in app.button]
+    app.pills(key="stars").set_value([5, 4]).run()
+    text = page_text(app)
+    assert text.index("Bo Later") < text.index("Cy Extra3") < text.index("Cy Extra4")
+    assert "Al &lt;Run&gt;" not in text and "61%" not in text and "0.61" not in text
+    # A quick second tap can still hold All first. Only tapping All last goes back to everyone.
+    app.pills(key="stars").set_value(["All", 5, 4]).run()
+    assert app.session_state["stars"] == [5, 4]
+    app.pills(key="stars").set_value([5, 4, "All"]).run()
+    assert app.session_state["stars"] == ["All"]

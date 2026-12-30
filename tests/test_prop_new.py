@@ -301,10 +301,10 @@ def show(name, monkeypatch, tmp_path, damaged=False):
     return open_page(name, monkeypatch, final_scores(GAME))
 
 
-def test_player_props_page_has_seven_buttons(monkeypatch, tmp_path):
+def test_player_props_page_has_a_button_for_every_stat(monkeypatch, tmp_path):
     app = show("player_props", monkeypatch, tmp_path)
-    assert len(app.segmented_control[0].options) == 7
-    app.segmented_control[0].set_value("rb_receptions").run()
+    assert len(app.segmented_control(key="stat").options) == 8  # with All
+    app.segmented_control(key="stat").set_value("rb_receptions").run()
     assert not app.exception
     text = page_text(app)
     assert ">3.0<" in text and "2.5" in text and "about 46% of the time" in text

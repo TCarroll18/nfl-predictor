@@ -34,6 +34,7 @@ from src.record_cards import (
     draw_winner,
 )
 from src.signals import BREAK_EVEN
+from src.star_record import draw_star_record, grade_ratings, summarize_stars
 from src.style import draw_panel
 from src.thin_history import THIN, split_hidden
 from src.top_receiver import UNADJUSTED_LOG
@@ -46,6 +47,7 @@ from views.common import (
     load_new_props,
     load_prop_lines,
     load_score_log,
+    load_star_log,
     load_total_log,
     read_csv,
     read_json,
@@ -273,6 +275,37 @@ try:
             st.html(draw_adjustment(name, player_games, stats))
 except Exception:  # whatever went wrong, the other results still show
     st.info("Player results aren’t available right now.")
+
+# --- Live star ratings ---
+
+
+def show_stars():
+    """Grade the last rating saved before each game."""
+    ratings = load_star_log()
+    if ratings is None:
+        st.info("Star ratings aren’t available right now.")
+        return
+    rows = grade_ratings(ratings, read_json(RESULTS), read_json(NEW_RESULTS))
+    if rows[rows["skip"] == ""].empty:
+        st.html(
+            draw_panel(
+                '<p class="big">No star results yet</p><p>The last rating saved before each game is graded once '
+                "the players’ stats are out, usually the next day.</p>"
+            )
+        )
+        return
+    st.html(draw_star_record(summarize_stars(rows)))
+
+
+st.subheader("Live: star ratings")
+st.caption(
+    "Stars rank how strong our case is for one side of a prop line. Their rules were set before any result, and never "
+    "change because of one. The record starts with the game on December 31, 2026. QB rushing yards aren’t rated."
+)
+try:
+    show_stars()
+except Exception:  # whatever went wrong, the other results still show
+    st.info("Star results aren’t available right now.")
 
 # --- Live quick picks ---
 

@@ -164,6 +164,8 @@ it fails, the picks are still logged. It does three things:
 - **Logs the newer projections,** RB receptions, RB receiving yards and QB rushing yards, in
   `predictions/props_new_log.csv`, with their reasons in `predictions/props_new_details.json`. This is
   its own step, so it can't affect the others. A quarterback who isn't confirmed gets no projection.
+- **Rates player props** from 1 to 5 stars, or Skip, by [rules fixed first](outputs/star_rules.md). The ratings are worked out from
+  lines, so they are only saved in the private repo, in `star_log.csv`. This step asks for no lines and changes no projection.
 - **Saves player results,** from public stats, in `predictions/prop_results.json` (and
   `predictions/prop_new_results.json` for the newer ones). They are
   saved again on every run, so late stat corrections count. The Track record page compares them
@@ -251,6 +253,9 @@ They run slightly high: players beat them about 46% of the time, not half. They 
 December 26, 2026 on, a date set before that night's 8:00 PM kickoff. Bengals at Colts, earlier that day,
 doesn't count, because its projections were never logged.
 
+- **Stars rank how strong the case is for one side of a line.** They come from how far our projections missed on 2018–2022
+  ([rules](outputs/star_rules.md)). On stand-in lines, the chances behind them held up within 4 points in every group but three: passing
+  yards at 70% or more (4 points too high), and two for QB rushing yards (5 to 6), which aren't rated. No chance is shown.
 - **A Role Score for running backs passed** on 2018–2022, cutting the rushing yards miss from 27.23 to 26.85
   ([results](outputs/stage23_report.md)). Those seasons had already been used to study backups.
 - **No matchup idea helped.** Five ideas were tested in four markets, and
@@ -344,6 +349,7 @@ python -m scripts.run_stage8_test final   # 2023-2026, which runs once
 python -m scripts.run_line_backtest final # against the line, which runs once
 python -m scripts.check_live_scores       # check the live totals match the test
 python -m scripts.check_hidden_props      # grade the "Not enough history" numbers
+python -m scripts.compare_stars           # 2019-2022: test the ranges behind the stars
 ```
 
 ## Limitations
