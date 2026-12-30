@@ -36,7 +36,9 @@ LAYOUT = """
 .stAppHeader button, .stAppHeader button *, .stAppHeader a, .stAppHeader a * { pointer-events: auto; }
 
 /* Our page links */
-.stPageLink a, .stPageLink a:hover { background: none; padding: 0; }
+/* Only the color on hover: a size here would beat the buttons' own, and shrink them under the mouse. */
+.stPageLink a { background: none; padding: 0; }
+.stPageLink a:hover { background: none; }
 .stPageLink a p { font-size: 16px; font-weight: 600; }
 
 /* The green header */

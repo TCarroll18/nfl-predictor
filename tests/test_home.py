@@ -1,5 +1,6 @@
 """Tests for the home page and the links around every page."""
 
+import re
 import tomllib
 
 import pytest
@@ -137,3 +138,9 @@ def test_the_header_has_a_plain_background():
 def test_streamlits_buttons_leave_with_the_header():
     assert ".stApp { timeline-scope: --page; }" in LAYOUT and ".stMain { scroll-timeline: --page block; }" in LAYOUT
     assert "animation-timeline: --page" in LAYOUT and "@keyframes leave" in LAYOUT
+
+
+def test_no_link_or_button_changes_size_under_the_mouse():
+    for names, rule in re.findall(r"([^{}]+)\{([^{}]*)\}", LAYOUT):
+        if ":hover" in names:
+            assert not re.search(r"padding|margin|width|height|font-size|border:", rule), names.strip()
