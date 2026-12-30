@@ -125,3 +125,10 @@ def test_a_stacked_table_names_every_cell_for_phones():
     assert "data-name" not in plain and 'class="table"' in plain
     stacked = draw_table(["Date", "A & B"], [("Dec 1", "<3")], stack=True)
     assert 'class="table stack"' in stacked and 'data-name="A &amp; B">&lt;3</td>' in stacked
+
+
+def test_the_header_has_a_plain_background():
+    """Safari once left out the green when it was drawn as a border image, so white words had nothing behind them."""
+    assert "border-image" not in LAYOUT and "100vmax" not in LAYOUT
+    rule = LAYOUT.split(".st-key-header, .st-key-hero {")[1].split("}")[0]
+    assert "background-color: #0E3B2C" in rule and "width: 100vw" in rule and ".stMain { overflow-x: hidden; }" in LAYOUT

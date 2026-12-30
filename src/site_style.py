@@ -1,7 +1,8 @@
 """The styles around every page: the green header, the links, the phone tabs and the home page.
 
-light-dark() follows the light or dark mode that Streamlit is showing. The header fills the width of
-the window with a border image, which is only paint, so it can't make a page scroll sideways.
+light-dark() follows the light or dark mode that Streamlit is showing. The header is as wide as the
+window, with a plain background color, because Safari once left out a fancier one. Its side padding
+puts its words back in line with the page, and .stMain hides any extra width.
 """
 
 LAYOUT = """
@@ -17,10 +18,12 @@ LAYOUT = """
 .stMainBlockContainer > .stVerticalBlock > :has(> .st-key-tabs) { position: absolute; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .stMain a:focus-visible, .stMain button:focus-visible { outline: 3px solid light-dark(#0E3B2C, #FFD23F); outline-offset: 2px; }
-/* Streamlit's own menu stays in the corner while the page scrolls, so its buttons bring their own green. */
+/* Streamlit's own menu stays in the corner while the page scrolls, and its icons can't be recolored, so its buttons
+   look like small cards. */
 .stAppHeader { background: transparent !important; position: absolute; }
-.stAppHeader * { color: #FFFFFF; }
-.stAppHeader button, .stAppHeader [data-testid="stStatusWidget"] { background: #0E3B2C !important; border-radius: 8px; }
+.stAppHeader button, .stAppHeader [data-testid="stStatusWidget"] { background: var(--card) !important;
+  color: var(--ink) !important; border-radius: 8px; }
+.stAppHeader button *, .stAppHeader [data-testid="stStatusWidget"] * { color: var(--ink) !important; }
 /* Its empty space would block clicks on our own links. */
 .stAppHeader, .stAppHeader * { pointer-events: none; }
 .stAppHeader button, .stAppHeader button *, .stAppHeader a, .stAppHeader a * { pointer-events: auto; }
@@ -30,12 +33,14 @@ LAYOUT = """
 .stPageLink a p { font-size: 16px; font-weight: 600; }
 
 /* The green header */
-.st-key-header, .st-key-hero { color: #FFFFFF; position: relative; padding: 22px 0 26px;
-  border-image: linear-gradient(var(--green) 0 0) fill 0 / / 0 100vmax; }
+.stMain { overflow-x: hidden; }
+.st-key-header, .st-key-hero { --side: calc(50vw - 50%); color: #FFFFFF; position: relative; box-sizing: border-box;
+  width: 100vw !important; max-width: none !important; margin: 0 calc(50% - 50vw); padding: 22px var(--side) 26px;
+  background-color: #0E3B2C; }
 .st-key-header h1, .st-key-hero h1 { color: #FFFFFF; }
 .st-key-header .subtitle, .st-key-hero .subtitle { margin: 0; padding-top: 8px; color: #FFFFFF; font-size: 17px; font-weight: 500; }
 .st-key-header a:focus-visible, .st-key-hero a:focus-visible { outline-color: var(--yellow); }
-.st-key-top_links { flex-wrap: wrap; gap: 6px 28px; padding: 0 120px 26px 0; }
+.st-key-top_links { flex-wrap: wrap; gap: 6px 28px; padding: 0 220px 26px 0; }
 .st-key-top_links a p { color: #FFFFFF; }
 .st-key-top_links a:hover p { text-decoration: underline; text-underline-offset: 4px; }
 [class*="st-key-top_"][class*="_here"] a p { color: var(--yellow); }
@@ -69,7 +74,7 @@ LAYOUT = """
 .stButton button { background: var(--card); }
 
 /* Home */
-.st-key-hero { padding-bottom: 60px; border-image-source: repeating-linear-gradient(90deg, #0E3B2C 0 118px, #35604D 118px 120px,
+.st-key-hero { padding-bottom: 60px; background-image: repeating-linear-gradient(90deg, #0E3B2C 0 118px, #35604D 118px 120px,
   #134635 120px 238px, #35604D 238px 240px); }
 .st-key-hero h1 { font-size: 88px; line-height: .95; max-width: 420px; }
 .st-key-hero .subtitle { font-size: 21px; line-height: 1.4; max-width: 330px; padding: 16px 0 24px; }
@@ -130,13 +135,13 @@ LAYOUT = """
   .st-key-top_links { display: none; }
   .st-key-back { display: flex; }
   .stMainBlockContainer { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
-  .st-key-header { padding: 18px 0 22px; }
+  .st-key-header { padding: 18px var(--side) 22px; }
   .st-key-header .st-key-back { margin-bottom: 14px; }
 }
 @media (max-width: 380px) { [data-testid="stExpanderDetails"] { padding-left: 4px; padding-right: 4px; } }
 @media (max-width: 640px) {
   /* The green stops partway down the next game's card, or fills the header if there is no card. */
-  .st-key-hero { --below: 0px; padding: 38px 0 0; border-image-source: linear-gradient(#0E3B2C calc(100% - var(--below)), transparent 0); }
+  .st-key-hero { --below: 0px; padding: 38px var(--side) 0; background: linear-gradient(#0E3B2C, #0E3B2C) 0 0 / 100% calc(100% - var(--below)) no-repeat; }
   .st-key-hero:has(.next-game) { --below: 110px; }
   .st-key-hero::before { content: ""; position: absolute; inset: 0 0 var(--below); background:
     repeating-linear-gradient(90deg, #7E9A8C 0 3px, transparent 3px 16px) 0 0 / 100% 10px no-repeat,
