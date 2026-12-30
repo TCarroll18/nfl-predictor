@@ -132,3 +132,8 @@ def test_the_header_has_a_plain_background():
     assert "border-image" not in LAYOUT and "100vmax" not in LAYOUT
     rule = LAYOUT.split(".st-key-header, .st-key-hero {")[1].split("}")[0]
     assert "background-color: #0E3B2C" in rule and "width: 100vw" in rule and ".stMain { overflow-x: hidden; }" in LAYOUT
+
+
+def test_streamlits_buttons_leave_with_the_header():
+    assert ".stApp { timeline-scope: --page; }" in LAYOUT and ".stMain { scroll-timeline: --page block; }" in LAYOUT
+    assert "animation-timeline: --page" in LAYOUT and "@keyframes leave" in LAYOUT

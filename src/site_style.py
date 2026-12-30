@@ -18,8 +18,15 @@ LAYOUT = """
 .stMainBlockContainer > .stVerticalBlock > :has(> .st-key-tabs) { position: absolute; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .stMain a:focus-visible, .stMain button:focus-visible { outline: 3px solid light-dark(#0E3B2C, #FFD23F); outline-offset: 2px; }
-/* Streamlit's own menu stays in the corner while the page scrolls, and its icons can't be recolored, so its buttons
-   look like small cards. */
+/* Streamlit's own menu sits outside the part that scrolls, so it would stay on top of the words. This
+   ties it to the page's scrolling, so it leaves with the green header. A browser too old for that keeps
+   it in the corner. Its icons can't be recolored, so its buttons look like small cards. */
+.stApp { timeline-scope: --page; }
+.stMain { scroll-timeline: --page block; }
+@supports (animation-timeline: --page) {
+  .stAppHeader { animation: leave linear both; animation-timeline: --page; animation-range: 0px 100px; }
+}
+@keyframes leave { to { transform: translateY(-100px); visibility: hidden; } }
 .stAppHeader { background: transparent !important; position: absolute; }
 .stAppHeader button, .stAppHeader [data-testid="stStatusWidget"] { background: var(--card) !important;
   color: var(--ink) !important; border-radius: 8px; }
