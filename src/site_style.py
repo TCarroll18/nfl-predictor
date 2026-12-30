@@ -17,9 +17,10 @@ LAYOUT = """
 .stMainBlockContainer > .stVerticalBlock > :has(> .st-key-tabs) { position: absolute; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .stMain a:focus-visible, .stMain button:focus-visible { outline: 3px solid light-dark(#0E3B2C, #FFD23F); outline-offset: 2px; }
-/* Streamlit's own menu sits on the green, and scrolls away with it. */
+/* Streamlit's own menu stays in the corner while the page scrolls, so its buttons bring their own green. */
 .stAppHeader { background: transparent !important; position: absolute; }
 .stAppHeader * { color: #FFFFFF; }
+.stAppHeader button, .stAppHeader [data-testid="stStatusWidget"] { background: #0E3B2C !important; border-radius: 8px; }
 /* Its empty space would block clicks on our own links. */
 .stAppHeader, .stAppHeader * { pointer-events: none; }
 .stAppHeader button, .stAppHeader button *, .stAppHeader a, .stAppHeader a * { pointer-events: auto; }
