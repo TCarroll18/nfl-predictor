@@ -46,8 +46,7 @@ STAT_NOTES = {
 }
 STYLE = """<style>
 .prop .stars { display: block; width: fit-content; font-size: 15px; font-weight: 650; }
-.prop .stars b { letter-spacing: 1px; font-size: 18px; color: #FFD23F; -webkit-text-stroke: 1px light-dark(#14211B, #FFD23F); }
-.prop .stars i { letter-spacing: 1px; font-size: 18px; font-style: normal; color: var(--soft); }
+.prop .stars b { letter-spacing: 1px; color: light-dark(#8a5a00, #ffd166); }
 .prop .stars.skip { color: var(--soft); font-weight: 500; font-size: 14px; }
 .prop .inside .why td { font-weight: 400; }
 .prop .inside .why tr:last-child td { font-weight: 700; }
@@ -70,9 +69,8 @@ def draw_stars(prop):
         text = prop.skip if prop.skip in (NOT_RATED, NOT_YET) else f"Skip: {prop.skip}"
         return f'<span class="stars skip">{escape(text)}</span>'
     count = f"{prop.stars:g} star{'' if prop.stars == 1 else 's'}"
-    empty = "☆" * (5 - math.ceil(prop.stars))
     return (
-        f'<span class="stars" role="img" aria-label="{count}, {prop.side}"><b>{write_stars(prop.stars)}</b><i>{empty}</i> '
+        f'<span class="stars" role="img" aria-label="{count}, {prop.side}"><b>{write_stars(prop.stars)}</b> '
         f"{prop.side.capitalize()}</span>"
     )
 

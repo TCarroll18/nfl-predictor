@@ -48,7 +48,6 @@ from views.common import (
     read_json,
     show_last_updated,
 )
-from views.layout import show_header
 
 ALL, ALL_GAMES = "All", "All games"
 SIDES = {ALL: "All", OVER: "Overs", UNDER: "Unders"}
@@ -128,7 +127,7 @@ teams = read_json("outputs/teams.json")
 models = read_json("outputs/stage10_models.json")
 markets = {name: MARKET_NAMES[name] for name in models["with_lines"]}
 
-show_header("Player props")
+st.title("Player props")
 show_last_updated()
 st.write("Our projections, not yet proven against real sportsbook lines. This isn’t betting advice.")
 st.html(draw_panel(HOW_TO_READ))

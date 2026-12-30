@@ -51,7 +51,6 @@ from views.common import (
     read_json,
     read_text,
 )
-from views.layout import show_header
 
 SCOPES = {TODAY: "Today", WEEK: "This week"}
 
@@ -61,7 +60,7 @@ today = now.tz_convert(EASTERN).date()
 log, teams = load_log(), read_json("outputs/teams.json")
 season, week = max(log[["season", "week"]].itertuples(index=False, name=None))
 
-show_header("Quick picks")
+st.title("Quick picks")
 status = st.empty()
 st.write(f"**{HONEST}** {UNTESTED} This isn’t betting advice.")
 

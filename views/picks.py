@@ -22,7 +22,6 @@ from views.common import (
     read_json,
     show_status,
 )
-from views.layout import show_header
 
 ALL, DISAGREE = "All games", "Biggest disagreements"
 SPREADS, TOTALS = "Biggest spread gaps", "Biggest total gaps"
@@ -32,7 +31,7 @@ log = load_log()
 teams = read_json("outputs/teams.json")
 details = read_json("predictions/live_details.json")
 
-title = show_header()
+title = st.empty()
 show_status()
 view_column, week_column = st.columns([3, 1], vertical_alignment="bottom")
 season, week = week_column.selectbox(

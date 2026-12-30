@@ -23,7 +23,7 @@ MOST_NAMES = 2  # newly out players named per team on the closed card
 # Our picks against the betting favorite on 2018-2022, from outputs/stage6_2018_2022_predictions.csv.
 # Ties and neutral-site games are left out.
 UPSET_RIGHT, UPSET_GAMES = 76, 166
-LIGHT, DARK = "#ffffff", "#13241C"  # the card's background in each mode
+LIGHT, DARK = "#ffffff", "#1b1e25"  # the card's background in each mode
 
 
 def percentage_points(count):
