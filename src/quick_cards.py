@@ -24,7 +24,7 @@ STYLE = """<style>
 .quick-head { color: var(--soft); font-size: 14px; padding: 4px 0; }
 .quick .number, .quick-head span + span { text-align: right; font-variant-numeric: tabular-nums; }
 .quick .side { font-weight: 700; font-size: 17px; }
-.quick .side::before { content: "▸ "; color: light-dark(#1f5fbf, #8dbbff); }
+.quick .side::before { content: "▸ "; color: light-dark(#0E3B2C, #FFD23F); }
 .quick[open] .side::before { content: "▾ "; }
 .quick strong.number { font-size: 17px; }
 .quick > summary small { color: var(--soft); font-size: 14px; white-space: nowrap; }
