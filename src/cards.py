@@ -50,26 +50,34 @@ def draw_market(pick):
 def draw_score(pick):
     if pick.forecast is None:
         return ""
-    return f'<p class="score">Predicted: {escape(pick.forecast.score)}</p>'
+    sides = [f'<span class="pair">{escape(side)}</span>' for side in pick.forecast.score.split(", ")]
+    return f'<p class="score">Predicted: {", ".join(sides)}</p>'
+
+
+def say_confidence(label):
+    """The label rates only who wins, so the card says so. A toss-up already does."""
+    return label if label == "Toss-up" else f"{label} to win"
+
+
+def say_gap(ours, market):
+    """How far our number is from the market's. It isn't a rating: bigger gaps weren't right more often."""
+    size = abs(ours - market)
+    return f"{size:.1f} points from the market" if size >= 0.05 else "under 0.1 points from the market"
 
 
 def draw_sides(pick):
     """The side of each market line our number is on: the side the Track record page grades."""
     lines = pick.forecast
-    numbers = [("spread", lines.margin, lines.market_margin, lines.spread == lines.market_spread)]
+    numbers = [("spread", lines.margin, lines.market_margin)]
     if lines.total_used == "model":  # a total borrowed from the market has no side
-        numbers.append(
-            ("total", lines.exact_total, lines.exact_market_total, lines.total == lines.market_total)
-        )
+        numbers.append(("total", lines.exact_total, lines.exact_market_total))
     sides = []
-    for what, ours, market, looks_equal in numbers:
+    for what, ours, market in numbers:
         if market is None:
             continue
         side = name_side(what, ours, market, pick.home.nick, pick.away.nick)
         if side:
-            # The card rounds to half points, so a tiny gap can look like none.
-            barely = " (barely)" if looks_equal else ""
-            sides.append(f"<span><strong>{escape(side)}</strong>{barely}</span>")
+            sides.append(f"<span><strong>{escape(side)}</strong> <small>({say_gap(ours, market)})</small></span>")
         else:
             sides.append(f"<span>none on the {what}</span>")
     return f'<p class="ours sides"><span>Our side:</span>{"".join(sides)}</p>' if sides else ""
@@ -443,7 +451,7 @@ def draw_card(pick, is_next=False, show_day=False, matchups="", extra=None, is_o
         f"{draw_result(pick)}"
         f'<p class="pick"><span>{escape(winner.nick)}</span>'
         f"<span>{winner.chance}%</span></p>"
-        f'<div class="under">{draw_score(pick)}<span class="label">{pick.confidence}</span></div>'
+        f'<div class="under">{draw_score(pick)}<span class="label">{say_confidence(pick.confidence)}</span></div>'
         f'<div class="bar" role="img" aria-label="{escape(pick.away.nick)} '
         f'{pick.away.chance}%, {escape(pick.home.nick)} {pick.home.chance}%">{bar}</div>'
         f'<div class="names"><span>{escape(pick.away.code)} {pick.away.chance}%</span>'

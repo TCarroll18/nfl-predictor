@@ -23,6 +23,7 @@ CSS = """
 .card .label { display: inline-block; border: 1.5px solid currentColor;
   border-radius: 99px; padding: 1px 11px; font-size: 15px; font-weight: 650; }
 .card .score { font-weight: 600; font-size: 15px; }
+.card .score .pair { white-space: nowrap; }
 /* A game card. All of the closed card opens it. */
 .card.game { margin: 0; padding: 0; }
 .card.game > summary { display: block; list-style: none; padding: 13px 16px 11px; font-weight: 400; }
@@ -33,7 +34,9 @@ CSS = """
 .game .market { margin-top: 7px; }
 .game .ours { display: flex; flex-wrap: wrap; gap: 0 14px; }
 .game .ours span { white-space: nowrap; }
-.game .sides { gap: 0 8px; }
+.game .sides { flex-direction: column; }
+.game .sides span { white-space: normal; }
+.game .sides small { font-size: 14px; color: var(--soft); }
 .game .moves { margin: 2px 0 0; font-size: 14px; opacity: .85; }
 .game .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 .game .tags span { border: 1px solid var(--soft); border-radius: 6px; padding: 1px 8px;

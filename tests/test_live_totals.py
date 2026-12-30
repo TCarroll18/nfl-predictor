@@ -1,6 +1,7 @@
 """Tests for the total we show. Every game is made up."""
 
 import json
+import re
 from pathlib import Path
 
 import numpy as np
@@ -126,7 +127,7 @@ def test_a_card_shows_one_total_and_the_score_uses_it():
     log = total_rows({"g1": 20}, {"g1": (90, "rain")})
     new = show_card(log)
     assert "Rain and wind: −7 points" in new and "<strong>44</strong>" not in new
-    assert "Bees 21, Ants 16" in new  # 36.8 points, and still by 5
+    assert "Bees 21, Ants 16" in re.sub("<[^>]+>", "", new)  # 36.8 points, and still by 5
     assert "Bees −5" in new and "70%" in new  # the spread and winner didn't change
 
 
