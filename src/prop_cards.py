@@ -86,15 +86,15 @@ STYLE = """<style>
 .prop > summary::-webkit-details-marker { display: none; }
 .props-head { color: var(--soft); font-size: 14px; }
 .prop .number, .props-head span + span { text-align: right; font-variant-numeric: tabular-nums; }
-.prop strong.number { font-size: 19px; }
+.prop strong.number { font: 800 28px/1 "Barlow Condensed", sans-serif; }
 .prop strong.thin { font-size: 12px; font-weight: 600; line-height: 1.2; color: var(--soft); }
 .prop .who small, .prop .where { color: var(--soft); font-size: 14px; }
 .prop .number .saved { display: block; color: var(--soft); font-size: 12px; }
 .prop .where, .prop .who .badge { display: block; width: fit-content; }
-.prop .who > strong::before { content: "▸ "; color: light-dark(#1f5fbf, #8dbbff); }
+.prop .who > strong::before { content: "▸ "; color: light-dark(#0E3B2C, #FFD23F); }
 .prop[open] .who > strong::before { content: "▾ "; }
 .prop .role { display: inline-block; margin-left: 5px; font-weight: 600; }
-.prop .rising, .prop .left { display: block; color: light-dark(#1f5fbf, #8dbbff); font-size: 14px; font-weight: 600; }
+.prop .rising, .prop .left { display: block; color: light-dark(#0E3B2C, #FFD23F); font-size: 14px; font-weight: 600; }
 .prop .left { color: light-dark(#8a3b00, #ffc38a); }
 .prop .inside { padding: 0 0 12px 16px; }
 .prop .inside td { text-align: left; }

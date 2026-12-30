@@ -53,6 +53,7 @@ from views.common import (
     read_json,
     show_last_updated,
 )
+from views.layout import show_header
 
 
 def grade_player_props():
@@ -161,7 +162,7 @@ for season in sorted(log["season"].unique()):
 scores = {game: tuple(result["score"]) for game, result in results.items()}
 final_lines = {game: (result["spread"], result["total"]) for game, result in results.items()}
 
-st.title("Track record")
+show_header("Track record")
 show_last_updated()
 
 # --- Live picks ---
