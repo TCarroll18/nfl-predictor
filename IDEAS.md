@@ -65,8 +65,19 @@ Things to try later. Any new model must be chosen on seasons before 2023, and th
   targets, so he isn't shown, while a deep backup would be if Amon-Ra St. Brown were out. Our tests only judged players with 4 or more
   targets, so this needs its own test on 2018–2022, with who counts and the pass rule written down first. Also check how often
   books have lines for these players, without using the lines in the test.
-- **A "middle result" step that shrinks with the projection (for after the season).** The last step of a receiving yards projection turns
+- **A "middle result" step that shrinks with the projection.** The last step of a receiving yards projection turns
   an average into a middle result, because a few big games pull averages up. It multiplies by 1.057 and takes a flat 8.3 yards off
   everyone. That is small at 60 yards, but it wipes out small projections: 8 yards becomes 0.3. Test a version whose cut shrinks with the
-  projection, for all receivers, not only backups. It needs its own rules, written down first. Until then,
-  expanded role receivers with few recent targets show ["Not enough history"](outputs/not_enough_history_rules.md).
+  projection, for all receivers, not only backups. *Checked, no gain found.* The owner checked it outside this project by December 30,
+  2026, and the proportional step didn't beat the flat one, so the flat one stays. It wasn't tested here, so there is no report or code
+  for it. Expanded role receivers with few recent targets show ["Not enough history"](outputs/not_enough_history_rules.md).
+- **More angles for player projections.** *Checked, no gain found.* The owner checked these outside this project on 2018–2022, by
+  December 30, 2026. They weren't tested here, so there is no report or code for them:
+  - Expected yards
+  - How a player fits man or zone coverage
+  - How many passes and runs the opponent has faced
+  - Line injuries on both sides
+  - Indoor games, beyond the wind
+  - Short weeks and night games
+  - Turf
+  - Division games and earlier meetings between the two teams
