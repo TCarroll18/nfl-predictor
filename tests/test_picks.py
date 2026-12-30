@@ -207,7 +207,8 @@ def test_card_shows_the_score_spread_and_total():
     assert forecast.margin_range == "Bees by 22 to Ants by 10"
     assert forecast.total_range == "27 to 62 points"
     card = draw_card(pick_with_score())
-    assert card.index('class="pick"') < card.index("Predicted: Bees 25, Ants 19")
+    score = '<span class="pair">Bees 25</span>, <span class="pair">Ants 19</span>'  # a name stays with its points
+    assert card.index('class="pick"') < card.index(f"Predicted: {score}")
     assert "About 8 in 10 games" in card
 
 

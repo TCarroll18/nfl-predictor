@@ -14,9 +14,10 @@ from src.breakdown import (
     find_gaps,
     strongest_lean,
 )
-from src.cards import draw_card, draw_lean
+from src.cards import draw_card, draw_lean, say_confidence, say_gap
 from src.lines import GAPS
 from src.picks import brightness, group_by_day, stand_out
+from src.record import LABELS
 from tests.test_injury_report import make_player
 from tests.test_picks import BEFORE, PARTS, make_picks, make_row, pick_with_score
 
@@ -48,8 +49,10 @@ def test_the_card_names_our_side_of_each_line():
     # The Bees (home) are picked by 5.9, and our total is 1.2 under the market's.
     pick = pick_with_score(market_spread_line=7.5)
     total = f"{pick.forecast.exact_market_total:g}"
-    assert our_side(pick) == f"Our side: Ants +7.5 Under {total}"  # not the team we pick to win
-    assert our_side(pick_with_score(market_spread_line=3.0)) == f"Our side: Bees −3 Under {total}"
+    assert our_side(pick) == (  # not the team we pick to win
+        f"Our side: Ants +7.5 (1.6 points from the market) Under {total} (1.2 points from the market)"
+    )
+    assert "Bees −3 (2.9 points from the market)" in our_side(pick_with_score(market_spread_line=3.0))
 
 
 def test_our_side_when_a_line_is_missing_equal_or_borrowed():
@@ -61,8 +64,18 @@ def test_our_side_when_a_line_is_missing_equal_or_borrowed():
     assert "Bees +3" in borrowed and "Under" not in borrowed and "total" not in borrowed
     # Both round to 6, but the grading uses the exact numbers, so there is a side.
     assert our_side(pick_with_score(market_spread_line=6.0, market_total_line=None)) == (
-        "Our side: Ants +6 (barely)"
+        "Our side: Ants +6 (0.1 points from the market)"
     )
+    assert say_gap(3.02, 3.0) == "under 0.1 points from the market"
+
+
+def test_the_card_says_its_label_is_about_winning():
+    assert [say_confidence(name) for name in LABELS] == [
+        "Toss-up", "Lean to win", "Confident to win", "Strong to win"
+    ]  # fmt: skip
+    pick = pick_with_score()
+    assert f'<span class="label">{say_confidence(pick.confidence)}</span>' in draw_card(pick)
+    assert pick.confidence in LABELS  # the label the record page grades is unchanged
 
 
 # --- The strongest lean ---
