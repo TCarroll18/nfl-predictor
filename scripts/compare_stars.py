@@ -44,7 +44,7 @@ from src.star_ranges import (
     place,
 )
 
-SAVED, RANGES = OUTPUTS / "star_results.json", OUTPUTS / "star_ranges.json"
+SAVED = OUTPUTS / "star_results.json"
 RANGE_YEARS = [year for year in TEST_YEARS if year > TEST_YEARS[0]]
 SEASONS_NEEDED = len(RANGE_YEARS) - 1
 SPREADS = {"passing_yards": [0.85, 0.925, 1.0, 1.075, 1.15]}
@@ -192,13 +192,6 @@ def test_stat(rows, stat):
     }  # fmt: skip
 
 
-def freeze(rows, stat, version):
-    """Learn the range in use from all of 2018-2022."""
-    if version == A:
-        return fit_shared(rows["projection"], rows["actual"])
-    return fit_leaning(rows["projection"], rows["actual"], find_inputs(rows, stat))
-
-
 def show(name, report):
     r = report
     print(f"\n##### {name}: use {r['used']}. {r['players']} players' games. Log loss A {r['log_loss'][A]:.5f}, B "
@@ -212,18 +205,15 @@ def show(name, report):
 
 def main():
     tables = rebuild_all()
-    reports, models = {}, {}
+    reports = {}
     for stat in ALL_STATS:
         _, reports[stat.name] = test_stat(tables[stat.name], stat)
-        models[stat.name] = freeze(tables[stat.name], stat, reports[stat.name]["used"])
     SAVED.write_text(json.dumps(reports, indent=1) + "\n")
     for name, report in reports.items():
         show(name, report)
     stop = [f"{name} {g}" for name, r in reports.items() for g, v in r["held_up"][r["used"]].items() if v["too_far"]]
     if stop:
-        raise SystemExit(f"\nSTOP: more than 4 points off in {', '.join(stop)}. Nothing was locked.")
-    RANGES.write_text(json.dumps({"version": "stars-v1", "learned_from": "2018-2022", "rules": "outputs/star_rules.md",
-                                  "models": models}, indent=1) + "\n")  # fmt: skip
+        print(f"\nMore than 4 points off in {', '.join(stop)}. The owner decides before anything is locked.")
 
 
 if __name__ == "__main__":

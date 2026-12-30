@@ -55,6 +55,8 @@ from src.prop_new_live import (
 )
 from src.prop_reasons import add_games
 from src.prop_volume import find_snap_shares
+from src.star_ranges import STAT, describe_past
+from src.stars import hand_over, make_inputs
 from src.props import (
     FIRST_HISTORY_SEASON,
     clean_player_games,
@@ -96,6 +98,16 @@ def save_reasons(found, ordinary, by_hand, upcoming, week, dry_run):
         commit_and_push(f"Save what drives the newer week {week} projections", log=NEW_DETAILS)
     except Exception as error:  # the projections are already logged
         show_warning(f"What drives the newer projections wasn't saved: {type(error).__name__}: {error}")
+
+
+def hand_over_for_stars(found, week):
+    """Keep what the star ratings need, for the next step. It holds no line. A problem only warns."""
+    try:
+        past = describe_past(*week["past"])
+        parts = [make_inputs(rows, STAT[stat.name], past, week["names"]) for stat, _, rows in found]
+        hand_over("new", parts, utc_now())
+    except Exception as error:  # the projections are already logged
+        show_warning(f"The newer stats won't get star ratings: {type(error).__name__}: {error}")
 
 
 def project_week(now):
@@ -155,6 +167,7 @@ def project_week(now):
         "by_hand": {player for team in by_hand.values() for player in team},
         "upcoming": upcoming,
         "week": week,
+        "past": (player_games, stats, dict(zip(finished["game_id"], finished["kickoff"]))),
     }
 
 
@@ -180,6 +193,7 @@ def run(dry_run):
     message = f"Log newer player projections for week {week['week']} ({len(rows)} rows)"
     save(NEW_LOG, rows, message, dry_run)
     save_reasons(found, week["ordinary"], week["by_hand"], upcoming, week["week"], dry_run)
+    hand_over_for_stars(found, week)
 
 
 def main():

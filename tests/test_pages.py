@@ -265,6 +265,7 @@ def props_folder(tmp_path, monkeypatch):
     for name in ["outputs", "predictions", ".github"]:
         shutil.copytree(common.FOLDER / name, tmp_path / name)
     keep_week_16(tmp_path / "predictions")
+    (tmp_path / "predictions/props_new_log.csv").unlink()  # only the made-up player
     game = common.load_log().iloc[0]
     row = {
         "logged_at_utc": "2026-12-23T20:00:00Z", "kickoff_utc": game["kickoff_utc"],
@@ -280,6 +281,7 @@ def props_folder(tmp_path, monkeypatch):
             "book": "a", "line": 68.5, "matched": True}  # fmt: skip
     monkeypatch.setattr(common, "FOLDER", tmp_path)
     monkeypatch.setattr(common, "load_prop_lines", lambda: pd.DataFrame([line]))
+    monkeypatch.setattr(common, "load_star_log", lambda: None)
     return tmp_path
 
 
@@ -317,15 +319,15 @@ def final_scores(*games):
     )  # fmt: skip
 
 
-@pytest.mark.parametrize("view", ["all", "gap"])
-def test_finished_games_go_to_the_bottom_of_player_props(view, props_folder, monkeypatch):
+@pytest.mark.parametrize("order", ["Stars", "Biggest gap from the line"])
+def test_finished_games_go_to_the_bottom_of_player_props(order, props_folder, monkeypatch):
     first, _ = add_second_game(props_folder)
     app = open_page("player_props", monkeypatch, final_scores(first))
-    app.segmented_control[1].set_value(view).run()
-    assert [(e.label, e.proto.expanded) for e in app.expander] == [("Finished games (1)", view == "gap")]
+    app.selectbox(key="order").set_value(order).run()
+    assert [(e.label, e.proto.expanded) for e in app.expander] == [("Finished games (1)", order != "Stars")]
     inside = page_text(type("Part", (), {"main": app.expander[0]}))
     assert "Al &lt;Run&gt;" in inside and "Bo Later" not in inside
-    if view == "all":  # the other player has no line, so in the gap list only this game is left
+    if order == "Stars":  # the other player has no line, so in the gap list only this game is left
         text = page_text(app)
         assert text.index("Bo Later") < text.index("Al &lt;Run&gt;")
 
@@ -335,7 +337,7 @@ def test_finished_player_props_open_when_nothing_else_is_shown(props_folder, mon
     app = open_page("player_props", monkeypatch, final_scores(*both))
     assert [(e.label, e.proto.expanded) for e in app.expander] == [("Finished games (2)", True)]
     app = open_page("player_props", monkeypatch, final_scores(both[0]))
-    app.selectbox[0].set_value(both[0]).run()
+    app.selectbox(key="game").set_value(both[0]).run()
     assert [e.proto.expanded for e in app.expander] == [True]
 
 
@@ -350,7 +352,7 @@ def test_started_games_come_after_the_ones_to_play_if_scores_cant_be_loaded(prop
 
 def test_search_looks_through_every_game_and_ignores_the_filters(props_folder, monkeypatch):
     app = open_page("player_props", monkeypatch)
-    app.segmented_control[1].set_value("minus").run()
+    app.segmented_control(key="matchup").set_value("minus").run()
     text = page_text(app.text_input[0].set_value("AL ru").run())
     assert "Al &lt;Run&gt;" in text and "RB rushing yards" in text and "68.5" in text
     assert "No player with a projection" in page_text(app.text_input[0].set_value("zz").run())
@@ -394,10 +396,10 @@ def test_player_props_show_the_matchup_and_what_drives_it(props_folder, monkeypa
     for words in ["Much easier matchup, +6.3 yards", "more rushing than average", "Recent workload and efficiency</td><td>64.1",
                   "Our projection</td><td>71.4 yards"]:  # fmt: skip
         assert words in text, words
-    views = app.segmented_control[1]
-    assert "Much easier matchup, +6.3" in page_text(views.set_value("plus").run())
-    assert "No players here for this choice" in page_text(app.segmented_control[1].set_value("minus").run())
-    assert "68.5" in page_text(app.segmented_control[1].set_value("gap").run())
+    matchup = app.segmented_control(key="matchup")
+    assert "Much easier matchup, +6.3" in page_text(matchup.set_value("plus").run())
+    assert "No players here for this choice" in page_text(matchup.set_value("minus").run())
+    assert "68.5" in page_text(app.button[0].click().run())
     assert not app.exception
 
 

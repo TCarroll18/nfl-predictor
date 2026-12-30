@@ -20,10 +20,11 @@ from src.prop_new_live import NEW_CUTOFFS, NEW_DETAILS, NEW_LOG
 from src.prop_reasons import CUTOFFS, DETAILS
 from src.site_data import DATA, Store
 from src.status import describe_update, draw_status, long_time, read_schedule
+from src.stars import STAR_LOG
 from src.thin_history import HIDDEN_LOG, find_hidden
 
 FOLDER = Path(__file__).parent.parent
-PROP_LINES = "https://api.github.com/repos/TCarroll18/nfl-props-data/contents/prop_lines.csv"
+PRIVATE = "https://api.github.com/repos/TCarroll18/nfl-props-data/contents/"
 
 
 @st.cache_resource
@@ -119,11 +120,10 @@ def load_scores_or_warn(season):
     return {game: tuple(result["score"]) for game, result in finished.items()}
 
 
-@st.cache_data(ttl="5m", show_spinner="Loading lines...")
-def download_prop_lines():
-    """Read the saved lines from the private repo, with a key that can only read it."""
+def read_private(name):
+    """Read a file from the private repo, with a key that can only read it."""
     answer = requests.get(
-        PROP_LINES,
+        PRIVATE + name,
         headers={
             "Authorization": f"Bearer {st.secrets['PROPS_READ_TOKEN']}",
             "Accept": "application/vnd.github.raw+json",
@@ -132,6 +132,24 @@ def download_prop_lines():
     )
     answer.raise_for_status()
     return pd.read_csv(io.StringIO(answer.text))
+
+
+@st.cache_data(ttl="5m", show_spinner="Loading lines...")
+def download_prop_lines():
+    return read_private("prop_lines.csv")
+
+
+@st.cache_data(ttl="5m", show_spinner="Loading stars...")
+def download_star_log():
+    return read_private(STAR_LOG.as_posix())
+
+
+def load_star_log():
+    """Return the saved star ratings, or None if they can't be read for any reason."""
+    try:
+        return download_star_log()
+    except Exception:  # none saved yet, no key, or GitHub can't be reached
+        return None
 
 
 def load_prop_lines():

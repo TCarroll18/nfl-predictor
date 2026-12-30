@@ -194,19 +194,22 @@ def share_over(model, center, width, number):
     return 1 - np.interp((root(number) - center) / width, shape, steps)
 
 
-def chance_over(model, center, width, line):
-    """The chance of going over a line. On a whole number, a push is left out."""
+def chance_over(model, center, width, line, times=1.0):
+    """The chance of going over a line. On a whole number, a push is left out.
+
+    `times` moves the whole range, such as 1.024 for a projection with the cornerbacks boost.
+    """
     line = np.asarray(line, dtype=float)
-    over = share_over(model, center, width, np.floor(line) + 0.5)
-    under = 1 - share_over(model, center, width, np.ceil(line) - 0.5)
+    over = share_over(model, center, width, (np.floor(line) + 0.5) / times)
+    under = 1 - share_over(model, center, width, (np.ceil(line) - 0.5) / times)
     both = over + under
     return np.clip(np.where(both > 0, over / np.where(both > 0, both, 1), 0.5), LEAST_CHANCE, 1 - LEAST_CHANCE)
 
 
-def find_quantiles(model, center, width, shares=(0.25, 0.75)):
+def find_quantiles(model, center, width, shares=(0.25, 0.75), times=1.0):
     """Such as his likely range: the middle half of outcomes. Never below zero."""
     steps = np.linspace(0, 1, STEPS)
-    return [np.clip(center + width * np.interp(s, steps, model["shape"]), 0, None) ** 2 for s in shares]
+    return [np.clip(center + width * np.interp(s, steps, model["shape"]), 0, None) ** 2 * times for s in shares]
 
 
 def find_leans(model, inputs):

@@ -133,6 +133,12 @@ learn and to show employers, so I need to be able to explain every part of it.
 - Whether lines move toward our projections is measured by `outputs/line_moves_rules.md`, judged once after the season, and never
   used to change a model.
 - Don't show a chance of going over a prop line until it has been tested on real lines.
+- **Star ratings** rank how strong the case is for one side of each prop line, from 1 to 5, or Skip, by `outputs/star_rules.md`, with ranges locked in
+  `outputs/star_ranges.json`. The star rules, including the matchup half star, are the owner's decision on December 30, 2026, and haven't passed a test against real lines. Never
+  change a range or cutoff because of results. They change no projection and aren't used in Quick picks.
+- Ratings, their chances and tags are saved only in the private repo's `star_log.csv`, and the page never shows a chance. Showing it can be looked at once each
+  star level has 100 graded picks. QB rushing yards show "Not rated", because their chances ran 5 to 6 points high in testing. Their rating is still saved.
+- The Track record page grades the last rating saved before kickoff, from the first game after launch. Week 16 is a look back only and never counts.
 - Prop lines, their prices and the API key never go in this repo or a workflow's output.
   The workflow may commit the public props files.
 - Stage 11 is a challenger: a copy of the chosen model with a player-value injury input in

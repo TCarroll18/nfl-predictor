@@ -159,6 +159,13 @@ jobs:
         timeout-minutes: 4
         run: python -m scripts.predict_new_props ${{ inputs.dry_run && '--dry-run' || '' }}
 
+      # Stars for each prop with a line, by outputs/star_rules.md. They are worked out from lines,
+      # so they are only saved in the private repo. It asks for no lines, and changes no projection.
+      - name: Rate player props
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        timeout-minutes: 3
+        run: python -m scripts.save_stars ${{ inputs.dry_run && '--dry-run' || '' }}
+
       # What projected players really did, from public stats. It runs last and never sees the
       # lines: the website compares the two when someone opens the page.
       - name: Save player results
