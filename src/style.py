@@ -5,24 +5,20 @@ from html import escape
 # light-dark() follows the light or dark mode that Streamlit is showing.
 CSS = """
 <style>
-/* Keep the page title and days smaller than the picks. */
-.stMainBlockContainer { padding-top: 4.75rem; }
-.stMainBlockContainer h1 { font-size: 28px; padding: 0 0 8px; }
-.stMainBlockContainer h3 { font-size: 22px; padding: 8px 0 10px; }
 .picks { display: grid; gap: 16px; align-items: start;
   grid-template-columns: repeat(auto-fill, minmax(min(340px, 100%), 1fr)); }
 .card.wide { padding: 8px 16px 14px; }
-.card { --soft: light-dark(#55595f, #b9bec6); --line: light-dark(#d5d8dc, #43474f);
+.card { --soft: light-dark(#4A5850, #A9BAB0); --line: light-dark(#D3DCD6, #2C4338);
   --alert: light-dark(#8a3b00, #ffc38a); --alert-bg: light-dark(#fff1e3, #40260f);
-  color: light-dark(#16181c, #f4f5f7); background: light-dark(#ffffff, #1b1e25);
-  border: 1px solid var(--line); border-radius: 12px; padding: 16px;
+  color: light-dark(#14211B, #EEF4F0); background: light-dark(#ffffff, #13241C);
+  border: 1px solid var(--line); border-radius: 16px; padding: 16px;
   font-size: 16px; line-height: 1.45; }
 .card p { margin: 0; font-size: inherit; }
 .card .top { display: flex; justify-content: space-between; gap: 8px;
   color: var(--soft); font-size: 15px; }
-.card .next { color: light-dark(#16181c, #f4f5f7); font-weight: 700; }
+.card .next { color: light-dark(#14211B, #EEF4F0); font-weight: 700; }
 .card .teams { font-weight: 600; margin-top: 4px; }
-.card .pick { font-size: 30px; font-weight: 750; line-height: 1.15; margin: 3px 0;
+.card .pick { font: 800 38px/1.1 "Barlow Condensed", sans-serif; margin: 3px 0;
   display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 .card .label { display: inline-block; border: 1.5px solid currentColor;
   border-radius: 99px; padding: 1px 11px; font-size: 15px; font-weight: 650; }
@@ -44,7 +40,7 @@ CSS = """
   font-size: 14px; }
 .game .tags .unsure { border-color: currentColor; }
 .game .open { display: block; margin-top: 8px; font-weight: 600;
-  color: light-dark(#1f5fbf, #8dbbff); }
+  color: light-dark(#0E3B2C, #FFD23F); }
 .game .open::before { content: "▸ "; }
 .game[open] .open::before { content: "▾ "; }
 .breakdown { padding: 0 16px 14px; border-top: 1px solid var(--line); }
@@ -83,7 +79,7 @@ CSS = """
 .card .result { margin: 8px 0 4px; font-weight: 700; font-size: 18px; }
 .card details { margin-top: 12px; border-top: 1px solid var(--line); }
 .card summary { cursor: pointer; padding: 11px 0 3px; font-weight: 600; min-height: 32px; }
-.card summary:focus-visible { outline: 3px solid light-dark(#1f5fbf, #8dbbff); }
+.card summary:focus-visible { outline: 3px solid light-dark(#0E3B2C, #FFD23F); }
 .card h4 { font-size: 16px; font-weight: 700; margin: 12px 0 4px; padding: 0; }
 .card ul { margin: 0; padding-left: 20px; }
 .card li { margin: 3px 0; font-size: 15px; }
@@ -99,7 +95,7 @@ CSS = """
 .wide td:last-child { font-weight: inherit; }
 .wide th.left, .wide td.left { text-align: left; }
 .wide tr:last-child td { border-bottom: 0; }
-.wide .big { font-size: 40px; font-weight: 750; line-height: 1.15; }
+.wide .big { font: 800 44px/1.1 "Barlow Condensed", sans-serif; }
 .wide .boxes { display: grid; gap: 12px;
   grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); }
 @media (min-width: 640px) { .wide .boxes.four { grid-template-columns: 1fr 1fr; } }
@@ -110,18 +106,38 @@ CSS = """
 .wide .meter { height: 12px; border-radius: 6px; margin-top: 3px; overflow: hidden;
   border: 1px solid var(--soft); }
 .wide .meter span { display: block; height: 100%;
-  background: light-dark(#1f5fbf, #8dbbff); }
+  background: light-dark(#0E3B2C, #FFD23F); }
 .wide .row { margin: 12px 0; }
 .wide .row .top { font-size: 16px; color: inherit; }
+/* On a phone, tables are tighter and their words may wrap, so none has to scroll sideways. */
+@media (max-width: 640px) {
+  .wide table { font-size: 14px; }
+  .wide th, .wide td { padding-left: 3px; padding-right: 3px; }
+  .wide .chip { margin-right: 5px; }
+  .card.wide { padding: 14px 12px; }
+  .stack tr:first-child { display: none; }
+  .stack tr { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 14px; padding: 12px 0;
+    border-bottom: 1px solid var(--line); }
+  .stack tr:last-child { border-bottom: 0; }
+  .wide .stack td { border: 0; padding: 2px 0; }
+  .wide .stack td:first-child { grid-column: 1 / -1; font-weight: 700; }
+  .stack td + td::before { content: attr(data-name); display: block; color: var(--soft); font-weight: 600; }
+}
+@media (max-width: 380px) { .wide table { font-size: 13px; } .wide th, .wide td { padding-left: 2px; padding-right: 2px; } }
 </style>
 """
 
 
-def draw_table(columns, rows, left=(0,)):
-    """Return an HTML table. Cells are escaped, unless they are already Html."""
+def draw_table(columns, rows, left=(0,), stack=False):
+    """Return an HTML table. Cells are escaped, unless they are already Html.
+
+    With stack, a phone shows each row as its own block, with the column's name above each cell.
+    """
 
     def cell(tag, place, value):
         side = ' class="left"' if place in left else ""
+        if stack and tag == "td":
+            side += f' data-name="{escape(columns[place])}"'
         text = value if isinstance(value, Html) else escape(str(value))
         return f"<{tag}{side}>{text}</{tag}>"
 
@@ -130,7 +146,7 @@ def draw_table(columns, rows, left=(0,)):
         "<tr>" + "".join(cell("td", i, value) for i, value in enumerate(row)) + "</tr>"
         for row in rows
     )
-    return f'<div class="table"><table><tr>{head}</tr>{body}</table></div>'
+    return f'<div class="table{" stack" if stack else ""}"><table><tr>{head}</tr>{body}</table></div>'
 
 
 def draw_panel(*parts):
