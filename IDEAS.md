@@ -59,6 +59,11 @@ Things to try later. Any new model must be chosen on seasons before 2023, and th
   games still counts as the top receiver, and if the second receiver (also 7+ targets a game) then goes out, nothing is
   adjusted. After 4 missed games the second receiver takes over. Found on December 28, 2026, and left as it is by the owner's decision,
   because it follows the [committed rules](outputs/top_receiver_rules.md). Changing it would need its own rules, written down first.
+- **"Missing teammates" above 100% in the leaning range (for after the season).** The star ratings' range for rushing yards leans down when
+  teammates are missing. That input adds up the missing backs' usual shares of the carries, so it can pass 100% when several leave at once,
+  such as over an offseason. It happened in 5 of 3,290 player games on 2018–2022, with a highest value of 133%. In testing it caused the
+  biggest move, 31.1 points, for a new back in Washington's first game of 2020. Decide whether to cap it, share it out differently, or leave
+  it. It isn't a bug, and the ranges stay locked. A change needs its own rules, written down first, and no live results to choose it.
 - **Projections for regular third receivers (untested).** The Player props page shows receivers averaging 4 or more targets over
   their last 8 games, and backups moving into a starting spot because a teammate is out. A regular third receiver under 4 targets
   is in neither group. Example from December 28, 2026: the Lions' Isaac TeSlaa played 65% of snaps the week before but averages about 1.9
