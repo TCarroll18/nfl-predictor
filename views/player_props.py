@@ -163,9 +163,9 @@ def clear_filters():
 
 
 def tidy_stars():
-    """All turns the others off, and any other button turns All off."""
-    now, before = st.session_state["stars"], st.session_state["props_filters"]["stars"]
-    if not now or (ALL in now and ALL not in before):
+    """All turns the others off, and any other button turns All off. The last one tapped is last in the list."""
+    now = st.session_state["stars"]
+    if not now or now[-1] == ALL:
         st.session_state["stars"] = [ALL]
     else:
         st.session_state["stars"] = [name for name in now if name != ALL]
