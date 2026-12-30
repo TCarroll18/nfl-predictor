@@ -250,10 +250,12 @@ if search.strip():  # look through every game and every kind of projection
 
 if not ratings:
     st.info("Star ratings aren’t available right now. They come with the next update.")
-for game, count in find_crowded([p for p in everyone if picks[p.game_id].status != "final"]).items():
+crowded = find_crowded([p for p in everyone if picks[p.game_id].status != "final"])
+if crowded:
+    games = ", ".join(f"{name_game(game)} ({count})" for game, count in crowded.items())
     st.warning(
-        f"{name_game(game)} has {count} props with 4 or more stars. They depend on the same game, so they can "
-        "all miss together."
+        f"3 or more props with 4 or more stars in the same game: {games}. "
+        "Props from one game can all miss together."
     )
 
 filtered = [p for p in everyone if chosen in (ALL_GAMES, p.game_id) and stat in (ALL, p.market)]

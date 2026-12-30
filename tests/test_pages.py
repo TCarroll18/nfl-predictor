@@ -14,6 +14,7 @@ from src.lines import GAPS
 from src.market import MARKET, MODEL
 from src.ratings import ordinal, rank_qbs, rank_teams
 from src.record import count_by_label, count_live, count_live_labels, count_past
+from src.stars import COLUMNS
 from src.style import Html, draw_table
 from tests.test_picks import make_picks, make_row
 from views import common
@@ -432,3 +433,36 @@ def test_failed_markets_are_left_off_and_named(props_folder, monkeypatch):
     app = open_page("player_props", monkeypatch)
     assert "<strong>Left out:</strong> QB passing yards" in page_text(app)
     assert "QB passing yards" not in app.segmented_control[0].options
+
+
+def test_stars_can_be_filtered_and_several_in_one_game_warn_once(props_folder, monkeypatch):
+    first, second = add_second_game(props_folder)
+    path = props_folder / "predictions/props_log.csv"
+    log = pd.read_csv(path)
+    later = log[log["player_id"] == "p2"].iloc[0].to_dict()
+    more = [later | {"player_id": f"p{n}", "player": f"Cy Extra{n}"} for n in (3, 4)]
+    log = pd.concat([log, pd.DataFrame(more)])
+    log.to_csv(path, index=False)
+    lines = common.load_prop_lines().iloc[0].to_dict()
+    kickoffs = dict(zip(log["game_id"], log["kickoff_utc"]))
+    rows, saved = [], []
+    for player, game, stars in [("p1", first, 1), ("p2", second, 5), ("p3", second, 4.5), ("p4", second, 4)]:
+        about = {"game_id": game, "player_id": player, "market": "rushing_yards", "kickoff_utc": kickoffs[game]}
+        saved.append(lines | about)
+        rows.append(dict.fromkeys(COLUMNS, "") | about | {
+            "rated_at_utc": "2026-12-23T22:00:00Z", "season": 2026, "week": 16, "group": "main",
+            "position": "RB", "projection": 71.4, "last8_average": 64.2, "line": 68.5,
+            "line_saved_at_utc": lines["saved_at_utc"], "side": "over", "chance": 0.6137, "stars": stars,
+            "stars_plain": stars, "base": stars, "matchup": 0.0, "price_off": 0.0, "questionable_off": 0.0,
+            "line_off": 0.0, "best_price": -110.0, "break_even": 0.52, "low": 50.0, "high": 90.0,
+        })  # fmt: skip
+    monkeypatch.setattr(common, "load_prop_lines", lambda: pd.DataFrame(saved))
+    monkeypatch.setattr(common, "load_star_log", lambda: pd.DataFrame(rows))
+    app = open_page("player_props", monkeypatch)
+    assert not app.exception
+    warnings = [note.value for note in app.warning if "same game" in note.value]
+    assert len(warnings) == 1 and "Giants at Lions (3)" in warnings[0]
+    app.pills(key="stars").set_value([5, 4]).run()
+    text = page_text(app)
+    assert text.index("Bo Later") < text.index("Cy Extra3") < text.index("Cy Extra4")
+    assert "Al &lt;Run&gt;" not in text and "61%" not in text and "0.61" not in text
