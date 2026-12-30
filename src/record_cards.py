@@ -256,4 +256,4 @@ def draw_finished(picks, games):
             )
         )
     columns = ["Date", "Final score", "Winner", "Spread", "Total"]
-    return draw_panel(draw_table(columns, rows, range(5), stack=True))
+    return draw_panel(draw_table(columns, rows, range(5)))

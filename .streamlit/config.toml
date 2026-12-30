@@ -4,58 +4,9 @@ toolbarMode = "viewer"  # hide the developer buttons
 [browser]
 gatherUsageStats = false
 
-[server]
-enableStaticServing = true  # the fonts in static/
-
-[theme]
-font = "Barlow"
-headingFont = "Barlow Condensed"
-headingFontWeights = 800
-
+# Blues that are easy to read in each mode.
 [theme.light]
-primaryColor = "#0E3B2C"
-backgroundColor = "#F1F4F1"
-secondaryBackgroundColor = "#FFFFFF"
-textColor = "#14211B"
-borderColor = "#C9D3CC"
-blueBackgroundColor = "#DFEAE3"
-blueTextColor = "#0E3B2C"
+primaryColor = "#1f5fbf"
 
 [theme.dark]
-primaryColor = "#FFD23F"
-backgroundColor = "#0A1510"
-secondaryBackgroundColor = "#13241C"
-textColor = "#EEF4F0"
-borderColor = "#35503F"
-blueBackgroundColor = "#17352A"
-blueTextColor = "#D5E6DB"
-
-[[theme.fontFaces]]
-family = "Barlow"
-url = "app/static/fonts/Barlow-400.woff2"
-weight = 400
-
-[[theme.fontFaces]]
-family = "Barlow"
-url = "app/static/fonts/Barlow-500.woff2"
-weight = 500
-
-[[theme.fontFaces]]
-family = "Barlow"
-url = "app/static/fonts/Barlow-600.woff2"
-weight = 600
-
-[[theme.fontFaces]]
-family = "Barlow"
-url = "app/static/fonts/Barlow-700.woff2"
-weight = 700
-
-[[theme.fontFaces]]
-family = "Barlow Condensed"
-url = "app/static/fonts/BarlowCondensed-700.woff2"
-weight = 700
-
-[[theme.fontFaces]]
-family = "Barlow Condensed"
-url = "app/static/fonts/BarlowCondensed-800.woff2"
-weight = 800
+primaryColor = "#8dbbff"

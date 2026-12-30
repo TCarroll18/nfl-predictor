@@ -200,7 +200,7 @@ def test_a_signal_against_our_total_says_so():
 # --- The card ---
 
 
-@pytest.mark.parametrize("background", ["#ffffff", "#13241C"])
+@pytest.mark.parametrize("background", ["#ffffff", "#1b1e25"])
 def test_the_edge_color_always_stands_out(background):
     for color in ["#000000", "#ffffff", "#ffb612", "#0b162a", "#808080"]:
         light, dark = sorted([brightness(stand_out(color, background)), brightness(background)], reverse=True)
