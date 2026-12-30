@@ -133,6 +133,7 @@ LAYOUT = """
   .st-key-header { padding: 18px 0 22px; }
   .st-key-header .st-key-back { margin-bottom: 14px; }
 }
+@media (max-width: 380px) { [data-testid="stExpanderDetails"] { padding-left: 4px; padding-right: 4px; } }
 @media (max-width: 640px) {
   /* The green stops partway down the next game's card, or fills the header if there is no card. */
   .st-key-hero { --below: 0px; padding: 38px 0 0; border-image-source: linear-gradient(#0E3B2C calc(100% - var(--below)), transparent 0); }
