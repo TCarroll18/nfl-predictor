@@ -6,14 +6,20 @@ has 16 games and 6 sportsbooks, and 13 of those games were saved more than once.
 This is a measurement of sportsbooks, not of us. It uses none of our projections, and never changes a model, a projection or a pick. It isn't
 betting advice. Lines and prices stay in the private repo. Only totals are shown. It uses only lines we save anyway, so it costs no credits.
 
+**Changed later on December 30, 2026: the passing cutoff is 7 yards instead of 3, for games from December 31, 2026 on.** The owner asked for this
+after seeing Week 16's results, but before any game in the main result. At 3 yards, 52% of Week 16's passing lines were out of step, against 6% to 9%
+for the other stats. The aim was about 1 in 10. Counting each sportsbook and prop once, 6 yards gave 20%, 7 gave 12% and 8 gave 6%, so 7 is the closest.
+It was chosen only from how often gaps that size happen. Which side won at 7 yards wasn't looked at. The other cutoffs didn't change, and Week 16 keeps
+its original 3-yard cutoff and numbers.
+
 ## What counts as out of step
 
 - **A prop** is one player and one stat in one game: rushing yards, receiving yards, receptions or passing yards.
 - **A sportsbook's line** needs both an over and an under price. If a sportsbook has several for a prop in one save, use the one whose prices are
   closest, or the lower one if tied, as in `outputs/line_moves_rules.md`.
 - **The others' line** is the median of the other sportsbooks' lines in the same save. At least 3 others are needed.
-- **Out of step:** the sportsbook's line is at least 3 yards, or at least one full catch, from the others' line, before rounding. The cutoff is the
-  same for all three yards stats, though 3 yards is a much smaller step for passing. No other cutoff is tried.
+- **Out of step:** the sportsbook's line is at least 3 yards, or at least one full catch, from the others' line, before rounding. For passing
+  yards it is at least 7 yards from December 31, 2026 on, and 3 before then. No other cutoff is tried.
 - Only lines saved before kickoff count. Two sportsbooks can be out of step on the same prop, and each is a case.
 
 ## What is measured
