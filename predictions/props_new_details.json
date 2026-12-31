@@ -1319,16 +1319,6 @@
     "total": 1.89,
     "opponent_share": -0.0207
    },
-   "00-0039738": {
-    "projection": 1.7,
-    "role": 1.75,
-    "injuries": 0.0,
-    "script": 0.0,
-    "opponent": 0.0,
-    "wind": 0.0,
-    "total": 1.75,
-    "opponent_share": 0.0017
-   },
    "00-0037840": {
     "projection": 2.7,
     "role": 2.71,
@@ -1338,6 +1328,16 @@
     "wind": 0.0,
     "total": 2.7,
     "opponent_share": 0.0016
+   },
+   "00-0039738": {
+    "projection": 1.7,
+    "role": 1.75,
+    "injuries": 0.0,
+    "script": 0.0,
+    "opponent": 0.0,
+    "wind": 0.0,
+    "total": 1.75,
+    "opponent_share": 0.0017
    }
   },
   "rb_receiving_yards": {
@@ -1351,16 +1351,6 @@
     "total": 12.1,
     "opponent_share": -0.0376
    },
-   "00-0039738": {
-    "projection": 8.5,
-    "role": 8.1,
-    "injuries": 0.0,
-    "script": 0.2,
-    "opponent": 0.2,
-    "wind": 0.0,
-    "total": 8.5,
-    "opponent_share": 0.0299
-   },
    "00-0037840": {
     "projection": 16.3,
     "role": 15.6,
@@ -1370,6 +1360,16 @@
     "wind": 0.0,
     "total": 16.3,
     "opponent_share": 0.024
+   },
+   "00-0039738": {
+    "projection": 8.5,
+    "role": 8.1,
+    "injuries": 0.0,
+    "script": 0.2,
+    "opponent": 0.2,
+    "wind": 0.0,
+    "total": 8.5,
+    "opponent_share": 0.0299
    }
   },
   "qb_rushing_yards": {
@@ -1961,16 +1961,6 @@
     "total": 3.27,
     "opponent_share": 0.0041
    },
-   "00-0041496": {
-    "projection": 1.9,
-    "role": 1.91,
-    "injuries": 0.0,
-    "script": -0.01,
-    "opponent": -0.02,
-    "wind": 0.0,
-    "total": 1.88,
-    "opponent_share": -0.009
-   },
    "00-0040730": {
     "projection": 3.1,
     "role": 3.11,
@@ -1980,6 +1970,16 @@
     "wind": 0.0,
     "total": 3.06,
     "opponent_share": -0.0084
+   },
+   "00-0041496": {
+    "projection": 1.9,
+    "role": 1.91,
+    "injuries": 0.0,
+    "script": -0.01,
+    "opponent": -0.02,
+    "wind": 0.0,
+    "total": 1.88,
+    "opponent_share": -0.009
    }
   },
   "rb_receiving_yards": {
@@ -1993,16 +1993,6 @@
     "total": 20.4,
     "opponent_share": -0.0055
    },
-   "00-0041496": {
-    "projection": 11.6,
-    "role": 11.5,
-    "injuries": 0.0,
-    "script": 0.1,
-    "opponent": 0.0,
-    "wind": 0.0,
-    "total": 11.6,
-    "opponent_share": 0.0042
-   },
    "00-0040730": {
     "projection": 21.8,
     "role": 21.6,
@@ -2012,6 +2002,16 @@
     "wind": 0.0,
     "total": 21.8,
     "opponent_share": 0.0031
+   },
+   "00-0041496": {
+    "projection": 11.6,
+    "role": 11.5,
+    "injuries": 0.0,
+    "script": 0.1,
+    "opponent": 0.0,
+    "wind": 0.0,
+    "total": 11.6,
+    "opponent_share": 0.0042
    }
   },
   "qb_rushing_yards": {
@@ -2039,16 +2039,6 @@
     "total": 1.11,
     "opponent_share": -0.052
    },
-   "00-0039811": {
-    "projection": 0.9,
-    "role": 0.87,
-    "injuries": 0.03,
-    "script": 0.0,
-    "opponent": -0.05,
-    "wind": 0.0,
-    "total": 0.85,
-    "opponent_share": -0.0561
-   },
    "00-0035700": {
     "projection": 2.1,
     "role": 2.11,
@@ -2058,6 +2048,16 @@
     "wind": 0.0,
     "total": 2.06,
     "opponent_share": -0.0457
+   },
+   "00-0039811": {
+    "projection": 0.9,
+    "role": 0.87,
+    "injuries": 0.03,
+    "script": 0.0,
+    "opponent": -0.05,
+    "wind": 0.0,
+    "total": 0.85,
+    "opponent_share": -0.0561
    },
    "00-0040583": {
     "projection": 2.0,
@@ -2081,16 +2081,6 @@
     "total": 5.5,
     "opponent_share": -0.0882
    },
-   "00-0039811": {
-    "projection": 3.7,
-    "role": 3.8,
-    "injuries": 0.3,
-    "script": 0.1,
-    "opponent": -0.5,
-    "wind": 0.0,
-    "total": 3.7,
-    "opponent_share": -0.109
-   },
    "00-0035700": {
     "projection": 14.6,
     "role": 14.9,
@@ -2100,6 +2090,16 @@
     "wind": 0.0,
     "total": 14.6,
     "opponent_share": -0.0611
+   },
+   "00-0039811": {
+    "projection": 3.7,
+    "role": 3.8,
+    "injuries": 0.3,
+    "script": 0.1,
+    "opponent": -0.5,
+    "wind": 0.0,
+    "total": 3.7,
+    "opponent_share": -0.109
    },
    "00-0040583": {
     "projection": 10.0,
