@@ -2,3 +2,5 @@ season,week,team,player,market,projection,reason
 2026,16,SF,Jordan Watkins,receptions,2.3,"Halfway between the model and his average in 2 games without Evans and Deebo (3.5 catches)"
 2026,16,SF,Jordan Watkins,receiving_yards,42,"Halfway between the model and his average in 2 games without Evans and Deebo (71 yards)"
 2026,17,BAL,Derrick Henry,rushing_yards,48,"12 carries, not 13, because Justice Hill is getting more work, and a smaller matchup boost (6%, not 14%)"
+2026,17,BAL,Justice Hill,rb_receiving_yards,18,"4 targets, halfway between the model (3.2) and his last 8 games (4.8). He is catching more passes since week 8"
+2026,17,BAL,Justice Hill,rb_receptions,2.7,"4 targets, halfway between the model (3.2) and his last 8 games (4.8). He is catching more passes since week 8"
