@@ -512,3 +512,14 @@ logged_at_utc,scope,kind,kickoff_utc,season,week,game_id,player,player_id,side,o
 2026-12-30T17:12:19Z,week,spread,2027-01-03T18:00:00Z,2026,17,2026_17_NYG_DAL,,,NYG,0.6789,3.0,,Better results,,,,,quick-picks-v1,3c54a34694b05989251e2cac8c23b4ab084bf4e0
 2026-12-30T17:12:19Z,week,total,2027-01-03T18:00:00Z,2026,17,2026_17_NYG_DAL,,,under,50.5134,53.5,,Healthier defenses than usual take about 1 point off,,,,,quick-picks-v1,3c54a34694b05989251e2cac8c23b4ab084bf4e0
 2026-12-30T17:12:19Z,week,winner,2027-01-02T21:30:00Z,2026,17,2026_17_WAS_JAX,,,JAX,0.710472,0.724548,,Better results and home field,,,,,quick-picks-v1,3c54a34694b05989251e2cac8c23b4ab084bf4e0
+2026-12-31T12:43:56Z,today,summary,,2026,17,,,,,,,,,1.0,0.0,0.0,0.0,quick-picks-v1,ef35c2e158353361cea0856a4bdffefd963af835
+2026-12-31T12:43:56Z,today,winner,2027-01-01T01:15:00Z,2026,17,2026_17_BAL_CIN,,,CIN,0.816109,0.820323,,Better results and a quarterback edge,,,,,quick-picks-v1,ef35c2e158353361cea0856a4bdffefd963af835
+2026-12-31T12:43:56Z,week,summary,,2026,17,,,,,,,,,16.0,6.0,7.0,0.0,quick-picks-v1,ef35c2e158353361cea0856a4bdffefd963af835
+2026-12-31T12:43:56Z,week,winner,2027-01-01T01:15:00Z,2026,17,2026_17_BAL_CIN,,,CIN,0.816109,0.820323,,Better results and a quarterback edge,,,,,quick-picks-v1,ef35c2e158353361cea0856a4bdffefd963af835
+2026-12-31T12:43:56Z,week,spread,2027-01-03T18:00:00Z,2026,17,2026_17_BUF_MIA,,,BUF,-20.6793,-15.5,,Better results and a quarterback edge,,,,,quick-picks-v1,ef35c2e158353361cea0856a4bdffefd963af835
+2026-12-31T12:43:56Z,week,winner,2027-01-03T18:00:00Z,2026,17,2026_17_BUF_MIA,,,BUF,0.951299,0.901913,,Better results and a quarterback edge,,,,,quick-picks-v1,ef35c2e158353361cea0856a4bdffefd963af835
+2026-12-31T12:43:56Z,week,spread,2027-01-03T21:25:00Z,2026,17,2026_17_DET_CHI,,,DET,3.203,5.5,,We expect a closer game than the market does,,,,,quick-picks-v1,ef35c2e158353361cea0856a4bdffefd963af835
+2026-12-31T12:43:56Z,week,total,2027-01-03T01:00:00Z,2026,17,2026_17_KC_LAC,,,over,45.7418,43.5,,Healthier offenses than usual add about 2 points,,,,,quick-picks-v1,ef35c2e158353361cea0856a4bdffefd963af835
+2026-12-31T12:43:56Z,week,winner,2027-01-03T01:00:00Z,2026,17,2026_17_KC_LAC,,,KC,0.723797,0.768857,,Better results,,,,,quick-picks-v1,ef35c2e158353361cea0856a4bdffefd963af835
+2026-12-31T12:43:56Z,week,winner,2027-01-03T18:00:00Z,2026,17,2026_17_LA_TB,,,LA,0.660741,0.634833,,Better results and better play-by-play numbers,,,,,quick-picks-v1,ef35c2e158353361cea0856a4bdffefd963af835
+2026-12-31T12:43:56Z,week,winner,2027-01-02T21:30:00Z,2026,17,2026_17_WAS_JAX,,,JAX,0.71034,0.726885,,Better results and home field,,,,,quick-picks-v1,ef35c2e158353361cea0856a4bdffefd963af835
