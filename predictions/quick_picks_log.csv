@@ -551,3 +551,19 @@ logged_at_utc,scope,kind,kickoff_utc,season,week,game_id,player,player_id,side,o
 2026-12-31T17:02:24Z,week,winner,2027-01-03T01:00:00Z,2026,17,2026_17_KC_LAC,,,KC,0.723797,0.768429,,Better results,,,,,quick-picks-v1,28ac4ee85b576f234d9588e643e0d6ad74b1540d
 2026-12-31T17:02:24Z,week,winner,2027-01-03T18:00:00Z,2026,17,2026_17_LA_TB,,,LA,0.660741,0.636113,,Better results and better play-by-play numbers,,,,,quick-picks-v1,28ac4ee85b576f234d9588e643e0d6ad74b1540d
 2026-12-31T17:02:24Z,week,winner,2027-01-02T21:30:00Z,2026,17,2026_17_WAS_JAX,,,JAX,0.71034,0.726885,,Better results and home field,,,,,quick-picks-v1,28ac4ee85b576f234d9588e643e0d6ad74b1540d
+2026-12-31T17:14:32Z,today,summary,,2026,17,,,,,,,,,1.0,0.0,0.0,0.0,quick-picks-v1,660911dafcce2ebb93f66a01f21ba75acff15f41
+2026-12-31T17:14:32Z,today,winner,2027-01-01T01:15:00Z,2026,17,2026_17_BAL_CIN,,,CIN,0.816109,0.828811,,Better results and a quarterback edge,,,,,quick-picks-v1,660911dafcce2ebb93f66a01f21ba75acff15f41
+2026-12-31T17:14:32Z,today,receptions,2027-01-01T01:15:00Z,2026,17,2026_17_BAL_CIN,Mark Andrews,00-0034753,under,2.5,,2026-12-31T17:01:55Z,Mostly recent workload and efficiency: about 2.6 catches,,,,,quick-picks-v1,660911dafcce2ebb93f66a01f21ba75acff15f41
+2026-12-31T17:14:32Z,today,receiving_yards,2027-01-01T01:15:00Z,2026,17,2026_17_BAL_CIN,Tee Higgins,00-0036410,under,50.5,,2026-12-31T17:01:55Z,Mostly recent workload and efficiency: about 48 yards,,,,,quick-picks-v1,660911dafcce2ebb93f66a01f21ba75acff15f41
+2026-12-31T17:14:32Z,week,summary,,2026,17,,,,,,,,,16.0,6.0,7.0,0.0,quick-picks-v1,660911dafcce2ebb93f66a01f21ba75acff15f41
+2026-12-31T17:14:32Z,week,winner,2027-01-01T01:15:00Z,2026,17,2026_17_BAL_CIN,,,CIN,0.816109,0.828811,,Better results and a quarterback edge,,,,,quick-picks-v1,660911dafcce2ebb93f66a01f21ba75acff15f41
+2026-12-31T17:14:32Z,week,receptions,2027-01-01T01:15:00Z,2026,17,2026_17_BAL_CIN,Mark Andrews,00-0034753,under,2.5,,2026-12-31T17:01:55Z,Mostly recent workload and efficiency: about 2.6 catches,,,,,quick-picks-v1,660911dafcce2ebb93f66a01f21ba75acff15f41
+2026-12-31T17:14:32Z,week,receiving_yards,2027-01-01T01:15:00Z,2026,17,2026_17_BAL_CIN,Tee Higgins,00-0036410,under,50.5,,2026-12-31T17:01:55Z,Mostly recent workload and efficiency: about 48 yards,,,,,quick-picks-v1,660911dafcce2ebb93f66a01f21ba75acff15f41
+2026-12-31T17:14:32Z,week,spread,2027-01-03T18:00:00Z,2026,17,2026_17_BUF_MIA,,,BUF,-20.6793,-15.5,,Better results and a quarterback edge,,,,,quick-picks-v1,660911dafcce2ebb93f66a01f21ba75acff15f41
+2026-12-31T17:14:32Z,week,winner,2027-01-03T18:00:00Z,2026,17,2026_17_BUF_MIA,,,BUF,0.951299,0.899846,,Better results and a quarterback edge,,,,,quick-picks-v1,660911dafcce2ebb93f66a01f21ba75acff15f41
+2026-12-31T17:14:32Z,week,spread,2027-01-03T21:25:00Z,2026,17,2026_17_DET_CHI,,,DET,3.203,5.5,,We expect a closer game than the market does,,,,,quick-picks-v1,660911dafcce2ebb93f66a01f21ba75acff15f41
+2026-12-31T17:14:32Z,week,spread,2027-01-03T18:00:00Z,2026,17,2026_17_IND_CLE,,,IND,4.31,6.5,,We expect a closer game than the market does,,,,,quick-picks-v1,660911dafcce2ebb93f66a01f21ba75acff15f41
+2026-12-31T17:14:32Z,week,total,2027-01-03T01:00:00Z,2026,17,2026_17_KC_LAC,,,over,45.7418,43.5,,Healthier offenses than usual add about 2 points,,,,,quick-picks-v1,660911dafcce2ebb93f66a01f21ba75acff15f41
+2026-12-31T17:14:32Z,week,winner,2027-01-03T01:00:00Z,2026,17,2026_17_KC_LAC,,,KC,0.723797,0.768429,,Better results,,,,,quick-picks-v1,660911dafcce2ebb93f66a01f21ba75acff15f41
+2026-12-31T17:14:32Z,week,winner,2027-01-03T18:00:00Z,2026,17,2026_17_LA_TB,,,LA,0.660741,0.636113,,Better results and better play-by-play numbers,,,,,quick-picks-v1,660911dafcce2ebb93f66a01f21ba75acff15f41
+2026-12-31T17:14:32Z,week,winner,2027-01-02T21:30:00Z,2026,17,2026_17_WAS_JAX,,,JAX,0.71034,0.726885,,Better results and home field,,,,,quick-picks-v1,660911dafcce2ebb93f66a01f21ba75acff15f41
