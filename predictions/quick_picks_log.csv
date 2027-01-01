@@ -603,3 +603,12 @@ logged_at_utc,scope,kind,kickoff_utc,season,week,game_id,player,player_id,side,o
 2027-01-01T16:42:19Z,week,winner,2027-01-03T01:00:00Z,2026,17,2026_17_KC_LAC,,,KC,0.718745,0.772257,,Better results,,,,,quick-picks-v1,4f1cca49892b2d1d84ad2bdde630d31dff4b2015
 2027-01-01T16:42:19Z,week,winner,2027-01-03T18:00:00Z,2026,17,2026_17_LA_TB,,,LA,0.66074,0.630523,,Better results and better play-by-play numbers,,,,,quick-picks-v1,4f1cca49892b2d1d84ad2bdde630d31dff4b2015
 2027-01-01T16:42:19Z,week,winner,2027-01-02T21:30:00Z,2026,17,2026_17_WAS_JAX,,,JAX,0.726148,0.725278,,Better results and home field,,,,,quick-picks-v1,4f1cca49892b2d1d84ad2bdde630d31dff4b2015
+2027-01-01T17:12:00Z,week,summary,,2026,17,,,,,,,,,15.0,6.0,6.0,0.0,quick-picks-v1,3489e28efd2a214028bf1f5f19ad6bec7c7de97b
+2027-01-01T17:12:00Z,week,spread,2027-01-03T18:00:00Z,2026,17,2026_17_BUF_MIA,,,BUF,-20.6793,-16.5,,Better results and a quarterback edge,,,,,quick-picks-v1,3489e28efd2a214028bf1f5f19ad6bec7c7de97b
+2027-01-01T17:12:00Z,week,winner,2027-01-03T18:00:00Z,2026,17,2026_17_BUF_MIA,,,BUF,0.951299,0.911802,,Better results and a quarterback edge,,,,,quick-picks-v1,3489e28efd2a214028bf1f5f19ad6bec7c7de97b
+2027-01-01T17:12:00Z,week,spread,2027-01-03T21:25:00Z,2026,17,2026_17_DET_CHI,,,DET,3.203,6.0,,We expect a closer game than the market does,,,,,quick-picks-v1,3489e28efd2a214028bf1f5f19ad6bec7c7de97b
+2027-01-01T17:12:00Z,week,winner,2027-01-03T18:00:00Z,2026,17,2026_17_IND_CLE,,,CLE,0.664257,0.723813,,Better results and home field,,,,,quick-picks-v1,3489e28efd2a214028bf1f5f19ad6bec7c7de97b
+2027-01-01T17:12:00Z,week,total,2027-01-03T01:00:00Z,2026,17,2026_17_KC_LAC,,,over,46.1443,43.5,,From both teams’ scoring and efficiency,,,,,quick-picks-v1,3489e28efd2a214028bf1f5f19ad6bec7c7de97b
+2027-01-01T17:12:00Z,week,winner,2027-01-03T01:00:00Z,2026,17,2026_17_KC_LAC,,,KC,0.718745,0.772673,,Better results,,,,,quick-picks-v1,3489e28efd2a214028bf1f5f19ad6bec7c7de97b
+2027-01-01T17:12:00Z,week,winner,2027-01-03T18:00:00Z,2026,17,2026_17_LA_TB,,,LA,0.66074,0.630523,,Better results and better play-by-play numbers,,,,,quick-picks-v1,3489e28efd2a214028bf1f5f19ad6bec7c7de97b
+2027-01-01T17:12:00Z,week,winner,2027-01-02T21:30:00Z,2026,17,2026_17_WAS_JAX,,,JAX,0.726148,0.724708,,Better results and home field,,,,,quick-picks-v1,3489e28efd2a214028bf1f5f19ad6bec7c7de97b
