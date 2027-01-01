@@ -1,8 +1,8 @@
 {
- "saved_at_utc": "2026-12-31T23:38:29Z",
+ "saved_at_utc": "2027-01-01T12:39:00Z",
  "season": 2026,
- "week": 16,
- "last_game_date": "2026-12-28",
+ "week": 17,
+ "last_game_date": "2026-12-31",
  "teams": {
   "ARI": {
    "elo": 1292.36,
@@ -15,9 +15,9 @@
    "defense": 0.05823
   },
   "BAL": {
-   "elo": 1443.67,
-   "offense": -0.05214,
-   "defense": -0.00122
+   "elo": 1432.09,
+   "offense": -0.02232,
+   "defense": 0.02937
   },
   "BUF": {
    "elo": 1732.4,
@@ -35,9 +35,9 @@
    "defense": 0.01043
   },
   "CIN": {
-   "elo": 1562.94,
-   "offense": 0.10288,
-   "defense": 0.05078
+   "elo": 1574.52,
+   "offense": 0.11786,
+   "defense": 0.06517
   },
   "CLE": {
    "elo": 1458.34,
@@ -203,8 +203,8 @@
   },
   "BAL": {
    "name": "Jacoby Brissett",
-   "rating": -0.05384,
-   "recent_dropbacks": 904.1
+   "rating": -0.04434,
+   "recent_dropbacks": 902.7
   },
   "HOU": {
    "name": "C.J. Stroud",
@@ -258,8 +258,8 @@
   },
   "CIN": {
    "name": "Joe Burrow",
-   "rating": 0.09162,
-   "recent_dropbacks": 975.5
+   "rating": 0.09692,
+   "recent_dropbacks": 996.2
   },
   "TB": {
    "name": "Baker Mayfield",
