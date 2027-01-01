@@ -3013,16 +3013,6 @@
  },
  "2026_17_WAS_JAX": {
   "rushing_yards": {
-   "00-0036158": {
-    "projection": 28.5,
-    "role": 27.7,
-    "injuries": 0.0,
-    "script": 0.6,
-    "opponent": 0.2,
-    "wind": 0.0,
-    "total": 28.5,
-    "opponent_share": 0.0062
-   },
    "00-0040719": {
     "projection": 49.2,
     "role": 48.1,
@@ -3033,182 +3023,192 @@
     "total": 49.2,
     "opponent_share": 0.004
    },
+   "00-0036158": {
+    "projection": 28.5,
+    "role": 27.7,
+    "injuries": 0.0,
+    "script": 0.6,
+    "opponent": 0.2,
+    "wind": 0.0,
+    "total": 28.5,
+    "opponent_share": 0.0062
+   },
    "00-0040242": {
     "projection": 50.6,
-    "role": 59.0,
+    "role": 58.9,
     "injuries": 0.0,
     "script": 0.4,
     "opponent": -8.8,
-    "wind": 0.0,
+    "wind": 0.1,
     "total": 50.6,
     "opponent_share": -0.1481
    }
   },
   "receiving_yards": {
-   "00-0038606": {
-    "projection": 64.4,
-    "role": 58.8,
-    "injuries": 0.8,
-    "script": 1.0,
-    "opponent": 3.8,
-    "wind": 0.0,
-    "total": 64.4,
-    "opponent_share": 0.0629
-   },
    "00-0034960": {
-    "projection": 55.4,
+    "projection": 54.1,
     "role": 50.4,
     "injuries": 0.7,
     "script": 0.9,
     "opponent": 3.4,
-    "wind": 0.0,
-    "total": 55.4,
+    "wind": -1.3,
+    "total": 54.1,
     "opponent_share": 0.065
    },
+   "00-0038606": {
+    "projection": 63.0,
+    "role": 58.8,
+    "injuries": 0.8,
+    "script": 1.0,
+    "opponent": 3.8,
+    "wind": -1.4,
+    "total": 63.0,
+    "opponent_share": 0.0629
+   },
    "00-0041100": {
-    "projection": 24.5,
+    "projection": 23.9,
     "role": 22.1,
     "injuries": 0.3,
     "script": 0.4,
     "opponent": 1.7,
-    "wind": 0.0,
-    "total": 24.5,
+    "wind": -0.6,
+    "total": 23.9,
     "opponent_share": 0.0755,
     "left_injured": true
    },
    "00-0031588": {
-    "projection": 35.3,
+    "projection": 34.4,
     "role": 38.5,
     "injuries": -2.3,
     "script": -0.8,
     "opponent": -0.1,
-    "wind": 0.0,
-    "total": 35.3,
+    "wind": -0.9,
+    "total": 34.4,
     "opponent_share": -0.0034
    },
-   "00-0037809": {
-    "projection": 27.4,
-    "role": 27.8,
-    "injuries": 0.5,
-    "script": -0.6,
-    "opponent": -0.3,
-    "wind": 0.0,
-    "total": 27.4,
-    "opponent_share": -0.01
-   },
-   "00-0036415": {
-    "projection": 6.5,
-    "role": 6.6,
-    "injuries": 0.2,
-    "script": -0.2,
-    "opponent": -0.1,
-    "wind": 0.0,
-    "total": 6.5,
-    "opponent_share": -0.0094
-   },
    "00-0041040": {
-    "projection": 47.0,
+    "projection": 45.9,
     "role": 47.3,
     "injuries": 0.7,
     "script": -1.0,
     "opponent": 0.0,
-    "wind": 0.0,
-    "total": 47.0,
+    "wind": -1.1,
+    "total": 45.9,
     "opponent_share": -0.001
+   },
+   "00-0037809": {
+    "projection": 26.6,
+    "role": 27.8,
+    "injuries": 0.5,
+    "script": -0.6,
+    "opponent": -0.3,
+    "wind": -0.8,
+    "total": 26.6,
+    "opponent_share": -0.01
+   },
+   "00-0036415": {
+    "projection": 6.2,
+    "role": 6.6,
+    "injuries": 0.2,
+    "script": -0.2,
+    "opponent": -0.1,
+    "wind": -0.3,
+    "total": 6.2,
+    "opponent_share": -0.0094
    }
   },
   "receptions": {
+   "00-0034960": {
+    "projection": 4.5,
+    "role": 4.31,
+    "injuries": 0.05,
+    "script": 0.01,
+    "opponent": 0.23,
+    "wind": -0.07,
+    "total": 4.53,
+    "opponent_share": 0.0521
+   },
    "00-0038606": {
     "projection": 4.6,
     "role": 4.34,
     "injuries": 0.06,
     "script": 0.01,
     "opponent": 0.23,
-    "wind": 0.0,
-    "total": 4.64,
+    "wind": -0.07,
+    "total": 4.57,
     "opponent_share": 0.0527
    },
-   "00-0034960": {
-    "projection": 4.6,
-    "role": 4.31,
-    "injuries": 0.05,
-    "script": 0.01,
-    "opponent": 0.23,
-    "wind": 0.0,
-    "total": 4.6,
-    "opponent_share": 0.0521
-   },
    "00-0041100": {
-    "projection": 2.0,
+    "projection": 1.9,
     "role": 1.82,
     "injuries": 0.02,
     "script": 0.0,
     "opponent": 0.11,
-    "wind": 0.0,
-    "total": 1.95,
+    "wind": -0.03,
+    "total": 1.92,
     "opponent_share": 0.0598,
     "left_injured": true
    },
    "00-0031588": {
-    "projection": 3.3,
+    "projection": 3.2,
     "role": 3.46,
     "injuries": -0.2,
     "script": -0.11,
     "opponent": 0.12,
-    "wind": 0.0,
-    "total": 3.27,
+    "wind": -0.05,
+    "total": 3.22,
     "opponent_share": 0.0387
+   },
+   "00-0041040": {
+    "projection": 3.7,
+    "role": 3.74,
+    "injuries": 0.06,
+    "script": -0.13,
+    "opponent": 0.14,
+    "wind": -0.06,
+    "total": 3.75,
+    "opponent_share": 0.0379
    },
    "00-0037809": {
     "projection": 2.9,
-    "role": 2.86,
+    "role": 2.85,
     "injuries": 0.05,
     "script": -0.1,
     "opponent": 0.11,
-    "wind": 0.0,
-    "total": 2.92,
+    "wind": -0.04,
+    "total": 2.87,
     "opponent_share": 0.0394
    },
    "00-0036415": {
     "projection": 0.6,
-    "role": 0.62,
+    "role": 0.63,
     "injuries": 0.01,
     "script": -0.03,
     "opponent": 0.04,
-    "wind": 0.0,
-    "total": 0.64,
+    "wind": -0.02,
+    "total": 0.63,
     "opponent_share": 0.062
-   },
-   "00-0041040": {
-    "projection": 3.8,
-    "role": 3.73,
-    "injuries": 0.06,
-    "script": -0.13,
-    "opponent": 0.14,
-    "wind": 0.0,
-    "total": 3.8,
-    "opponent_share": 0.0379
    }
   },
   "passing_yards": {
    "00-0036971": {
-    "projection": 230.8,
+    "projection": 226.7,
     "role": 214.9,
     "injuries": 0.0,
     "script": 1.5,
     "opponent": 14.4,
-    "wind": 0.0,
-    "total": 230.8,
+    "wind": -4.1,
+    "total": 226.7,
     "opponent_share": 0.0665
    },
    "00-0039910": {
-    "projection": 192.2,
+    "projection": 188.4,
     "role": 196.1,
     "injuries": 0.0,
     "script": -4.2,
     "opponent": 0.3,
-    "wind": 0.0,
-    "total": 192.2,
+    "wind": -3.8,
+    "total": 188.4,
     "opponent_share": 0.0016
    }
   }
@@ -3247,16 +3247,6 @@
    }
   },
   "receiving_yards": {
-   "00-0039915": {
-    "projection": 43.0,
-    "role": 46.7,
-    "injuries": 0.2,
-    "script": -0.8,
-    "opponent": -3.1,
-    "wind": 0.0,
-    "total": 43.0,
-    "opponent_share": -0.0677
-   },
    "00-0040727": {
     "projection": 28.9,
     "role": 34.8,
@@ -3277,15 +3267,15 @@
     "total": 32.1,
     "opponent_share": -0.0739
    },
-   "00-0038997": {
-    "projection": 30.3,
-    "role": 28.3,
-    "injuries": 0.4,
-    "script": 0.5,
-    "opponent": 1.1,
+   "00-0039915": {
+    "projection": 43.0,
+    "role": 46.7,
+    "injuries": 0.2,
+    "script": -0.8,
+    "opponent": -3.1,
     "wind": 0.0,
-    "total": 30.3,
-    "opponent_share": 0.038
+    "total": 43.0,
+    "opponent_share": -0.0677
    },
    "00-0040890": {
     "projection": 16.8,
@@ -3297,16 +3287,6 @@
     "total": 16.8,
     "opponent_share": 0.0416
    },
-   "00-0030506": {
-    "projection": 52.0,
-    "role": 48.9,
-    "injuries": 0.7,
-    "script": 0.7,
-    "opponent": 1.7,
-    "wind": 0.0,
-    "total": 52.0,
-    "opponent_share": 0.034
-   },
    "00-0039067": {
     "projection": 46.1,
     "role": 43.3,
@@ -3316,19 +3296,29 @@
     "wind": 0.0,
     "total": 46.1,
     "opponent_share": 0.0329
+   },
+   "00-0038997": {
+    "projection": 30.3,
+    "role": 28.3,
+    "injuries": 0.4,
+    "script": 0.5,
+    "opponent": 1.1,
+    "wind": 0.0,
+    "total": 30.3,
+    "opponent_share": 0.038
+   },
+   "00-0030506": {
+    "projection": 52.0,
+    "role": 48.9,
+    "injuries": 0.7,
+    "script": 0.7,
+    "opponent": 1.7,
+    "wind": 0.0,
+    "total": 52.0,
+    "opponent_share": 0.034
    }
   },
   "receptions": {
-   "00-0039915": {
-    "projection": 3.8,
-    "role": 3.84,
-    "injuries": 0.02,
-    "script": -0.04,
-    "opponent": -0.06,
-    "wind": 0.0,
-    "total": 3.76,
-    "opponent_share": -0.0165
-   },
    "00-0040727": {
     "projection": 2.7,
     "role": 2.97,
@@ -3349,15 +3339,15 @@
     "total": 2.78,
     "opponent_share": -0.018
    },
-   "00-0038997": {
-    "projection": 2.6,
-    "role": 2.55,
-    "injuries": 0.03,
-    "script": 0.05,
-    "opponent": -0.02,
+   "00-0039915": {
+    "projection": 3.8,
+    "role": 3.84,
+    "injuries": 0.02,
+    "script": -0.04,
+    "opponent": -0.06,
     "wind": 0.0,
-    "total": 2.61,
-    "opponent_share": -0.0074
+    "total": 3.76,
+    "opponent_share": -0.0165
    },
    "00-0040890": {
     "projection": 1.3,
@@ -3369,16 +3359,6 @@
     "total": 1.26,
     "opponent_share": -0.0085
    },
-   "00-0030506": {
-    "projection": 4.8,
-    "role": 4.66,
-    "injuries": 0.06,
-    "script": 0.09,
-    "opponent": -0.03,
-    "wind": 0.0,
-    "total": 4.78,
-    "opponent_share": -0.0071
-   },
    "00-0039067": {
     "projection": 4.2,
     "role": 4.08,
@@ -3388,6 +3368,26 @@
     "wind": 0.0,
     "total": 4.18,
     "opponent_share": -0.0074
+   },
+   "00-0038997": {
+    "projection": 2.6,
+    "role": 2.55,
+    "injuries": 0.03,
+    "script": 0.05,
+    "opponent": -0.02,
+    "wind": 0.0,
+    "total": 2.61,
+    "opponent_share": -0.0074
+   },
+   "00-0030506": {
+    "projection": 4.8,
+    "role": 4.66,
+    "injuries": 0.06,
+    "script": 0.09,
+    "opponent": -0.03,
+    "wind": 0.0,
+    "total": 4.78,
+    "opponent_share": -0.0071
    }
   },
   "passing_yards": {
@@ -3437,16 +3437,6 @@
    }
   },
   "receiving_yards": {
-   "00-0041523": {
-    "projection": 51.9,
-    "role": 54.0,
-    "injuries": 0.2,
-    "script": -2.9,
-    "opponent": 0.6,
-    "wind": 0.0,
-    "total": 51.9,
-    "opponent_share": 0.0115
-   },
    "00-0041525": {
     "projection": 33.1,
     "role": 34.7,
@@ -3467,15 +3457,15 @@
     "total": 22.9,
     "opponent_share": 0.0079
    },
-   "00-0038933": {
-    "projection": 36.9,
-    "role": 33.9,
-    "injuries": 0.0,
-    "script": 1.8,
-    "opponent": 1.2,
+   "00-0041523": {
+    "projection": 51.9,
+    "role": 54.0,
+    "injuries": 0.2,
+    "script": -2.9,
+    "opponent": 0.6,
     "wind": 0.0,
-    "total": 36.9,
-    "opponent_share": 0.0334
+    "total": 51.9,
+    "opponent_share": 0.0115
    },
    "00-0037261": {
     "projection": 59.9,
@@ -3486,6 +3476,16 @@
     "wind": 0.0,
     "total": 59.9,
     "opponent_share": 0.0259
+   },
+   "00-0038933": {
+    "projection": 36.9,
+    "role": 33.9,
+    "injuries": 0.0,
+    "script": 1.8,
+    "opponent": 1.2,
+    "wind": 0.0,
+    "total": 36.9,
+    "opponent_share": 0.0334
    },
    "00-0034827": {
     "projection": 54.7,
@@ -3499,16 +3499,6 @@
    }
   },
   "receptions": {
-   "00-0041523": {
-    "projection": 3.7,
-    "role": 3.89,
-    "injuries": 0.01,
-    "script": -0.23,
-    "opponent": 0.06,
-    "wind": 0.0,
-    "total": 3.73,
-    "opponent_share": 0.0156
-   },
    "00-0041525": {
     "projection": 2.7,
     "role": 2.78,
@@ -3529,15 +3519,15 @@
     "total": 2.48,
     "opponent_share": 0.0189
    },
-   "00-0038933": {
-    "projection": 3.2,
-    "role": 3.11,
-    "injuries": 0.0,
-    "script": 0.14,
-    "opponent": -0.02,
+   "00-0041523": {
+    "projection": 3.7,
+    "role": 3.89,
+    "injuries": 0.01,
+    "script": -0.23,
+    "opponent": 0.06,
     "wind": 0.0,
-    "total": 3.23,
-    "opponent_share": -0.0071
+    "total": 3.73,
+    "opponent_share": 0.0156
    },
    "00-0037261": {
     "projection": 4.8,
@@ -3547,6 +3537,16 @@
     "opponent": -0.03,
     "wind": 0.0,
     "total": 4.8,
+    "opponent_share": -0.0071
+   },
+   "00-0038933": {
+    "projection": 3.2,
+    "role": 3.11,
+    "injuries": 0.0,
+    "script": 0.14,
+    "opponent": -0.02,
+    "wind": 0.0,
+    "total": 3.23,
     "opponent_share": -0.0071
    },
    "00-0034827": {
@@ -3607,15 +3607,15 @@
    }
   },
   "receiving_yards": {
-   "00-0041547": {
-    "projection": 45.4,
-    "role": 45.0,
+   "00-0040663": {
+    "projection": 54.2,
+    "role": 53.7,
     "injuries": 0.0,
-    "script": 0.5,
+    "script": 0.6,
     "opponent": -0.1,
     "wind": 0.0,
-    "total": 45.4,
-    "opponent_share": -0.003
+    "total": 54.2,
+    "opponent_share": -0.0019
    },
    "00-0041037": {
     "projection": 38.2,
@@ -3627,15 +3627,15 @@
     "total": 38.2,
     "opponent_share": -0.0033
    },
-   "00-0040663": {
-    "projection": 54.2,
-    "role": 53.7,
+   "00-0041547": {
+    "projection": 45.4,
+    "role": 45.0,
     "injuries": 0.0,
-    "script": 0.6,
+    "script": 0.5,
     "opponent": -0.1,
     "wind": 0.0,
-    "total": 54.2,
-    "opponent_share": -0.0019
+    "total": 45.4,
+    "opponent_share": -0.003
    },
    "00-0040128": {
     "projection": 42.5,
@@ -3649,15 +3649,15 @@
    }
   },
   "receptions": {
-   "00-0041547": {
-    "projection": 3.4,
-    "role": 3.6,
+   "00-0040663": {
+    "projection": 4.7,
+    "role": 4.93,
     "injuries": 0.0,
-    "script": -0.06,
-    "opponent": -0.11,
+    "script": -0.08,
+    "opponent": -0.14,
     "wind": 0.0,
-    "total": 3.43,
-    "opponent_share": -0.0308
+    "total": 4.71,
+    "opponent_share": -0.0296
    },
    "00-0041037": {
     "projection": 2.7,
@@ -3669,15 +3669,15 @@
     "total": 2.69,
     "opponent_share": -0.032
    },
-   "00-0040663": {
-    "projection": 4.7,
-    "role": 4.93,
+   "00-0041547": {
+    "projection": 3.4,
+    "role": 3.6,
     "injuries": 0.0,
-    "script": -0.08,
-    "opponent": -0.14,
+    "script": -0.06,
+    "opponent": -0.11,
     "wind": 0.0,
-    "total": 4.71,
-    "opponent_share": -0.0296
+    "total": 3.43,
+    "opponent_share": -0.0308
    },
    "00-0040128": {
     "projection": 4.5,
@@ -3757,6 +3757,17 @@
    }
   },
   "receiving_yards": {
+   "00-0041048": {
+    "projection": 36.9,
+    "role": 38.7,
+    "injuries": 0.0,
+    "script": -0.4,
+    "opponent": -1.4,
+    "wind": 0.0,
+    "total": 36.9,
+    "opponent_share": -0.0361,
+    "rising": true
+   },
    "00-0038129": {
     "projection": 23.1,
     "role": 24.4,
@@ -3776,17 +3787,6 @@
     "wind": 0.0,
     "total": 39.2,
     "opponent_share": -0.0367
-   },
-   "00-0041048": {
-    "projection": 36.9,
-    "role": 38.7,
-    "injuries": 0.0,
-    "script": -0.4,
-    "opponent": -1.4,
-    "wind": 0.0,
-    "total": 36.9,
-    "opponent_share": -0.0361,
-    "rising": true
    },
    "00-0036244": {
     "projection": 30.1,
@@ -3811,6 +3811,17 @@
    }
   },
   "receptions": {
+   "00-0041048": {
+    "projection": 3.0,
+    "role": 3.17,
+    "injuries": 0.0,
+    "script": -0.08,
+    "opponent": -0.07,
+    "wind": 0.0,
+    "total": 3.02,
+    "opponent_share": -0.022,
+    "rising": true
+   },
    "00-0038129": {
     "projection": 2.7,
     "role": 2.8,
@@ -3830,17 +3841,6 @@
     "wind": 0.0,
     "total": 3.54,
     "opponent_share": -0.0215
-   },
-   "00-0041048": {
-    "projection": 3.0,
-    "role": 3.17,
-    "injuries": 0.0,
-    "script": -0.08,
-    "opponent": -0.07,
-    "wind": 0.0,
-    "total": 3.02,
-    "opponent_share": -0.022,
-    "rising": true
    },
    "00-0036244": {
     "projection": 3.3,
@@ -3889,16 +3889,6 @@
  },
  "2026_17_MIN_NYJ": {
   "rushing_yards": {
-   "00-0038120": {
-    "projection": 45.7,
-    "role": 44.9,
-    "injuries": 0.0,
-    "script": 1.2,
-    "opponent": -0.4,
-    "wind": 0.0,
-    "total": 45.7,
-    "opponent_share": -0.0084
-   },
    "00-0039794": {
     "projection": 46.6,
     "role": 45.7,
@@ -3909,15 +3899,15 @@
     "total": 46.6,
     "opponent_share": -0.0071
    },
-   "00-0037525": {
-    "projection": 35.2,
-    "role": 33.5,
+   "00-0038120": {
+    "projection": 45.7,
+    "role": 44.9,
     "injuries": 0.0,
     "script": 1.2,
-    "opponent": 0.5,
+    "opponent": -0.4,
     "wind": 0.0,
-    "total": 35.2,
-    "opponent_share": 0.0148
+    "total": 45.7,
+    "opponent_share": -0.0084
    },
    "00-0033293": {
     "projection": 44.0,
@@ -3928,19 +3918,19 @@
     "wind": 0.0,
     "total": 44.0,
     "opponent_share": 0.0141
+   },
+   "00-0037525": {
+    "projection": 35.2,
+    "role": 33.5,
+    "injuries": 0.0,
+    "script": 1.2,
+    "opponent": 0.5,
+    "wind": 0.0,
+    "total": 35.2,
+    "opponent_share": 0.0148
    }
   },
   "receiving_yards": {
-   "00-0041511": {
-    "projection": 31.0,
-    "role": 33.9,
-    "injuries": 0.0,
-    "script": -0.4,
-    "opponent": -2.5,
-    "wind": 0.0,
-    "total": 31.0,
-    "opponent_share": -0.0756
-   },
    "00-0037740": {
     "projection": 54.4,
     "role": 59.1,
@@ -3951,6 +3941,16 @@
     "total": 54.4,
     "opponent_share": -0.0704
    },
+   "00-0041511": {
+    "projection": 31.0,
+    "role": 33.9,
+    "injuries": 0.0,
+    "script": -0.4,
+    "opponent": -2.5,
+    "wind": 0.0,
+    "total": 31.0,
+    "opponent_share": -0.0756
+   },
    "00-0039890": {
     "projection": 26.4,
     "role": 29.0,
@@ -3960,16 +3960,6 @@
     "wind": 0.0,
     "total": 26.4,
     "opponent_share": -0.0803
-   },
-   "00-0036322": {
-    "projection": 73.2,
-    "role": 74.5,
-    "injuries": 0.3,
-    "script": 0.7,
-    "opponent": -2.3,
-    "wind": 0.0,
-    "total": 73.2,
-    "opponent_share": -0.0298
    },
    "00-0038994": {
     "projection": 38.2,
@@ -3990,19 +3980,19 @@
     "wind": 0.0,
     "total": 37.2,
     "opponent_share": -0.0329
+   },
+   "00-0036322": {
+    "projection": 73.2,
+    "role": 74.5,
+    "injuries": 0.3,
+    "script": 0.7,
+    "opponent": -2.3,
+    "wind": 0.0,
+    "total": 73.2,
+    "opponent_share": -0.0298
    }
   },
   "receptions": {
-   "00-0041511": {
-    "projection": 2.4,
-    "role": 2.68,
-    "injuries": 0.0,
-    "script": -0.11,
-    "opponent": -0.16,
-    "wind": 0.0,
-    "total": 2.41,
-    "opponent_share": -0.0633
-   },
    "00-0037740": {
     "projection": 4.3,
     "role": 4.72,
@@ -4013,6 +4003,16 @@
     "total": 4.26,
     "opponent_share": -0.0591
    },
+   "00-0041511": {
+    "projection": 2.4,
+    "role": 2.68,
+    "injuries": 0.0,
+    "script": -0.11,
+    "opponent": -0.16,
+    "wind": 0.0,
+    "total": 2.41,
+    "opponent_share": -0.0633
+   },
    "00-0039890": {
     "projection": 1.8,
     "role": 2.03,
@@ -4022,16 +4022,6 @@
     "wind": 0.0,
     "total": 1.81,
     "opponent_share": -0.0688
-   },
-   "00-0036322": {
-    "projection": 6.1,
-    "role": 6.38,
-    "injuries": 0.02,
-    "script": -0.15,
-    "opponent": -0.16,
-    "wind": 0.0,
-    "total": 6.09,
-    "opponent_share": -0.0256
    },
    "00-0038994": {
     "projection": 3.2,
@@ -4052,6 +4042,16 @@
     "wind": 0.0,
     "total": 4.02,
     "opponent_share": -0.0267
+   },
+   "00-0036322": {
+    "projection": 6.1,
+    "role": 6.38,
+    "injuries": 0.02,
+    "script": -0.15,
+    "opponent": -0.16,
+    "wind": 0.0,
+    "total": 6.09,
+    "opponent_share": -0.0256
    }
   },
   "passing_yards": {
@@ -4099,16 +4099,6 @@
     "total": 74.8,
     "opponent_share": 0.0972
    },
-   "00-0036973": {
-    "projection": 49.4,
-    "role": 45.7,
-    "injuries": 1.4,
-    "script": -0.1,
-    "opponent": 2.4,
-    "wind": 0.0,
-    "total": 49.4,
-    "opponent_share": 0.0514
-   },
    "00-0039373": {
     "projection": 32.6,
     "role": 30.0,
@@ -4118,18 +4108,28 @@
     "wind": 0.0,
     "total": 32.6,
     "opponent_share": 0.056
+   },
+   "00-0036973": {
+    "projection": 49.4,
+    "role": 45.7,
+    "injuries": 1.4,
+    "script": -0.1,
+    "opponent": 2.4,
+    "wind": 0.0,
+    "total": 49.4,
+    "opponent_share": 0.0514
    }
   },
   "receiving_yards": {
-   "00-0037238": {
-    "projection": 53.2,
-    "role": 52.8,
-    "injuries": 0.3,
-    "script": -0.3,
-    "opponent": 0.4,
+   "00-0036970": {
+    "projection": 34.7,
+    "role": 34.2,
+    "injuries": 0.2,
+    "script": -0.2,
+    "opponent": 0.5,
     "wind": 0.0,
-    "total": 53.2,
-    "opponent_share": 0.0073
+    "total": 34.7,
+    "opponent_share": 0.0139
    },
    "00-0037741": {
     "projection": 41.4,
@@ -4141,15 +4141,15 @@
     "total": 41.4,
     "opponent_share": 0.0079
    },
-   "00-0036970": {
-    "projection": 34.7,
-    "role": 34.2,
-    "injuries": 0.2,
-    "script": -0.2,
-    "opponent": 0.5,
+   "00-0037238": {
+    "projection": 53.2,
+    "role": 52.8,
+    "injuries": 0.3,
+    "script": -0.3,
+    "opponent": 0.4,
     "wind": 0.0,
-    "total": 34.7,
-    "opponent_share": 0.0139
+    "total": 53.2,
+    "opponent_share": 0.0073
    },
    "00-0037239": {
     "projection": 65.6,
@@ -4183,14 +4183,14 @@
    }
   },
   "receptions": {
-   "00-0037238": {
-    "projection": 3.9,
-    "role": 4.02,
+   "00-0036970": {
+    "projection": 3.4,
+    "role": 3.55,
     "injuries": 0.02,
     "script": -0.01,
-    "opponent": -0.12,
+    "opponent": -0.11,
     "wind": 0.0,
-    "total": 3.91,
+    "total": 3.45,
     "opponent_share": -0.0296
    },
    "00-0037741": {
@@ -4203,14 +4203,14 @@
     "total": 2.95,
     "opponent_share": -0.0311
    },
-   "00-0036970": {
-    "projection": 3.4,
-    "role": 3.55,
+   "00-0037238": {
+    "projection": 3.9,
+    "role": 4.02,
     "injuries": 0.02,
     "script": -0.01,
-    "opponent": -0.11,
+    "opponent": -0.12,
     "wind": 0.0,
-    "total": 3.45,
+    "total": 3.91,
     "opponent_share": -0.0296
    },
    "00-0037239": {
@@ -4331,16 +4331,6 @@
     "total": 52.5,
     "opponent_share": 0.0576
    },
-   "00-0039337": {
-    "projection": 59.7,
-    "role": 56.6,
-    "injuries": 0.3,
-    "script": -0.2,
-    "opponent": 3.0,
-    "wind": 0.0,
-    "total": 59.7,
-    "opponent_share": 0.0523
-   },
    "00-0041042": {
     "projection": 38.7,
     "role": 36.7,
@@ -4350,6 +4340,16 @@
     "wind": 0.0,
     "total": 38.7,
     "opponent_share": 0.0545
+   },
+   "00-0039337": {
+    "projection": 59.7,
+    "role": 56.6,
+    "injuries": 0.3,
+    "script": -0.2,
+    "opponent": 3.0,
+    "wind": 0.0,
+    "total": 59.7,
+    "opponent_share": 0.0523
    }
   },
   "receptions": {
@@ -4393,16 +4393,6 @@
     "total": 4.94,
     "opponent_share": -0.0102
    },
-   "00-0039337": {
-    "projection": 5.0,
-    "role": 4.85,
-    "injuries": 0.02,
-    "script": 0.16,
-    "opponent": -0.05,
-    "wind": 0.0,
-    "total": 4.98,
-    "opponent_share": -0.0093
-   },
    "00-0041042": {
     "projection": 2.8,
     "role": 2.67,
@@ -4412,6 +4402,16 @@
     "wind": 0.0,
     "total": 2.76,
     "opponent_share": -0.0076
+   },
+   "00-0039337": {
+    "projection": 5.0,
+    "role": 4.85,
+    "injuries": 0.02,
+    "script": 0.16,
+    "opponent": -0.05,
+    "wind": 0.0,
+    "total": 4.98,
+    "opponent_share": -0.0093
    }
   },
   "passing_yards": {
@@ -4461,17 +4461,6 @@
    }
   },
   "receiving_yards": {
-   "00-0040584": {
-    "projection": 26.6,
-    "role": 27.0,
-    "injuries": 0.0,
-    "script": 0.0,
-    "opponent": -0.4,
-    "wind": 0.0,
-    "total": 26.6,
-    "opponent_share": -0.0136,
-    "rising": true
-   },
    "00-0040522": {
     "projection": 40.5,
     "role": 41.0,
@@ -4504,15 +4493,16 @@
     "opponent_share": -0.0008,
     "left_injured": true
    },
-   "00-0041489": {
-    "projection": 41.6,
-    "role": 38.2,
+   "00-0040584": {
+    "projection": 26.6,
+    "role": 27.0,
     "injuries": 0.0,
-    "script": 0.4,
-    "opponent": 3.0,
+    "script": 0.0,
+    "opponent": -0.4,
     "wind": 0.0,
-    "total": 41.6,
-    "opponent_share": 0.0776
+    "total": 26.6,
+    "opponent_share": -0.0136,
+    "rising": true
    },
    "00-0035640": {
     "projection": 54.6,
@@ -4523,20 +4513,19 @@
     "wind": 0.0,
     "total": 54.6,
     "opponent_share": 0.0723
+   },
+   "00-0041489": {
+    "projection": 41.6,
+    "role": 38.2,
+    "injuries": 0.0,
+    "script": 0.4,
+    "opponent": 3.0,
+    "wind": 0.0,
+    "total": 41.6,
+    "opponent_share": 0.0776
    }
   },
   "receptions": {
-   "00-0040584": {
-    "projection": 2.8,
-    "role": 2.85,
-    "injuries": 0.0,
-    "script": -0.12,
-    "opponent": 0.08,
-    "wind": 0.0,
-    "total": 2.81,
-    "opponent_share": 0.0299,
-    "rising": true
-   },
    "00-0040522": {
     "projection": 3.6,
     "role": 3.68,
@@ -4569,15 +4558,16 @@
     "opponent_share": 0.0275,
     "left_injured": true
    },
-   "00-0041489": {
-    "projection": 3.4,
-    "role": 3.34,
+   "00-0040584": {
+    "projection": 2.8,
+    "role": 2.85,
     "injuries": 0.0,
-    "script": -0.09,
-    "opponent": 0.11,
+    "script": -0.12,
+    "opponent": 0.08,
     "wind": 0.0,
-    "total": 3.36,
-    "opponent_share": 0.0344
+    "total": 2.81,
+    "opponent_share": 0.0299,
+    "rising": true
    },
    "00-0035640": {
     "projection": 4.0,
@@ -4588,6 +4578,16 @@
     "wind": 0.0,
     "total": 3.96,
     "opponent_share": 0.0368
+   },
+   "00-0041489": {
+    "projection": 3.4,
+    "role": 3.34,
+    "injuries": 0.0,
+    "script": -0.09,
+    "opponent": 0.11,
+    "wind": 0.0,
+    "total": 3.36,
+    "opponent_share": 0.0344
    }
   },
   "passing_yards": {
@@ -4615,16 +4615,6 @@
     "total": 71.0,
     "opponent_share": -0.0992
    },
-   "00-0038797": {
-    "projection": 55.6,
-    "role": 50.6,
-    "injuries": 5.5,
-    "script": -0.3,
-    "opponent": -0.2,
-    "wind": 0.0,
-    "total": 55.6,
-    "opponent_share": -0.003
-   },
    "00-0039165": {
     "projection": 59.8,
     "role": 54.2,
@@ -4634,19 +4624,19 @@
     "wind": 0.0,
     "total": 59.8,
     "opponent_share": -0.0029
+   },
+   "00-0038797": {
+    "projection": 55.6,
+    "role": 50.6,
+    "injuries": 5.5,
+    "script": -0.3,
+    "opponent": -0.2,
+    "wind": 0.0,
+    "total": 55.6,
+    "opponent_share": -0.003
    }
   },
   "receiving_yards": {
-   "00-0037005": {
-    "projection": 24.9,
-    "role": 28.1,
-    "injuries": 0.1,
-    "script": -0.2,
-    "opponent": -3.1,
-    "wind": 0.0,
-    "total": 24.9,
-    "opponent_share": -0.1101
-   },
    "00-0039491": {
     "projection": 43.9,
     "role": 48.3,
@@ -4667,6 +4657,16 @@
     "total": 66.1,
     "opponent_share": -0.0798
    },
+   "00-0037005": {
+    "projection": 24.9,
+    "role": 28.1,
+    "injuries": 0.1,
+    "script": -0.2,
+    "opponent": -3.1,
+    "wind": 0.0,
+    "total": 24.9,
+    "opponent_share": -0.1101
+   },
    "00-0038543": {
     "projection": 98.1,
     "role": 93.6,
@@ -4679,16 +4679,6 @@
    }
   },
   "receptions": {
-   "00-0037005": {
-    "projection": 2.9,
-    "role": 2.9,
-    "injuries": 0.01,
-    "script": 0.01,
-    "opponent": -0.04,
-    "wind": 0.0,
-    "total": 2.88,
-    "opponent_share": -0.0123
-   },
    "00-0039491": {
     "projection": 3.9,
     "role": 3.91,
@@ -4708,6 +4698,16 @@
     "wind": 0.0,
     "total": 5.08,
     "opponent_share": -0.0121
+   },
+   "00-0037005": {
+    "projection": 2.9,
+    "role": 2.9,
+    "injuries": 0.01,
+    "script": 0.01,
+    "opponent": -0.04,
+    "wind": 0.0,
+    "total": 2.88,
+    "opponent_share": -0.0123
    },
    "00-0038543": {
     "projection": 7.2,
@@ -4745,16 +4745,6 @@
  },
  "2026_17_LV_ARI": {
   "rushing_yards": {
-   "00-0037263": {
-    "projection": 44.5,
-    "role": 43.3,
-    "injuries": 0.3,
-    "script": -0.5,
-    "opponent": 1.4,
-    "wind": 0.0,
-    "total": 44.5,
-    "opponent_share": 0.0314
-   },
    "00-0041027": {
     "projection": 46.1,
     "role": 44.9,
@@ -4765,15 +4755,15 @@
     "total": 46.1,
     "opponent_share": 0.0313
    },
-   "00-0040878": {
-    "projection": 26.7,
-    "role": 23.9,
-    "injuries": 0.0,
-    "script": 0.0,
-    "opponent": 2.8,
+   "00-0037263": {
+    "projection": 44.5,
+    "role": 43.3,
+    "injuries": 0.3,
+    "script": -0.5,
+    "opponent": 1.4,
     "wind": 0.0,
-    "total": 26.7,
-    "opponent_share": 0.1173
+    "total": 44.5,
+    "opponent_share": 0.0314
    },
    "00-0040122": {
     "projection": 48.6,
@@ -4784,6 +4774,16 @@
     "wind": 0.0,
     "total": 48.6,
     "opponent_share": 0.1026
+   },
+   "00-0040878": {
+    "projection": 26.7,
+    "role": 23.9,
+    "injuries": 0.0,
+    "script": 0.0,
+    "opponent": 2.8,
+    "wind": 0.0,
+    "total": 26.7,
+    "opponent_share": 0.1173
    }
   },
   "receiving_yards": {
@@ -4887,16 +4887,6 @@
  },
  "2026_17_DET_CHI": {
   "rushing_yards": {
-   "00-0040236": {
-    "projection": 33.2,
-    "role": 37.8,
-    "injuries": 0.0,
-    "script": -0.4,
-    "opponent": -4.2,
-    "wind": 0.0,
-    "total": 33.2,
-    "opponent_share": -0.1116
-   },
    "00-0036275": {
     "projection": 41.0,
     "role": 46.5,
@@ -4906,6 +4896,16 @@
     "wind": 0.0,
     "total": 41.0,
     "opponent_share": -0.1082
+   },
+   "00-0040236": {
+    "projection": 33.2,
+    "role": 37.8,
+    "injuries": 0.0,
+    "script": -0.4,
+    "opponent": -4.2,
+    "wind": 0.0,
+    "total": 33.2,
+    "opponent_share": -0.1116
    },
    "00-0037197": {
     "projection": 34.7,
@@ -4939,16 +4939,6 @@
     "total": 48.8,
     "opponent_share": 0.0268
    },
-   "00-0040735": {
-    "projection": 52.0,
-    "role": 50.1,
-    "injuries": 0.2,
-    "script": 0.4,
-    "opponent": 1.3,
-    "wind": 0.0,
-    "total": 52.0,
-    "opponent_share": 0.0259
-   },
    "00-0040126": {
     "projection": 33.7,
     "role": 32.6,
@@ -4958,6 +4948,16 @@
     "wind": 0.0,
     "total": 33.7,
     "opponent_share": 0.0238
+   },
+   "00-0040735": {
+    "projection": 52.0,
+    "role": 50.1,
+    "injuries": 0.2,
+    "script": 0.4,
+    "opponent": 1.3,
+    "wind": 0.0,
+    "total": 52.0,
+    "opponent_share": 0.0259
    },
    "00-0032464": {
     "projection": 30.1,
@@ -5011,16 +5011,6 @@
     "total": 3.58,
     "opponent_share": 0.0486
    },
-   "00-0040735": {
-    "projection": 4.1,
-    "role": 3.87,
-    "injuries": 0.01,
-    "script": 0.08,
-    "opponent": 0.19,
-    "wind": 0.0,
-    "total": 4.15,
-    "opponent_share": 0.0479
-   },
    "00-0040126": {
     "projection": 3.3,
     "role": 3.06,
@@ -5030,6 +5020,16 @@
     "wind": 0.0,
     "total": 3.29,
     "opponent_share": 0.0494
+   },
+   "00-0040735": {
+    "projection": 4.1,
+    "role": 3.87,
+    "injuries": 0.01,
+    "script": 0.08,
+    "opponent": 0.19,
+    "wind": 0.0,
+    "total": 4.15,
+    "opponent_share": 0.0479
    },
    "00-0032464": {
     "projection": 2.8,
@@ -5120,6 +5120,16 @@
    }
   },
   "receiving_yards": {
+   "00-0033288": {
+    "projection": 46.8,
+    "role": 45.2,
+    "injuries": 0.0,
+    "script": 1.9,
+    "opponent": -0.3,
+    "wind": 0.0,
+    "total": 46.8,
+    "opponent_share": -0.0062
+   },
    "00-0031408": {
     "projection": 56.5,
     "role": 54.7,
@@ -5151,25 +5161,15 @@
     "total": 40.5,
     "opponent_share": -0.0058
    },
-   "00-0033288": {
-    "projection": 46.8,
-    "role": 45.2,
-    "injuries": 0.0,
-    "script": 1.9,
-    "opponent": -0.3,
-    "wind": 0.0,
-    "total": 46.8,
-    "opponent_share": -0.0062
-   },
-   "00-0034351": {
-    "projection": 24.4,
-    "role": 25.4,
+   "00-0040024": {
+    "projection": 24.2,
+    "role": 25.2,
     "injuries": 0.1,
     "script": -1.2,
     "opponent": 0.1,
     "wind": 0.0,
-    "total": 24.4,
-    "opponent_share": 0.0037
+    "total": 24.2,
+    "opponent_share": 0.0044
    },
    "00-0040867": {
     "projection": 40.6,
@@ -5181,15 +5181,15 @@
     "total": 40.6,
     "opponent_share": 0.0034
    },
-   "00-0040024": {
-    "projection": 24.2,
-    "role": 25.2,
+   "00-0034351": {
+    "projection": 24.4,
+    "role": 25.4,
     "injuries": 0.1,
     "script": -1.2,
     "opponent": 0.1,
     "wind": 0.0,
-    "total": 24.2,
-    "opponent_share": 0.0044
+    "total": 24.4,
+    "opponent_share": 0.0037
    },
    "00-0036912": {
     "projection": 64.8,
@@ -5203,6 +5203,16 @@
    }
   },
   "receptions": {
+   "00-0033288": {
+    "projection": 3.8,
+    "role": 3.8,
+    "injuries": 0.0,
+    "script": 0.11,
+    "opponent": -0.08,
+    "wind": 0.0,
+    "total": 3.83,
+    "opponent_share": -0.0199
+   },
    "00-0031408": {
     "projection": 3.8,
     "role": 3.77,
@@ -5234,25 +5244,15 @@
     "total": 3.47,
     "opponent_share": -0.0204
    },
-   "00-0033288": {
-    "projection": 3.8,
-    "role": 3.8,
-    "injuries": 0.0,
-    "script": 0.11,
-    "opponent": -0.08,
-    "wind": 0.0,
-    "total": 3.83,
-    "opponent_share": -0.0199
-   },
-   "00-0034351": {
-    "projection": 2.8,
-    "role": 2.76,
+   "00-0040024": {
+    "projection": 2.1,
+    "role": 2.1,
     "injuries": 0.01,
-    "script": -0.16,
-    "opponent": 0.15,
+    "script": -0.13,
+    "opponent": 0.12,
     "wind": 0.0,
-    "total": 2.76,
-    "opponent_share": 0.0561
+    "total": 2.1,
+    "opponent_share": 0.0604
    },
    "00-0040867": {
     "projection": 3.9,
@@ -5264,15 +5264,15 @@
     "total": 3.91,
     "opponent_share": 0.0538
    },
-   "00-0040024": {
-    "projection": 2.1,
-    "role": 2.1,
+   "00-0034351": {
+    "projection": 2.8,
+    "role": 2.76,
     "injuries": 0.01,
-    "script": -0.13,
-    "opponent": 0.12,
+    "script": -0.16,
+    "opponent": 0.15,
     "wind": 0.0,
-    "total": 2.1,
-    "opponent_share": 0.0604
+    "total": 2.76,
+    "opponent_share": 0.0561
    },
    "00-0036912": {
     "projection": 5.5,
@@ -5363,16 +5363,6 @@
     "opponent_share": 0.0048,
     "rising": true
    },
-   "00-0034348": {
-    "projection": 22.3,
-    "role": 22.0,
-    "injuries": 0.0,
-    "script": 0.1,
-    "opponent": 0.2,
-    "wind": 0.0,
-    "total": 22.3,
-    "opponent_share": 0.0084
-   },
    "00-0036613": {
     "projection": 39.5,
     "role": 39.2,
@@ -5382,6 +5372,16 @@
     "wind": 0.0,
     "total": 39.5,
     "opponent_share": 0.0063
+   },
+   "00-0034348": {
+    "projection": 22.3,
+    "role": 22.0,
+    "injuries": 0.0,
+    "script": 0.1,
+    "opponent": 0.2,
+    "wind": 0.0,
+    "total": 22.3,
+    "opponent_share": 0.0084
    }
   },
   "receptions": {
@@ -5416,16 +5416,6 @@
     "opponent_share": -0.009,
     "rising": true
    },
-   "00-0034348": {
-    "projection": 1.8,
-    "role": 1.88,
-    "injuries": 0.0,
-    "script": -0.02,
-    "opponent": -0.02,
-    "wind": 0.0,
-    "total": 1.84,
-    "opponent_share": -0.0106
-   },
    "00-0036613": {
     "projection": 3.3,
     "role": 3.37,
@@ -5435,6 +5425,16 @@
     "wind": 0.0,
     "total": 3.31,
     "opponent_share": -0.0094
+   },
+   "00-0034348": {
+    "projection": 1.8,
+    "role": 1.88,
+    "injuries": 0.0,
+    "script": -0.02,
+    "opponent": -0.02,
+    "wind": 0.0,
+    "total": 1.84,
+    "opponent_share": -0.0106
    }
   },
   "passing_yards": {
@@ -5484,16 +5484,6 @@
    }
   },
   "receiving_yards": {
-   "00-0033858": {
-    "projection": 14.9,
-    "role": 15.8,
-    "injuries": 0.2,
-    "script": 0.2,
-    "opponent": -1.3,
-    "wind": 0.0,
-    "total": 14.9,
-    "opponent_share": -0.0814
-   },
    "00-0038124": {
     "projection": 68.0,
     "role": 70.1,
@@ -5514,6 +5504,16 @@
     "total": 62.6,
     "opponent_share": -0.055
    },
+   "00-0033858": {
+    "projection": 14.9,
+    "role": 15.8,
+    "injuries": 0.2,
+    "script": 0.2,
+    "opponent": -1.3,
+    "wind": 0.0,
+    "total": 14.9,
+    "opponent_share": -0.0814
+   },
    "00-0039849": {
     "projection": 36.8,
     "role": 39.0,
@@ -5523,6 +5523,16 @@
     "wind": 0.0,
     "total": 36.8,
     "opponent_share": -0.062
+   },
+   "00-0038977": {
+    "projection": 28.8,
+    "role": 30.5,
+    "injuries": 0.4,
+    "script": -0.2,
+    "opponent": -1.9,
+    "wind": 0.0,
+    "total": 28.8,
+    "opponent_share": -0.0628
    },
    "00-0036554": {
     "projection": 49.9,
@@ -5543,29 +5553,9 @@
     "wind": 0.0,
     "total": 30.4,
     "opponent_share": -0.0678
-   },
-   "00-0038977": {
-    "projection": 28.8,
-    "role": 30.5,
-    "injuries": 0.4,
-    "script": -0.2,
-    "opponent": -1.9,
-    "wind": 0.0,
-    "total": 28.8,
-    "opponent_share": -0.0628
    }
   },
   "receptions": {
-   "00-0033858": {
-    "projection": 1.8,
-    "role": 1.83,
-    "injuries": 0.02,
-    "script": 0.0,
-    "opponent": -0.1,
-    "wind": 0.0,
-    "total": 1.75,
-    "opponent_share": -0.0543
-   },
    "00-0038124": {
     "projection": 4.7,
     "role": 4.84,
@@ -5586,6 +5576,16 @@
     "total": 4.41,
     "opponent_share": -0.0496
    },
+   "00-0033858": {
+    "projection": 1.8,
+    "role": 1.83,
+    "injuries": 0.02,
+    "script": 0.0,
+    "opponent": -0.1,
+    "wind": 0.0,
+    "total": 1.75,
+    "opponent_share": -0.0543
+   },
    "00-0039849": {
     "projection": 3.2,
     "role": 3.25,
@@ -5595,6 +5595,16 @@
     "wind": 0.0,
     "total": 3.19,
     "opponent_share": -0.0129
+   },
+   "00-0038977": {
+    "projection": 2.5,
+    "role": 2.57,
+    "injuries": 0.03,
+    "script": -0.05,
+    "opponent": -0.04,
+    "wind": 0.0,
+    "total": 2.51,
+    "opponent_share": -0.0142
    },
    "00-0036554": {
     "projection": 4.2,
@@ -5615,16 +5625,6 @@
     "wind": 0.0,
     "total": 2.81,
     "opponent_share": -0.0125
-   },
-   "00-0038977": {
-    "projection": 2.5,
-    "role": 2.57,
-    "injuries": 0.03,
-    "script": -0.05,
-    "opponent": -0.04,
-    "wind": 0.0,
-    "total": 2.51,
-    "opponent_share": -0.0142
    }
   },
   "passing_yards": {
