@@ -320,5 +320,37 @@
    "receptions": 0,
    "passing_yards": 182
   }
+ },
+ "2026_17_BAL_CIN": {
+  "00-0038597": {
+   "rushing_yards": 12,
+   "receiving_yards": 30,
+   "receptions": 5,
+   "passing_yards": 0
+  },
+  "00-0034975": {
+   "rushing_yards": 37,
+   "receiving_yards": 53,
+   "receptions": 6,
+   "passing_yards": 0
+  },
+  "00-0032764": {
+   "rushing_yards": 109,
+   "receiving_yards": 8,
+   "receptions": 1,
+   "passing_yards": 0
+  },
+  "00-0036442": {
+   "rushing_yards": 2,
+   "receiving_yards": 0,
+   "receptions": 0,
+   "passing_yards": 410
+  },
+  "00-0033119": {
+   "rushing_yards": 0,
+   "receiving_yards": 0,
+   "receptions": 0,
+   "passing_yards": 328
+  }
  }
 }
