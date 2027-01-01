@@ -27,3 +27,4 @@ logged_at_utc,kickoff_utc,game_id,season,week,signal,is_on,side,line_type,line,v
 2026-12-31T12:40:17Z,2027-01-03T18:00:00Z,2026_17_PIT_TEN,2026,17,new_qb,True,under,total,38.5,1.0,not proven,stage9-v1,11c7ade818db1fd325d780e23c8fbc2674c2c070
 2026-12-31T23:38:46Z,2027-01-03T18:00:00Z,2026_17_BUF_MIA,2026,17,special_teams,True,BUF,home_spread,-16.5,-3.65249,not proven,stage9-v1,e4c4e91ad7ea6828b96503241d9e3c5795c99ccf
 2026-12-31T23:38:46Z,2027-01-03T18:00:00Z,2026_17_BUF_MIA,2026,17,run_matchup,True,BUF,home_spread,-16.5,-0.08539,not proven,stage9-v1,e4c4e91ad7ea6828b96503241d9e3c5795c99ccf
+2027-01-01T23:40:00Z,2027-01-03T01:00:00Z,2026_17_KC_LAC,2026,17,special_teams,True,LAC,home_spread,-7.0,2.37537,not proven,stage9-v1,5a1938e460dc884e8d9eff442aa65253db03ed73
