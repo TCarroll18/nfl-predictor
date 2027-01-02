@@ -3197,7 +3197,7 @@
   "roster_updated_at_utc": "2026-12-31T17:02:25Z"
  },
  "2026_17_WAS_JAX": {
-  "logged_at_utc": "2027-01-02T12:28:46Z",
+  "logged_at_utc": "2027-01-02T16:29:59Z",
   "log_odds_parts": {
    "elo_log_odds": 0.844158,
    "qb_change": 0.119959,
@@ -3442,7 +3442,7 @@
   "roster_updated_at_utc": "2027-01-02T07:02:38Z"
  },
  "2026_17_KC_LAC": {
-  "logged_at_utc": "2027-01-02T12:28:46Z",
+  "logged_at_utc": "2027-01-02T16:29:59Z",
   "log_odds_parts": {
    "elo_log_odds": -1.13126,
    "qb_change": 0.000812,
@@ -3597,7 +3597,7 @@
   "roster_updated_at_utc": "2027-01-02T07:02:38Z"
  },
  "2026_17_BUF_MIA": {
-  "logged_at_utc": "2027-01-02T12:28:46Z",
+  "logged_at_utc": "2027-01-02T16:29:59Z",
   "log_odds_parts": {
    "elo_log_odds": -2.264944,
    "qb_change": -0.464783,
@@ -3772,7 +3772,7 @@
   "roster_updated_at_utc": "2027-01-02T07:02:38Z"
  },
  "2026_17_IND_CLE": {
-  "logged_at_utc": "2027-01-02T12:28:46Z",
+  "logged_at_utc": "2027-01-02T16:29:59Z",
   "log_odds_parts": {
    "elo_log_odds": 0.475775,
    "qb_change": 0.017988,
@@ -3947,7 +3947,7 @@
   "roster_updated_at_utc": "2027-01-02T07:02:38Z"
  },
  "2026_17_LA_TB": {
-  "logged_at_utc": "2027-01-02T12:28:46Z",
+  "logged_at_utc": "2027-01-02T16:29:59Z",
   "log_odds_parts": {
    "elo_log_odds": -0.675911,
    "qb_change": 0.01971,
@@ -4182,7 +4182,7 @@
   "roster_updated_at_utc": "2027-01-02T07:02:38Z"
  },
  "2026_17_MIN_NYJ": {
-  "logged_at_utc": "2027-01-02T12:28:46Z",
+  "logged_at_utc": "2027-01-02T16:29:59Z",
   "log_odds_parts": {
    "elo_log_odds": -0.623401,
    "qb_change": -0.039692,
@@ -4297,7 +4297,7 @@
   "roster_updated_at_utc": "2027-01-02T07:02:38Z"
  },
  "2026_17_NO_ATL": {
-  "logged_at_utc": "2027-01-02T12:28:46Z",
+  "logged_at_utc": "2027-01-02T16:29:59Z",
   "log_odds_parts": {
    "elo_log_odds": -0.265259,
    "qb_change": -0.270312,
@@ -4422,7 +4422,7 @@
   "roster_updated_at_utc": "2027-01-02T07:02:38Z"
  },
  "2026_17_NYG_DAL": {
-  "logged_at_utc": "2027-01-02T12:28:46Z",
+  "logged_at_utc": "2027-01-02T16:29:59Z",
   "log_odds_parts": {
    "elo_log_odds": -0.324691,
    "qb_change": 0.045849,
@@ -4617,7 +4617,7 @@
   "roster_updated_at_utc": "2027-01-02T07:02:38Z"
  },
  "2026_17_PIT_TEN": {
-  "logged_at_utc": "2027-01-02T12:28:46Z",
+  "logged_at_utc": "2027-01-02T16:29:59Z",
   "log_odds_parts": {
    "elo_log_odds": -1.065441,
    "qb_change": 0.281896,
@@ -4792,7 +4792,7 @@
   "roster_updated_at_utc": "2027-01-02T07:02:38Z"
  },
  "2026_17_SEA_CAR": {
-  "logged_at_utc": "2027-01-02T12:28:46Z",
+  "logged_at_utc": "2027-01-02T16:29:59Z",
   "log_odds_parts": {
    "elo_log_odds": -0.662065,
    "qb_change": 0.160725,
@@ -4937,7 +4937,7 @@
   "roster_updated_at_utc": "2027-01-02T07:02:38Z"
  },
  "2026_17_LV_ARI": {
-  "logged_at_utc": "2027-01-02T12:28:46Z",
+  "logged_at_utc": "2027-01-02T16:29:59Z",
   "log_odds_parts": {
    "elo_log_odds": -0.420649,
    "qb_change": -0.495124,
@@ -5172,7 +5172,7 @@
   "roster_updated_at_utc": "2027-01-02T07:02:38Z"
  },
  "2026_17_DET_CHI": {
-  "logged_at_utc": "2027-01-02T12:28:46Z",
+  "logged_at_utc": "2027-01-02T16:29:59Z",
   "log_odds_parts": {
    "elo_log_odds": 0.07871,
    "qb_change": 0.155137,
@@ -5457,7 +5457,7 @@
   "roster_updated_at_utc": "2027-01-02T07:02:38Z"
  },
  "2026_17_PHI_SF": {
-  "logged_at_utc": "2027-01-02T12:28:46Z",
+  "logged_at_utc": "2027-01-02T16:29:59Z",
   "log_odds_parts": {
    "elo_log_odds": 1.683469,
    "qb_change": 0.499143,
@@ -5772,7 +5772,7 @@
   "roster_updated_at_utc": "2027-01-02T07:02:38Z"
  },
  "2026_17_DEN_NE": {
-  "logged_at_utc": "2027-01-02T12:28:46Z",
+  "logged_at_utc": "2027-01-02T16:29:59Z",
   "log_odds_parts": {
    "elo_log_odds": -0.446469,
    "qb_change": -0.468679,
@@ -5897,7 +5897,7 @@
   "roster_updated_at_utc": "2027-01-02T07:02:38Z"
  },
  "2026_17_HOU_GB": {
-  "logged_at_utc": "2027-01-02T12:28:46Z",
+  "logged_at_utc": "2027-01-02T16:29:59Z",
   "log_odds_parts": {
    "elo_log_odds": 0.130616,
    "qb_change": 0.097046,
