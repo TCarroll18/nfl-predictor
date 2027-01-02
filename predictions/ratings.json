@@ -1,5 +1,5 @@
 {
- "saved_at_utc": "2027-01-01T23:37:46Z",
+ "saved_at_utc": "2027-01-02T12:29:00Z",
  "season": 2026,
  "week": 17,
  "last_game_date": "2026-12-31",
@@ -172,9 +172,9 @@
    "recent_dropbacks": 775.9
   },
   "NE": {
-   "name": "Drake Maye",
-   "rating": 0.06941,
-   "recent_dropbacks": 712.4
+   "name": "Tommy DeVito",
+   "rating": -0.10579,
+   "recent_dropbacks": 355.2
   },
   "LA": {
    "name": "Matthew Stafford",
@@ -307,9 +307,9 @@
    "recent_dropbacks": 690.9
   },
   "NYG": {
-   "name": "J.J. McCarthy",
-   "rating": -0.038,
-   "recent_dropbacks": 431.3
+   "name": "Jameis Winston",
+   "rating": -0.02867,
+   "recent_dropbacks": 664.8
   },
   "DAL": {
    "name": "Dak Prescott",
